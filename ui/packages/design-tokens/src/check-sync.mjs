@@ -340,7 +340,6 @@ if (problems.length) {
 const uiRoot = fileURLToPath(new URL("../../../", import.meta.url));
 const sourceRoots = [
   "console-src",
-  "uc-src",
   "src",
   "packages/components/src",
   "packages/editor/src",

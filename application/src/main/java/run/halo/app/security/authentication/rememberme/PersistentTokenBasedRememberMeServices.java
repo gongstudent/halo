@@ -26,7 +26,6 @@ import run.halo.app.extension.Metadata;
 import run.halo.app.infra.properties.HaloProperties;
 import run.halo.app.security.LoginParameterRequestCache;
 import run.halo.app.security.SecurityConstant;
-import run.halo.app.security.device.DeviceService;
 
 /**
  * {@link RememberMeServices} implementation based on Barry Jaspan's <a href=
@@ -69,8 +68,6 @@ public class PersistentTokenBasedRememberMeServices extends TokenBasedRememberMe
 
     private final PersistentRememberMeTokenRepository tokenRepository;
 
-    private final DeviceService deviceService;
-
     private final Duration rotationCooldown;
 
     private Clock clock = Clock.systemUTC();
@@ -81,12 +78,10 @@ public class PersistentTokenBasedRememberMeServices extends TokenBasedRememberMe
             RememberMeCookieResolver rememberMeCookieResolver,
             PersistentRememberMeTokenRepository tokenRepository,
             LoginParameterRequestCache parameterRequestCache,
-            DeviceService deviceService,
             HaloProperties haloProperties) {
         super(cookieSignatureKeyResolver, userDetailsService, rememberMeCookieResolver, parameterRequestCache);
         this.random = new SecureRandom();
         this.tokenRepository = tokenRepository;
-        this.deviceService = deviceService;
         this.rotationCooldown = haloProperties.getSecurity().getRememberMe().getRotationCooldown();
         setParameterName(SecurityConstant.REMEMBER_ME_PARAMETER_NAME);
     }
@@ -113,7 +108,6 @@ public class PersistentTokenBasedRememberMeServices extends TokenBasedRememberMe
                         token.getSpec().getSeries(),
                         token.getSpec().getLastUsed(),
                         Objects.equals(token.getSpec().getTokenValue(), presentedToken)))
-                .delayUntil(token -> validateDevice(exchange, token))
                 .delayUntil(token -> {
                     if (!Objects.equals(token.getSpec().getTokenValue(), presentedToken)) {
                         if (isTokenStolen(token, presentedToken)) {
@@ -188,32 +182,6 @@ public class PersistentTokenBasedRememberMeServices extends TokenBasedRememberMe
                 })
                 .doOnNext(token -> addCookie(token, exchange))
                 .flatMap(t -> getUserDetailsService().findByUsername(t.getSpec().getUsername()));
-    }
-
-    private Mono<Void> validateDevice(ServerWebExchange exchange, RememberMeToken token) {
-        return deviceService
-                .resolveCurrentDevice(exchange)
-                .switchIfEmpty(Mono.error(() -> {
-                    log.debug(
-                            "Remember-me device validation failed for user '{}', series '{}': "
-                                    + "no device cookie found",
-                            token.getSpec().getUsername(),
-                            token.getSpec().getSeries());
-                    return new RememberMeAuthenticationException(
-                            "Unable to determine device for remember-me authentication");
-                }))
-                .filter(d -> Objects.equals(
-                        d.getSpec().getRememberMeSeriesId(), token.getSpec().getSeries()))
-                .switchIfEmpty(Mono.error(() -> {
-                    log.warn(
-                            "Remember-me device validation failed for user '{}', series '{}': "
-                                    + "device series ID does not match token series",
-                            token.getSpec().getUsername(),
-                            token.getSpec().getSeries());
-                    return new RememberMeAuthenticationException(
-                            "Remember-me series ID does not match current device's series ID");
-                }))
-                .then();
     }
 
     private boolean isTokenStolen(RememberMeToken token, String presentedToken) {

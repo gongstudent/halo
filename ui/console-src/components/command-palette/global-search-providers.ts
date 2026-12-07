@@ -19,7 +19,6 @@ import {
   IconPages,
   IconPalette,
   IconSettings,
-  IconUserSettings,
 } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { markRaw } from "vue";
@@ -349,43 +348,6 @@ function createAttachmentsProvider(
   };
 }
 
-function createUsersProvider(
-  context: GlobalSearchProvidersContext
-): RemoteGlobalSearchProvider {
-  return {
-    id: "users",
-    mode: "remote",
-    limit: GLOBAL_SEARCH_REMOTE_PROVIDER_LIMIT,
-    isAvailable: () => utils.permission.has(["system:users:view"]),
-    search: async (keyword, signal) => {
-      const { data } = await consoleApiClient.user.listUsers(
-        {
-          page: 1,
-          size: GLOBAL_SEARCH_REMOTE_PROVIDER_LIMIT,
-          keyword,
-          sort: ["spec.displayName,asc"],
-          labelSelector: ["!halo.run/hidden-user"],
-        },
-        { signal }
-      );
-      return data.items.map(({ user }) => ({
-        id: `users:${user.metadata.name}`,
-        sourceId: "users",
-        title: user.spec.displayName,
-        context: user.metadata.name,
-        icon: { component: markRaw(IconUserSettings) },
-        group: context.t(
-          /* @x18n-key */ "core.components.global_search.groups.user"
-        ),
-        route: {
-          name: "UserDetail",
-          params: { name: user.metadata.name },
-        },
-      }));
-    },
-  };
-}
-
 function createTagsProvider(
   context: GlobalSearchProvidersContext
 ): RemoteGlobalSearchProvider {
@@ -468,7 +430,6 @@ export function createGlobalSearchProviders(
     createPostsProvider(context),
     createSinglePagesProvider(context),
     createAttachmentsProvider(context),
-    createUsersProvider(context),
     createTagsProvider(context),
   ];
 }

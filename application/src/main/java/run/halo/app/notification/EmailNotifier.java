@@ -106,9 +106,7 @@ public class EmailNotifier implements ReactiveNotifier {
             <div class="footer" style="font-size: 12px; color: #666;">
             <a th:href="${site.url}" th:text="${site.title}"></a>
             <p class="unsubscribe">
-            &mdash;<br />请勿直接回复此邮件，
-            <a th:href="|${site.url}/uc/notifications|">查看通知</a>
-            或
+            &mdash;<br />请勿直接回复此邮件，可
             <a th:href="${unsubscribeUrl}">取消订阅</a>。
             </p>
             </div>

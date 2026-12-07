@@ -10,13 +10,11 @@ import org.springframework.security.authentication.AuthenticationTrustResolverIm
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.authorization.AuthorizationResult;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.web.server.authentication.SwitchUserWebFilter;
 import org.springframework.security.web.server.util.matcher.*;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 import run.halo.app.core.user.service.RoleService;
 import run.halo.app.security.authentication.SecurityConfigurer;
-import run.halo.app.security.authentication.twofactor.TwoFactorAuthentication;
 
 /**
  * Authorization exchange configurers.
@@ -40,7 +38,7 @@ class AuthorizationExchangeConfigurers {
     @Order(100)
     SecurityConfigurer unauthenticatedAuthorizationConfigurer() {
         return http -> http.authorizeExchange(spec -> {
-            spec.pathMatchers(HttpMethod.GET, "/login", "/signup")
+            spec.pathMatchers(HttpMethod.GET, "/login")
                     .access((authentication, context) -> authentication
                             .map(a -> !authenticationTrustResolver.isAuthenticated(a))
                             .defaultIfEmpty(true)
@@ -53,16 +51,7 @@ class AuthorizationExchangeConfigurers {
     SecurityConfigurer preAuthenticationAuthorizationConfigurer() {
         return http -> http.authorizeExchange(spec -> spec.pathMatchers("/sudo", "/sudo/**")
                 .authenticated()
-                .pathMatchers("/login/impersonate")
-                .hasRole(AuthorityUtils.SUPER_ROLE_NAME)
-                .pathMatchers("/logout/impersonate")
-                .hasAuthority(SwitchUserWebFilter.ROLE_PREVIOUS_ADMINISTRATOR)
-                .pathMatchers("/challenges/**")
-                .access((authentication, context) -> authentication
-                        .map(TwoFactorAuthentication.class::isInstance)
-                        .<AuthorizationResult>map(AuthorizationDecision::new)
-                        .switchIfEmpty(Mono.fromSupplier(() -> new AuthorizationDecision(false))))
-                .pathMatchers("/login/**", "/password-reset/**", "/signup")
+                .pathMatchers("/login/**")
                 .permitAll()
                 .pathMatchers("/logout")
                 .access((authentication, context) -> authentication
@@ -75,10 +64,8 @@ class AuthorizationExchangeConfigurers {
     @Order(300)
     SecurityConfigurer authenticatedAuthorizationConfigurer() {
         // Anonymous user is not allowed
-        return http -> http.authorizeExchange(spec -> spec.pathMatchers("/complete-profile/**")
-                .authenticated()
-                .pathMatchers("/console/**", "/uc/**")
-                .authenticated());
+        return http ->
+                http.authorizeExchange(spec -> spec.pathMatchers("/console/**").authenticated());
     }
 
     @Bean

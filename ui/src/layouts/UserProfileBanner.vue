@@ -3,9 +3,7 @@ import {
   Dialog,
   IconAccountCircleLine,
   IconArrowDownLine,
-  IconExchange,
   IconLogoutCircleRLine,
-  IconSettings3Line,
   IconShieldUser,
   VAvatar,
   VButton,
@@ -16,17 +14,14 @@ import { stores } from "@halo-dev/ui-shared";
 import { storeToRefs } from "pinia";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 import RiMoonLine from "~icons/ri/moon-line";
 import RiSunLine from "~icons/ri/sun-line";
 import { rbacAnnotations } from "@/constants/annotations";
 import { useThemeStore } from "@/stores/theme";
-import { isConsoleAccessDisallowed } from "@/utils/role";
-
-const props = defineProps<{
-  platform?: "console" | "uc";
-}>();
 
 const { t } = useI18n();
+const router = useRouter();
 
 const { currentUser } = storeToRefs(stores.currentUser());
 const themeStore = useThemeStore();
@@ -41,10 +36,6 @@ const handleLogout = () => {
   });
 };
 
-const disallowAccessConsole = computed(() =>
-  isConsoleAccessDisallowed(currentUser.value?.roles)
-);
-
 const actions = computed(() => {
   const items = [
     {
@@ -54,35 +45,13 @@ const actions = computed(() => {
     },
   ];
 
-  if (currentUser.value?.impersonator) {
-    items.unshift({
-      label: t("core.impersonation.operations.exit.tooltip"),
-      icon: IconExchange,
-      onClick: () => {
-        window.location.href = "/logout/impersonate";
-      },
-    });
-  }
-
-  if (props.platform === "console") {
-    items.unshift({
-      label: t("core.sidebar.operations.profile.tooltip"),
-      icon: IconAccountCircleLine,
-      onClick: () => {
-        window.location.href = "/uc";
-      },
-    });
-  }
-
-  if (props.platform === "uc" && !disallowAccessConsole.value) {
-    items.unshift({
-      label: t("core.uc_sidebar.operations.console.tooltip"),
-      icon: IconSettings3Line,
-      onClick: () => {
-        window.location.href = "/console";
-      },
-    });
-  }
+  items.unshift({
+    label: t("core.sidebar.operations.profile.tooltip"),
+    icon: IconAccountCircleLine,
+    onClick: () => {
+      router.push({ name: "Profile" });
+    },
+  });
 
   items.unshift({
     label: themeStore.isDark

@@ -59,14 +59,11 @@ public class GlobalInfoServiceImpl implements GlobalInfoService {
     }
 
     private void handleUserSetting(GlobalInfo info, Map<String, String> config) {
-        var userSetting = SystemSetting.get(config, SystemSetting.User.GROUP, SystemSetting.User.class);
-        if (userSetting == null) {
-            info.setAllowRegistration(false);
-            info.setMustVerifyEmailOnRegistration(false);
-        } else {
-            info.setAllowRegistration(userSetting.isAllowRegistration());
-            info.setMustVerifyEmailOnRegistration(userSetting.isMustVerifyEmailOnRegistration());
-        }
+        // Registration was removed from this single-author blog. The sign-up endpoints no longer
+        // exist, and registration is always reported as closed so that no page or theme offers
+        // it, regardless of what an existing ConfigMap says.
+        info.setAllowRegistration(false);
+        info.setMustVerifyEmailOnRegistration(false);
     }
 
     private void handlePostSlugGenerationStrategy(GlobalInfo info, Map<String, String> config) {

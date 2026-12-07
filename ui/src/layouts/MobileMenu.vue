@@ -15,7 +15,6 @@ import { RoutesMenu } from "@/components/menu/RoutesMenu";
 import UserProfileBanner from "./UserProfileBanner.vue";
 
 defineProps<{
-  platform?: "console" | "uc";
   menus: MenuGroupType[];
   minimenus: MenuItemType[];
   searchable?: boolean;
@@ -156,7 +155,7 @@ async function handleSelectSearch() {
               />
             </VScrollArea>
             <div class="drawer__footer">
-              <UserProfileBanner :platform="platform" />
+              <UserProfileBanner />
             </div>
           </div>
         </transition>

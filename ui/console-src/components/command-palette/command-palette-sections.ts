@@ -20,7 +20,6 @@ const RESULT_SOURCE_ORDER = [
   "posts",
   "single-pages",
   "attachments",
-  "users",
   "tags",
   "plugins",
   "categories",

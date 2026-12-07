@@ -13,7 +13,6 @@ import {
 } from "vue";
 import { RouterView, useRoute } from "vue-router";
 import IconLogo from "~icons/core/logo?width=5rem&height=2rem";
-import ImpersonationBanner from "@/components/impersonation/ImpersonationBanner.vue";
 import MenuLoading from "@/components/menu/MenuLoading.vue";
 import { RoutesMenu } from "@/components/menu/RoutesMenu";
 import { useRouteMenuGenerator } from "@/composables/use-route-menu-generator";
@@ -120,12 +119,11 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
         <RoutesMenu v-else :menus="data?.menus || []" />
       </VScrollArea>
       <div class="sidebar__profile">
-        <UserProfileBanner platform="console" />
+        <UserProfileBanner />
       </div>
     </aside>
 
     <main class="main-content">
-      <ImpersonationBanner />
       <slot v-if="$slots.default" />
       <RouterView v-else />
       <footer v-if="!route.meta.hideFooter" class="main-content__footer">
@@ -138,7 +136,6 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
     <MobileMenu
       :menus="data?.menus || []"
       :minimenus="data?.minimenus || []"
-      platform="console"
       searchable
       @search="commandPaletteVisible = true"
     />

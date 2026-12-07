@@ -13,7 +13,6 @@ usage:
   include:
     - src/**/*.{vue,ts,tsx,js,jsx}
     - console-src/**/*.{vue,ts,tsx,js,jsx}
-    - uc-src/**/*.{vue,ts,tsx,js,jsx}
     - packages/console-shared/src/**/*.{vue,ts,tsx,js,jsx}
     - packages/shared/src/**/*.{vue,ts,tsx,js,jsx}
   exclude:

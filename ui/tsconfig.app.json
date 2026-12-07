@@ -1,9 +1,8 @@
 {
   "extends": "@vue/tsconfig/tsconfig.dom.json",
-  "include": ["env.d.ts", "src/**/*", "uc-src/**/*", "console-src/**/*"],
+  "include": ["env.d.ts", "src/**/*", "console-src/**/*"],
   "exclude": [
     "src/**/__tests__/*",
-    "uc-src/**/__tests__/*",
     "console-src/**/__tests__/*",
     "packages/**/*",
     "src/vite/**/*"
@@ -15,7 +14,6 @@
     "noEmit": false,
     "paths": {
       "@/*": ["./src/*"],
-      "@uc/*": ["./uc-src/*"],
       "@console/*": ["./console-src/*"],
       "@halo-dev/api-client": ["./packages/api-client/dist/index"],
       "@halo-dev/components": ["./packages/components/dist/index"],

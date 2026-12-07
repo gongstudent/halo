@@ -29,7 +29,7 @@ vi.mock("@/stores/plugin", () => ({
 vi.mock("@halo-dev/ui-shared", () => ({
   utils: { date: { format: () => "", timeAgo: () => "" } },
 }));
-vi.mock("@uc/modules/profile/tabs/composables/use-user-agent", () => ({
+vi.mock("../../composables/use-user-agent", () => ({
   useUserAgent: () => ({ os: "", browser: "" }),
 }));
 vi.mock("../../composables/use-content-provider-extension-point", () => ({

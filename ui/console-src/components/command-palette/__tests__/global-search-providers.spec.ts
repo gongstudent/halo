@@ -2,14 +2,12 @@ import type {
   Attachment,
   ListedPost,
   ListedSinglePage,
-  ListedUser,
   Plugin,
   Post,
   Setting,
   SinglePage,
   Tag,
   Theme,
-  User,
 } from "@halo-dev/api-client";
 import { utils } from "@halo-dev/ui-shared";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
@@ -30,7 +28,6 @@ const {
   listPostsMock,
   listSinglePagesMock,
   searchAttachmentsMock,
-  listUsersMock,
   listPostTagsMock,
   listPluginMock,
   listCategoryMock,
@@ -40,7 +37,6 @@ const {
   listPostsMock: vi.fn(),
   listSinglePagesMock: vi.fn(),
   searchAttachmentsMock: vi.fn(),
-  listUsersMock: vi.fn(),
   listPostTagsMock: vi.fn(),
   listPluginMock: vi.fn(),
   listCategoryMock: vi.fn(),
@@ -56,7 +52,6 @@ vi.mock("@halo-dev/api-client", () => ({
       tag: { listPostTags: listPostTagsMock },
     },
     storage: { attachment: { searchAttachments: searchAttachmentsMock } },
-    user: { listUsers: listUsersMock },
     theme: { theme: { fetchThemeSetting: fetchThemeSettingMock } },
   },
   coreApiClient: {
@@ -128,7 +123,6 @@ describe("createGlobalSearchProviders", () => {
         ["system:singlepages:view"],
         ["system:singlepages:manage"],
       ],
-      ["users", [], ["system:users:view"]],
       ["attachments", [], ["system:attachments:view"]],
       ["plugins", [], ["system:plugins:view"]],
       ["tags", [], ["system:posts:view"]],
@@ -404,36 +398,6 @@ describe("createGlobalSearchProviders", () => {
         title: "Cover",
         context: "image/png",
         route: { name: "Attachments", query: { name: "attachment-1" } },
-      });
-    });
-
-    it("searches users with display-name ordering and excludes hidden users", async () => {
-      const user = {
-        metadata: { name: "ryan" },
-        spec: { displayName: "Ryan" },
-      } as User;
-      listUsersMock.mockResolvedValue({
-        data: { items: [{ user } as ListedUser] },
-      });
-
-      const provider = getProvider<RemoteGlobalSearchProvider>("users");
-      const results = await provider.search("ryan");
-
-      expect(listUsersMock).toHaveBeenCalledWith(
-        {
-          page: 1,
-          size: 4,
-          keyword: "ryan",
-          sort: ["spec.displayName,asc"],
-          labelSelector: ["!halo.run/hidden-user"],
-        },
-        { signal: undefined }
-      );
-      expect(results[0]).toMatchObject({
-        id: "users:ryan",
-        title: "Ryan",
-        context: "ryan",
-        route: { name: "UserDetail", params: { name: "ryan" } },
       });
     });
 

@@ -7,7 +7,7 @@ metadata:
   annotations:
     rbac.authorization.halo.run/display-name: "访客"
     rbac.authorization.halo.run/disallow-access-console: "true"
-    rbac.authorization.halo.run/redirect-on-login: "/uc"
+    rbac.authorization.halo.run/redirect-on-login: "/console"
 rules: []
 
 ---

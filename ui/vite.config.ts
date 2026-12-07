@@ -79,7 +79,6 @@ export default defineConfig(({ command, mode }) => ({
     alias: {
       "@": path.resolve(__dirname, "src"),
       "@console": path.resolve(__dirname, "console-src"),
-      "@uc": path.resolve(__dirname, "uc-src"),
     },
   },
   build: {
@@ -94,7 +93,6 @@ export default defineConfig(({ command, mode }) => ({
     rolldownOptions: {
       input: {
         console: resolve(import.meta.dirname, "console.html"),
-        uc: resolve(import.meta.dirname, "uc.html"),
       },
       output: {
         codeSplitting: {

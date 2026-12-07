@@ -42,7 +42,7 @@ class InitializeRedirectionWebFilter implements WebFilter {
         var html = new MediaTypeServerWebExchangeMatcher(MediaType.TEXT_HTML);
         html.setIgnoredMediaTypes(Set.of(MediaType.ALL));
         this.redirectMatcher = new AndServerWebExchangeMatcher(
-                pathMatchers(HttpMethod.GET, "/", "/console/**", "/uc/**", "/login", "/signup"), html);
+                pathMatchers(HttpMethod.GET, "/", "/console/**", "/uc/**", "/login"), html);
     }
 
     @Override

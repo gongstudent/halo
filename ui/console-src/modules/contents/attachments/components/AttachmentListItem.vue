@@ -176,22 +176,9 @@ const { data: operationItems } = useOperationItemExtensionPoint<Attachment>(
       <VEntityField :description="policyDisplayName" />
       <VEntityField>
         <template #description>
-          <RouterLink
-            :to="{
-              name: 'UserDetail',
-              params: {
-                name: attachment.spec.ownerName,
-              },
-            }"
-            class="text-foreground-muted text-xs"
-            :class="{
-              'pointer-events-none': !utils.permission.has([
-                'system:users:view',
-              ]),
-            }"
-          >
+          <span class="text-foreground-muted text-xs">
             {{ attachment.spec.ownerName }}
-          </RouterLink>
+          </span>
         </template>
       </VEntityField>
       <VEntityField v-if="attachment.metadata.deletionTimestamp">

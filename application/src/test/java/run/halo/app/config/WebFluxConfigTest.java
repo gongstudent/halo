@@ -150,18 +150,18 @@ class WebFluxConfigTest {
                     .value(StringStartsWith.startsWith("console index"));
         }
 
-        @WithMockUser
         @ParameterizedTest
         @ValueSource(strings = {"/uc", "/uc/index", "/uc/index.html", "/uc/profile", "/uc/fake"})
-        void shouldRequestUcIndex(String uri) {
+        void shouldRedirectUcToConsole(String uri) {
+            // The personal center was removed, so legacy /uc links redirect to the console.
             webClient
                     .get()
                     .uri(uri)
                     .exchange()
                     .expectStatus()
-                    .isOk()
-                    .expectBody(String.class)
-                    .value(StringStartsWith.startsWith("uc index"));
+                    .isFound()
+                    .expectHeader()
+                    .valueEquals("Location", "/console");
         }
 
         @Test

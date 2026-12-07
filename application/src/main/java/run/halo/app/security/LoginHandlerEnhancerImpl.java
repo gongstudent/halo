@@ -9,7 +9,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 import run.halo.app.core.user.service.UserLoginOrLogoutProcessing;
-import run.halo.app.security.authentication.oauth2.OAuth2LoginHandlerEnhancer;
 import run.halo.app.security.authentication.rememberme.RememberMeServices;
 import run.halo.app.security.device.DeviceService;
 
@@ -29,8 +28,6 @@ class LoginHandlerEnhancerImpl implements LoginHandlerEnhancer {
 
     private final LoginParameterRequestCache parameterRequestCache;
 
-    private final OAuth2LoginHandlerEnhancer oauth2LoginHandlerEnhancer;
-
     private final UserLoginOrLogoutProcessing userLoginOrLogoutProcessing;
 
     @Override
@@ -38,7 +35,6 @@ class LoginHandlerEnhancerImpl implements LoginHandlerEnhancer {
         return rememberMeServices
                 .loginSuccess(exchange, successfulAuthentication)
                 .then(deviceService.loginSuccess(exchange, successfulAuthentication))
-                .then(oauth2LoginHandlerEnhancer.loginSuccess(exchange, successfulAuthentication))
                 .then(userLoginOrLogoutProcessing.loginProcessing(successfulAuthentication.getName()))
                 .then(parameterRequestCache.removeParameter(exchange, USERNAME_PARAMETER_NAME))
                 .then(parameterRequestCache.removeParameter(exchange, "email"));

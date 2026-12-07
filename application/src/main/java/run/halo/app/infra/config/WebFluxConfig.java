@@ -5,6 +5,7 @@ import static org.springframework.web.reactive.function.server.RequestPredicates
 import static org.springframework.web.reactive.function.server.RequestPredicates.path;
 import static run.halo.app.infra.utils.FileUtils.checkDirectoryTraversal;
 
+import java.net.URI;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.codec.CodecConfigurer;
 import org.springframework.http.codec.HttpMessageWriter;
@@ -121,24 +123,27 @@ public class WebFluxConfig implements WebFluxConfigurer {
         var consolePagePredicate =
                 path("/console/**").and(accept(MediaType.TEXT_HTML)).and(new WebSocketRequestPredicate().negate());
 
-        var ucPagePredicate =
-                path("/uc/**").and(accept(MediaType.TEXT_HTML)).and(new WebSocketRequestPredicate().negate());
+        // The personal center (/uc) was removed in favor of a single-author blog, so
+        // legacy /uc links are redirected to the console instead of being served.
+        var ucPagePredicate = path("/uc")
+                .or(path("/uc/**"))
+                .and(accept(MediaType.TEXT_HTML))
+                .and(new WebSocketRequestPredicate().negate());
 
         var consolePageHtml = applicationContext.getResource("classpath:/ui/console.html");
 
-        var ucPageHtml = applicationContext.getResource("classpath:/ui/uc.html");
-
         return RouterFunctions.route()
+                .GET(
+                        ucPagePredicate,
+                        request -> ServerResponse.status(HttpStatus.FOUND)
+                                .location(URI.create("/console"))
+                                .cacheControl(CacheControl.noStore())
+                                .build())
                 .GET(
                         consolePagePredicate,
                         request -> ServerResponse.ok()
                                 .cacheControl(CacheControl.noStore())
                                 .bodyValue(consolePageHtml))
-                .GET(
-                        ucPagePredicate,
-                        request -> ServerResponse.ok()
-                                .cacheControl(CacheControl.noStore())
-                                .bodyValue(ucPageHtml))
                 .build();
     }
 

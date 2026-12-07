@@ -6,7 +6,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -41,7 +40,6 @@ import run.halo.app.security.LoginHandlerEnhancer;
 import run.halo.app.security.authentication.LoginFailureHandler;
 import run.halo.app.security.authentication.UserAccountStatusChecker;
 import run.halo.app.security.authentication.exception.TooManyRequestsException;
-import run.halo.app.security.authentication.twofactor.TwoFactorAuthRequiredException;
 import run.halo.app.theme.endpoint.ThemeEndpoint;
 
 class UserFacingExceptionI18nTest {
@@ -147,12 +145,12 @@ class UserFacingExceptionI18nTest {
 
     @ParameterizedTest
     @CsvSource({
-        "en, Email Already Taken, Email address is already taken., Two-factor authentication required., Please accept the required agreements., The username alice is reserved. Please choose another username.",
-        "zh, 邮箱已被使用, 邮箱已被使用，请更换邮箱。, 请先完成双重验证。, 请先同意必需的协议。, 用户名 alice 为保留名称，请更换后重试。",
-        "es, Correo electrónico en uso, La dirección de correo electrónico ya está en uso., Se requiere autenticación de dos factores., Acepta los acuerdos obligatorios., El nombre de usuario alice está reservado. Elige otro nombre de usuario."
+        "en, Email Already Taken, Email address is already taken., Please accept the required agreements., The username alice is reserved. Please choose another username.",
+        "zh, 邮箱已被使用, 邮箱已被使用，请更换邮箱。, 请先同意必需的协议。, 用户名 alice 为保留名称，请更换后重试。",
+        "es, Correo electrónico en uso, La dirección de correo electrónico ya está en uso., Acepta los acuerdos obligatorios., El nombre de usuario alice está reservado. Elige otro nombre de usuario."
     })
     void shouldTranslateBusinessExceptions(
-            String language, String title, String email, String twoFactor, String agreement, String username) {
+            String language, String title, String email, String agreement, String username) {
         var messages = new ReloadableResourceBundleMessageSource();
         messages.setBasename("file:src/main/resources/config/i18n/messages");
         messages.setFallbackToSystemLocale(false);
@@ -165,11 +163,6 @@ class UserFacingExceptionI18nTest {
         assertThat(body.getTitle()).isEqualTo(title);
         assertThat(body.getDetail()).isEqualTo(email);
         assertThat(body.getType()).isEqualTo(EmailAlreadyTakenException.TYPE);
-        assertThat(Exceptions.createErrorResponse(
-                                new TwoFactorAuthRequiredException(URI.create("/login/2fa")), null, exchange, messages)
-                        .getBody()
-                        .getDetail())
-                .isEqualTo(twoFactor);
         assertThat(Exceptions.createErrorResponse(
                                 new AgreementNotAcceptedException(
                                         "Agreement not accepted.",

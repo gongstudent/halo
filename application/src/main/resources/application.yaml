@@ -52,10 +52,12 @@ halo:
         locations:
           - migrate-from-1.x
   security:
-    password-reset-methods:
-      - name: email
-        href: /password-reset/email
-        icon: /images/password-reset-methods/email.svg
+    # Two-factor authentication is not available in this single-author blog. This is a safety
+    # net in case a user still has a TOTP secret configured: they must always be able to log in.
+    two-factor-auth:
+      disabled: true
+    # Password reset by email was removed; no reset methods are offered on the login page.
+    password-reset-methods: []
   notification:
     auto-cleanup:
       enabled: false          # Set to true to enable automatic notification cleanup

@@ -16,7 +16,7 @@ vi.mock("@halo-dev/ui-shared", () => ({
 vi.mock("@tanstack/vue-query", () => ({
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }));
-vi.mock("@uc/modules/profile/tabs/composables/use-user-agent", () => ({
+vi.mock("../../composables/use-user-agent", () => ({
   useUserAgent: () => ({ os: "", browser: "" }),
 }));
 vi.mock("../../composables/use-content-provider-extension-point", () => ({

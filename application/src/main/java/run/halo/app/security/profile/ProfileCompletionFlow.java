@@ -13,7 +13,7 @@ import reactor.core.publisher.Mono;
 @Component
 public class ProfileCompletionFlow {
 
-    private static final URI DEFAULT_REDIRECT_URI = URI.create("/uc");
+    private static final URI DEFAULT_REDIRECT_URI = URI.create("/console");
 
     private final ServerRequestCache requestCache;
 

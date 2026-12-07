@@ -4,7 +4,6 @@ import type { FormKitOptionsList } from "@formkit/inputs";
 import { consoleApiClient } from "@halo-dev/api-client";
 import {
   Dialog,
-  IconAccountCircleLine,
   IconBookRead,
   IconFolder,
   IconPages,
@@ -12,7 +11,6 @@ import {
   IconPlug,
   IconSearch,
   IconSettings,
-  IconUserSettings,
   IconWindowLine,
   Toast,
   VButton,
@@ -41,16 +39,6 @@ const emit = defineEmits<{
 }>();
 
 const presetItems: DashboardWidgetQuickActionItem[] = [
-  {
-    id: "core:user-center",
-    icon: markRaw(IconAccountCircleLine),
-    title: t(
-      "core.dashboard.widgets.presets.quickaction.actions.user_center.title"
-    ),
-    action: () => {
-      window.location.href = "/uc/profile";
-    },
-  },
   {
     id: "core:theme-preview",
     icon: markRaw(IconWindowLine),
@@ -117,20 +105,6 @@ const presetItems: DashboardWidgetQuickActionItem[] = [
       name: "Plugins",
     },
     permissions: ["system:plugins:view"],
-  },
-  {
-    id: "core:new-user",
-    icon: markRaw(IconUserSettings),
-    title: t(
-      "core.dashboard.widgets.presets.quickaction.actions.new_user.title"
-    ),
-    route: {
-      name: "Users",
-      query: {
-        action: "create",
-      },
-    },
-    permissions: ["system:users:manage"],
   },
   {
     id: "core:refresh-search-engine",

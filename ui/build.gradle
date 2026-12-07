@@ -42,7 +42,7 @@ tasks.register('doBuild', PnpmTask) {
   dependsOn tasks.named('pnpmInstall')
   pnpmCommand = ['run', 'build']
   inputs.files(fileTree(layout.projectDirectory) {
-    include 'console-src/**', 'uc-src/**', 'src/**', 'public/**', 'packages/**', '*.js', '*.json', '*.yaml', '*.html', '.env', '.env.production'
+    include 'console-src/**', 'src/**', 'public/**', 'packages/**', '*.js', '*.json', '*.yaml', '*.html', '.env', '.env.production'
     exclude '**/node_modules/**', '**/build/**', '**/dist/**'
   })
   outputs.dir(layout.buildDirectory.dir('dist'))
@@ -52,7 +52,7 @@ tasks.register('doBuildDev', PnpmTask) {
   dependsOn tasks.named('pnpmInstall')
   pnpmCommand = ['run', 'build:dev']
   inputs.files(fileTree(layout.projectDirectory) {
-    include 'console-src/**', 'uc-src/**', 'src/**', 'public/**', 'packages/**', '*.js', '*.json', '*.yaml', '*.html', '.env', '.env.development'
+    include 'console-src/**', 'src/**', 'public/**', 'packages/**', '*.js', '*.json', '*.yaml', '*.html', '.env', '.env.development'
     exclude '**/node_modules/**', '**/build/**', '**/dist/**', '**/dist-dev/**'
   })
   outputs.dir(layout.buildDirectory.dir('dist-dev'))

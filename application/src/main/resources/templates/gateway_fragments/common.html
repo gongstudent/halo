@@ -29,9 +29,6 @@
 
   <script th:inline="javascript">
     const i18nResources = {
-      sendVerificationCodeSuccess: `[(#{js.sendVerificationCode.success})]`,
-      sendVerificationCodeFailed: `[(#{js.sendVerificationCode.failed})]`,
-      sendVerificationCodeSending: `[(#{js.sendVerificationCode.sending})]`,
       passwordConfirmationFailed: `[(#{js.passwordConfirmation.failed})]`,
     };
   </script>
@@ -124,112 +121,6 @@
   </style>
   <div class="halo-logo">
     <img th:src="|/images/wordmark.svg?v=${site.version}|" alt="Halo" />
-  </div>
-</div>
-
-<div th:remove="tag" th:fragment="socialAuthProviders">
-  <th:block th:unless="${#lists.isEmpty(socialAuthProviders)}">
-    <div class="divider-wrapper">
-      <hr />
-      <th:block th:text="#{socialLogin.label}"></th:block>
-      <hr />
-    </div>
-    <ul class="pill-items">
-      <li th:each="provider : ${socialAuthProviders}">
-        <form
-          class="social-auth-provider-form"
-          th:action="|/login/social/${provider.metadata.name}?remember-me=false|"
-          method="post"
-        >
-          <button type="submit">
-            <img th:src="${provider.spec.logo}" th:alt="|${provider.spec.displayName}'s icon|" />
-            <span th:text="${provider.spec.displayName}"></span>
-          </button>
-        </form>
-      </li>
-    </ul>
-  </th:block>
-  <script>
-    document.addEventListener("DOMContentLoaded", function () {
-      const rememberMeCheckbox = document.getElementById("remember-me");
-      const socialAuthProviders = document.querySelectorAll(".social-auth-provider-form");
-
-      if (!rememberMeCheckbox) {
-        return;
-      }
-
-      socialAuthProviders.forEach((form) => {
-        form.addEventListener("submit", function () {
-          const url = new URL(form.action, window.location.origin);
-          url.searchParams.set("remember-me", rememberMeCheckbox.checked ? "true" : "false");
-          form.action = url.pathname + url.search;
-        });
-      });
-    });
-  </script>
-</div>
-
-<div th:remove="tag" th:fragment="passwordResetMethods">
-  <th:block th:unless="${#lists.isEmpty(otherMethods)}">
-    <div class="divider-wrapper">
-      <hr />
-      <th:block th:text="#{passwordResetMethods.label}"></th:block>
-      <hr />
-    </div>
-    <ul class="pill-items">
-      <li th:each="method : ${otherMethods}">
-        <a th:href="${method.href}">
-          <img th:src="${method.icon}" th:alt="|${method.name}'s icon|" />
-          <span
-            th:text="${#messages.msgOrNull('passwordResetMethods.' + method.name + '.displayName') ?: method.name}"
-          ></span>
-        </a>
-      </li>
-    </ul>
-  </th:block>
-</div>
-
-<div th:remove="tag" th:fragment="signupNoticeContent">
-  <style>
-    .signup-notice-content {
-      font-size: var(--text-sm);
-      color: var(--color-text);
-      text-align: center;
-      margin: 1em 0;
-    }
-
-    .signup-notice-content a {
-      color: var(--color-link);
-      text-decoration: none;
-    }
-  </style>
-  <div th:if="${globalInfo.allowRegistration}" class="signup-notice-content">
-    <div>
-      <th:block th:text="#{signupNotice.description}"></th:block>
-      <a th:href="@{/signup}" th:text="#{signupNotice.link}"></a>
-    </div>
-  </div>
-</div>
-
-<div th:remove="tag" th:fragment="loginNoticeContent">
-  <style>
-    .login-notice-content {
-      font-size: var(--text-sm);
-      color: var(--color-text);
-      text-align: center;
-      margin: 1em 0;
-    }
-
-    .login-notice-content a {
-      color: var(--color-link);
-      text-decoration: none;
-    }
-  </style>
-  <div th:if="${globalInfo.allowRegistration}" class="login-notice-content">
-    <div>
-      <th:block th:text="#{loginNotice.description}"></th:block>
-      <a th:href="@{/login}" th:text="#{loginNotice.link}"></a>
-    </div>
   </div>
 </div>
 

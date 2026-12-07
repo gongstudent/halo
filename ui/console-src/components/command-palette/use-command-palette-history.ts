@@ -6,7 +6,6 @@ import {
   IconPalette,
   IconPlug,
   IconSettings,
-  IconUserSettings,
 } from "@halo-dev/components";
 import { useStorage } from "@vueuse/core";
 import {
@@ -37,7 +36,6 @@ const SOURCE_ICONS: Record<string, Component> = {
   posts: IconBookRead,
   "single-pages": IconPages,
   attachments: IconFolder,
-  users: IconUserSettings,
   tags: IconBookRead,
   plugins: IconPlug,
   categories: IconBookRead,

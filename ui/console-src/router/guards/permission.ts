@@ -7,7 +7,7 @@ export function setupPermissionGuard(router: Router) {
     const currentUserStore = stores.currentUser();
 
     if (isConsoleAccessDisallowed(currentUserStore.currentUser?.roles)) {
-      window.location.href = "/uc";
+      window.location.href = "/login";
       return false;
     }
 

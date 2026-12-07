@@ -52,7 +52,7 @@ class InitializeRedirectionWebFilterTest {
         when(initializationStateGetter.setupRequired()).thenReturn(Mono.just(true));
 
         WebFilterChain chain = mock(WebFilterChain.class);
-        var paths = new String[] {"/", "/console/test", "/uc/test", "/login", "/signup"};
+        var paths = new String[] {"/", "/console/test", "/uc/test", "/login"};
         for (String path : paths) {
             MockServerHttpRequest request =
                     MockServerHttpRequest.get(path).accept(MediaType.TEXT_HTML).build();

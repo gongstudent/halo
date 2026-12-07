@@ -22,7 +22,6 @@ import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
 import org.springframework.security.web.authentication.switchuser.SwitchUserGrantedAuthority;
 import run.halo.app.security.authentication.login.HaloUser;
 import run.halo.app.security.authentication.oauth2.HaloOAuth2AuthenticationToken;
-import run.halo.app.security.authentication.twofactor.TwoFactorAuthentication;
 
 class HaloSecurityJacksonModuleTest {
 
@@ -41,15 +40,6 @@ class HaloSecurityJacksonModuleTest {
     void codecHaloUserTest() throws JsonProcessingException {
         codecAssert(haloUser -> UsernamePasswordAuthenticationToken.authenticated(
                 haloUser, haloUser.getPassword(), haloUser.getAuthorities()));
-    }
-
-    @Test
-    void codecTwoFactorAuthenticationTokenTest() throws JsonProcessingException {
-        codecAssert(haloUser -> {
-            var authentication = UsernamePasswordAuthenticationToken.authenticated(
-                    haloUser, haloUser.getPassword(), haloUser.getAuthorities());
-            return new TwoFactorAuthentication(authentication);
-        });
     }
 
     @Test

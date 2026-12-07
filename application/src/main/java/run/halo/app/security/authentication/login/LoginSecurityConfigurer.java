@@ -9,20 +9,16 @@ import org.springframework.security.authentication.ObservationReactiveAuthentica
 import org.springframework.security.authentication.ReactiveAuthenticationManager;
 import org.springframework.security.config.web.server.SecurityWebFiltersOrder;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.ReactiveUserDetailsPasswordService;
 import org.springframework.security.core.userdetails.ReactiveUserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.server.WebFilterExchange;
 import org.springframework.security.web.server.authentication.AuthenticationWebFilter;
 import org.springframework.security.web.server.context.ServerSecurityContextRepository;
 import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatchers;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerResponse;
-import reactor.core.publisher.Mono;
 import run.halo.app.core.user.service.UserService;
 import run.halo.app.plugin.extensionpoint.ExtensionGetter;
-import run.halo.app.security.HaloUserDetails;
 import run.halo.app.security.LoginHandlerEnhancer;
 import run.halo.app.security.LoginParameterRequestCache;
 import run.halo.app.security.SecurityConstant;
@@ -30,7 +26,6 @@ import run.halo.app.security.authentication.CryptoService;
 import run.halo.app.security.authentication.LoginFailureHandler;
 import run.halo.app.security.authentication.LoginSuccessHandler;
 import run.halo.app.security.authentication.SecurityConfigurer;
-import run.halo.app.security.authentication.twofactor.TwoFactorAuthentication;
 
 @Component
 @Order(0)
@@ -93,17 +88,9 @@ public class LoginSecurityConfigurer implements SecurityConfigurer {
 
     @Override
     public void configure(ServerHttpSecurity http) {
-        var filter = new AuthenticationWebFilter(authenticationManager()) {
-            @Override
-            protected Mono<Void> onAuthenticationSuccess(
-                    Authentication authentication, WebFilterExchange webFilterExchange) {
-                if (authentication.getPrincipal() instanceof HaloUserDetails userDetails
-                        && userDetails.isTwoFactorAuthEnabled()) {
-                    authentication = new TwoFactorAuthentication(authentication);
-                }
-                return super.onAuthenticationSuccess(authentication, webFilterExchange);
-            }
-        };
+        // Two-factor authentication was removed from this single-author blog, so a plain
+        // AuthenticationWebFilter is used and no two-factor challenge is ever issued.
+        var filter = new AuthenticationWebFilter(authenticationManager());
         var requiresMatcher = ServerWebExchangeMatchers.pathMatchers(HttpMethod.POST, "/login");
         var authConverter = new LoginAuthenticationConverter(cryptoService, rateLimiterRegistry);
         authConverter.setUsernameParameter(SecurityConstant.USERNAME_PARAMETER_NAME);

@@ -16,11 +16,11 @@ import {
 } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { useQueryClient } from "@tanstack/vue-query";
-import { useUserAgent } from "@uc/modules/profile/tabs/composables/use-user-agent";
 import { computed, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useContentProviderExtensionPoint } from "../composables/use-content-provider-extension-point";
 import { useSubjectRef } from "../composables/use-subject-ref";
+import { useUserAgent } from "../composables/use-user-agent";
 import CommentEditingModal from "./CommentEditingModal.vue";
 import CommentEditor from "./CommentEditor.vue";
 import OwnerButton from "./OwnerButton.vue";
@@ -123,12 +123,6 @@ const editingModalVisible = ref(false);
             <OwnerButton
               v-if="comment.comment.spec.owner.kind === 'User'"
               :owner="comment.owner"
-              @click="
-                $router.push({
-                  name: 'UserDetail',
-                  params: { name: comment.comment.spec.owner.name },
-                })
-              "
             />
             <ul v-else class="space-y-1">
               <li>{{ comment.comment.spec.owner.displayName }}</li>

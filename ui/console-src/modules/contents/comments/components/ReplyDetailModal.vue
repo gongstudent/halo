@@ -18,12 +18,12 @@ import {
 } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { useQueryClient } from "@tanstack/vue-query";
-import { useUserAgent } from "@uc/modules/profile/tabs/composables/use-user-agent";
 import sanitizeHtml from "sanitize-html";
 import { computed, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useContentProviderExtensionPoint } from "../composables/use-content-provider-extension-point";
 import { useSubjectRef } from "../composables/use-subject-ref";
+import { useUserAgent } from "../composables/use-user-agent";
 import CommentEditingModal from "./CommentEditingModal.vue";
 import CommentEditor from "./CommentEditor.vue";
 import OwnerButton from "./OwnerButton.vue";
@@ -133,12 +133,6 @@ const replyEditingModalVisible = ref(false);
             <OwnerButton
               v-if="reply.owner.kind === 'User'"
               :owner="reply.owner"
-              @click="
-                $router.push({
-                  name: 'UserDetail',
-                  params: { name: reply.owner.name },
-                })
-              "
             />
             <ul v-else class="space-y-1">
               <li>{{ reply.owner.displayName }}</li>

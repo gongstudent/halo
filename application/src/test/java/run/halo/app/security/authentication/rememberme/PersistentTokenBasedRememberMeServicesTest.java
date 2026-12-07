@@ -27,13 +27,11 @@ import org.springframework.security.web.authentication.rememberme.InvalidCookieE
 import org.springframework.security.web.authentication.rememberme.RememberMeAuthenticationException;
 import org.springframework.security.web.server.WebFilterExchange;
 import reactor.core.publisher.Mono;
-import run.halo.app.core.extension.Device;
 import run.halo.app.core.extension.RememberMeToken;
 import run.halo.app.extension.Metadata;
 import run.halo.app.infra.properties.HaloProperties;
 import run.halo.app.infra.properties.SecurityProperties;
 import run.halo.app.security.LoginParameterRequestCache;
-import run.halo.app.security.device.DeviceService;
 
 /**
  * Tests for {@link PersistentTokenBasedRememberMeServices}.
@@ -54,9 +52,6 @@ class PersistentTokenBasedRememberMeServicesTest {
 
     @Mock
     private PersistentRememberMeTokenRepository tokenRepository;
-
-    @Mock
-    private DeviceService deviceService;
 
     @Mock
     private LoginParameterRequestCache parameterRequestCache;
@@ -81,7 +76,6 @@ class PersistentTokenBasedRememberMeServicesTest {
                 rememberMeCookieResolver,
                 tokenRepository,
                 parameterRequestCache,
-                deviceService,
                 haloProperties);
         persistentTokenBasedRememberMeServices.setClock(Clock.fixed(NOW, ZoneId.of("UTC")));
         lenient().when(rememberMeCookieResolver.getCookieMaxAge()).thenReturn(Duration.ofDays(14));
@@ -99,18 +93,6 @@ class PersistentTokenBasedRememberMeServicesTest {
         token.getSpec().setUsername(username);
         token.getSpec().setLastUsed(lastUsed);
         return token;
-    }
-
-    /** Creates a test Device with the given remember-me series ID. */
-    private static Device createTestDevice(String seriesId) {
-        var device = new Device();
-        device.setMetadata(new Metadata());
-        device.getMetadata().setName("test-device");
-        device.setSpec(new Device.Spec());
-        device.getSpec().setRememberMeSeriesId(seriesId);
-        device.getSpec().setSessionId("test-session");
-        device.getSpec().setPrincipalName("test-user");
-        return device;
     }
 
     @Nested
@@ -138,43 +120,12 @@ class PersistentTokenBasedRememberMeServicesTest {
         }
 
         @Test
-        void shouldThrowExceptionWhenDeviceCannotBeDetermined() {
-            var exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/"));
-            var storedToken = createTestToken("test-series", "stored-token", "test-user", NOW);
-            when(tokenRepository.getTokenForSeries(eq("test-series"))).thenReturn(Mono.just(storedToken));
-            when(deviceService.resolveCurrentDevice(exchange)).thenReturn(Mono.empty());
-
-            assertThatThrownBy(() -> persistentTokenBasedRememberMeServices
-                            .processAutoLoginCookie(new String[] {"test-series", "stored-token"}, exchange)
-                            .block())
-                    .isInstanceOf(RememberMeAuthenticationException.class)
-                    .hasMessage("Unable to determine device for remember-me authentication");
-        }
-
-        @Test
-        void shouldThrowExceptionWhenDeviceSeriesMismatch() {
-            var exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/"));
-            var storedToken = createTestToken("test-series", "stored-token", "test-user", NOW);
-            var device = createTestDevice("different-series");
-            when(tokenRepository.getTokenForSeries(eq("test-series"))).thenReturn(Mono.just(storedToken));
-            when(deviceService.resolveCurrentDevice(exchange)).thenReturn(Mono.just(device));
-
-            assertThatThrownBy(() -> persistentTokenBasedRememberMeServices
-                            .processAutoLoginCookie(new String[] {"test-series", "stored-token"}, exchange)
-                            .block())
-                    .isInstanceOf(RememberMeAuthenticationException.class)
-                    .hasMessage("Remember-me series ID does not match current device's series ID");
-        }
-
-        @Test
         void shouldDetectCookieTheftWhenOutsideGracePeriod() {
             var exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/"));
             var lastUsed = NOW.minusSeconds(11);
             var storedToken = createTestToken("test-series", "correct-token", "test-user", lastUsed);
             storedToken.getSpec().setPreviousTokenValue("previous-token");
-            var device = createTestDevice("test-series");
             when(tokenRepository.getTokenForSeries(eq("test-series"))).thenReturn(Mono.just(storedToken));
-            when(deviceService.resolveCurrentDevice(exchange)).thenReturn(Mono.just(device));
             when(tokenRepository.removeUserTokens(eq("test-user"))).thenReturn(Mono.empty());
 
             assertThatThrownBy(() -> persistentTokenBasedRememberMeServices
@@ -191,9 +142,7 @@ class PersistentTokenBasedRememberMeServicesTest {
             var exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/"));
             var storedToken = createTestToken("test-series", "correct-token", "test-user", NOW);
             storedToken.getSpec().setPreviousTokenValue("different-previous-token");
-            var device = createTestDevice("test-series");
             when(tokenRepository.getTokenForSeries(eq("test-series"))).thenReturn(Mono.just(storedToken));
-            when(deviceService.resolveCurrentDevice(exchange)).thenReturn(Mono.just(device));
             when(tokenRepository.removeUserTokens(eq("test-user"))).thenReturn(Mono.empty());
 
             assertThatThrownBy(() -> persistentTokenBasedRememberMeServices
@@ -210,13 +159,11 @@ class PersistentTokenBasedRememberMeServicesTest {
             var exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/"));
             var storedToken = createTestToken("test-series", "rotated-token", "test-user", NOW);
             storedToken.getSpec().setPreviousTokenValue("old-token");
-            var device = createTestDevice("test-series");
             var userDetails = User.withUsername("test-user")
                     .password("password")
                     .roles("USER")
                     .build();
             when(tokenRepository.getTokenForSeries(eq("test-series"))).thenReturn(Mono.just(storedToken));
-            when(deviceService.resolveCurrentDevice(exchange)).thenReturn(Mono.just(device));
             when(userDetailsService.findByUsername(eq("test-user"))).thenReturn(Mono.just(userDetails));
 
             var result = persistentTokenBasedRememberMeServices
@@ -241,7 +188,6 @@ class PersistentTokenBasedRememberMeServicesTest {
                     rememberMeCookieResolver,
                     tokenRepository,
                     parameterRequestCache,
-                    deviceService,
                     haloProperties);
             persistentTokenBasedRememberMeServices.setClock(Clock.fixed(NOW, ZoneId.of("UTC")));
 
@@ -250,13 +196,11 @@ class PersistentTokenBasedRememberMeServicesTest {
             var lastUsed = NOW.minusSeconds(30);
             var storedToken = createTestToken("test-series", "rotated-token", "test-user", lastUsed);
             storedToken.getSpec().setPreviousTokenValue("old-token");
-            var device = createTestDevice("test-series");
             var userDetails = User.withUsername("test-user")
                     .password("password")
                     .roles("USER")
                     .build();
             when(tokenRepository.getTokenForSeries(eq("test-series"))).thenReturn(Mono.just(storedToken));
-            when(deviceService.resolveCurrentDevice(exchange)).thenReturn(Mono.just(device));
             when(userDetailsService.findByUsername(eq("test-user"))).thenReturn(Mono.just(userDetails));
 
             var result = persistentTokenBasedRememberMeServices
@@ -282,7 +226,6 @@ class PersistentTokenBasedRememberMeServicesTest {
                     rememberMeCookieResolver,
                     tokenRepository,
                     parameterRequestCache,
-                    deviceService,
                     haloProperties);
             persistentTokenBasedRememberMeServices.setClock(Clock.fixed(NOW, ZoneId.of("UTC")));
 
@@ -291,9 +234,7 @@ class PersistentTokenBasedRememberMeServicesTest {
             var lastUsed = NOW.minus(Duration.ofMinutes(6));
             var storedToken = createTestToken("test-series", "rotated-token", "test-user", lastUsed);
             storedToken.getSpec().setPreviousTokenValue("old-token");
-            var device = createTestDevice("test-series");
             when(tokenRepository.getTokenForSeries(eq("test-series"))).thenReturn(Mono.just(storedToken));
-            when(deviceService.resolveCurrentDevice(exchange)).thenReturn(Mono.just(device));
             when(tokenRepository.removeUserTokens(eq("test-user"))).thenReturn(Mono.empty());
 
             assertThatThrownBy(() -> persistentTokenBasedRememberMeServices
@@ -310,9 +251,7 @@ class PersistentTokenBasedRememberMeServicesTest {
             var exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/"));
             var lastUsed = NOW.minusSeconds(100);
             var storedToken = createTestToken("test-series", "test-token", "test-user", lastUsed);
-            var device = createTestDevice("test-series");
             when(tokenRepository.getTokenForSeries(eq("test-series"))).thenReturn(Mono.just(storedToken));
-            when(deviceService.resolveCurrentDevice(exchange)).thenReturn(Mono.just(device));
             when(tokenRepository.removeUserTokens(eq("test-user"))).thenReturn(Mono.empty());
             // Override the default 14-day max age to a shorter duration
             when(rememberMeCookieResolver.getCookieMaxAge()).thenReturn(Duration.ofSeconds(60));
@@ -330,13 +269,11 @@ class PersistentTokenBasedRememberMeServicesTest {
         void shouldRotateTokenAndLoadUserOnSuccess() {
             var exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/"));
             var storedToken = createTestToken("test-series", "test-token", "test-user", NOW);
-            var device = createTestDevice("test-series");
             var userDetails = User.withUsername("test-user")
                     .password("password")
                     .roles("USER")
                     .build();
             when(tokenRepository.getTokenForSeries(eq("test-series"))).thenReturn(Mono.just(storedToken));
-            when(deviceService.resolveCurrentDevice(exchange)).thenReturn(Mono.just(device));
             when(tokenRepository.updateToken(any(RememberMeToken.class)))
                     .thenAnswer(inv -> Mono.just(inv.getArgument(0)));
             when(userDetailsService.findByUsername(eq("test-user"))).thenReturn(Mono.just(userDetails));
@@ -362,20 +299,17 @@ class PersistentTokenBasedRememberMeServicesTest {
                     rememberMeCookieResolver,
                     tokenRepository,
                     parameterRequestCache,
-                    deviceService,
                     haloProperties);
             persistentTokenBasedRememberMeServices.setClock(Clock.fixed(NOW, ZoneId.of("UTC")));
 
             var exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/"));
             // Token was just rotated (lastUsed = NOW), clock is also NOW
             var storedToken = createTestToken("test-series", "test-token", "test-user", NOW);
-            var device = createTestDevice("test-series");
             var userDetails = User.withUsername("test-user")
                     .password("password")
                     .roles("USER")
                     .build();
             when(tokenRepository.getTokenForSeries(eq("test-series"))).thenReturn(Mono.just(storedToken));
-            when(deviceService.resolveCurrentDevice(exchange)).thenReturn(Mono.just(device));
             when(userDetailsService.findByUsername(eq("test-user"))).thenReturn(Mono.just(userDetails));
 
             var result = persistentTokenBasedRememberMeServices
@@ -398,7 +332,6 @@ class PersistentTokenBasedRememberMeServicesTest {
                     rememberMeCookieResolver,
                     tokenRepository,
                     parameterRequestCache,
-                    deviceService,
                     haloProperties);
             persistentTokenBasedRememberMeServices.setClock(Clock.fixed(NOW, ZoneId.of("UTC")));
 
@@ -406,13 +339,11 @@ class PersistentTokenBasedRememberMeServicesTest {
             // Token last rotated 6 minutes ago
             var lastUsed = NOW.minus(Duration.ofMinutes(6));
             var storedToken = createTestToken("test-series", "test-token", "test-user", lastUsed);
-            var device = createTestDevice("test-series");
             var userDetails = User.withUsername("test-user")
                     .password("password")
                     .roles("USER")
                     .build();
             when(tokenRepository.getTokenForSeries(eq("test-series"))).thenReturn(Mono.just(storedToken));
-            when(deviceService.resolveCurrentDevice(exchange)).thenReturn(Mono.just(device));
             when(tokenRepository.updateToken(any(RememberMeToken.class)))
                     .thenAnswer(inv -> Mono.just(inv.getArgument(0)));
             when(userDetailsService.findByUsername(eq("test-user"))).thenReturn(Mono.just(userDetails));
@@ -431,7 +362,6 @@ class PersistentTokenBasedRememberMeServicesTest {
             var exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/"));
             var storedToken = createTestToken("test-series", "test-token", "test-user", NOW);
             var updatedToken = createTestToken("test-series", "new-token", "test-user", NOW);
-            var device = createTestDevice("test-series");
             var userDetails = User.withUsername("test-user")
                     .password("password")
                     .roles("USER")
@@ -439,7 +369,6 @@ class PersistentTokenBasedRememberMeServicesTest {
             when(tokenRepository.getTokenForSeries(eq("test-series")))
                     .thenReturn(Mono.just(storedToken))
                     .thenReturn(Mono.just(updatedToken));
-            when(deviceService.resolveCurrentDevice(exchange)).thenReturn(Mono.just(device));
             when(tokenRepository.updateToken(any(RememberMeToken.class)))
                     .thenReturn(Mono.error(new OptimisticLockingFailureException("concurrent update")));
             when(userDetailsService.findByUsername(eq("test-user"))).thenReturn(Mono.just(userDetails));

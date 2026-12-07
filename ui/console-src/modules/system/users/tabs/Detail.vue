@@ -4,21 +4,13 @@ import {
   IconInformation,
   VDescription,
   VDescriptionItem,
-  VSpace,
-  VTag,
 } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
-import { computed } from "vue";
 import RiVerifiedBadgeLine from "~icons/ri/verified-badge-line";
-import { rbacAnnotations } from "@/constants/annotations";
 
 withDefaults(defineProps<{ user?: DetailedUser }>(), {
   user: undefined,
 });
-
-const canViewRoles = computed(() =>
-  utils.permission.has(["system:roles:view"])
-);
 </script>
 <template>
   <div class="border-border border-t">
@@ -55,30 +47,6 @@ const canViewRoles = computed(() =>
         <span v-else>
           {{ $t("core.common.text.none") }}
         </span>
-      </VDescriptionItem>
-      <VDescriptionItem
-        :label="$t('core.user.detail.fields.roles')"
-        class="!px-2"
-      >
-        <VSpace>
-          <VTag
-            v-for="role in user?.roles"
-            :key="role.metadata.name"
-            :clickable="canViewRoles"
-            @click="
-              canViewRoles &&
-              $router.push({
-                name: 'RoleDetail',
-                params: { name: role.metadata.name },
-              })
-            "
-          >
-            {{
-              role.metadata.annotations?.[rbacAnnotations.DISPLAY_NAME] ||
-              role.metadata.name
-            }}
-          </VTag>
-        </VSpace>
       </VDescriptionItem>
       <VDescriptionItem
         :label="$t('core.user.detail.fields.bio')"

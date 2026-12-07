@@ -69,7 +69,8 @@ public record SiteSettingVo(
                 .subtitle(basicSetting.getSubtitle())
                 .logo(basicSetting.getLogo())
                 .favicon(basicSetting.getFavicon())
-                .allowRegistration(userSetting.isAllowRegistration())
+                // Registration was removed; never advertise it to themes.
+                .allowRegistration(false)
                 .language(basicSetting
                         .useSystemLocale()
                         .orElse(Locale.getDefault())
