@@ -309,11 +309,6 @@ function InitialContextGate({
     singlePages,
   ]);
 
-  const handleRss = useCallback(() => {
-    window.open("/feed.xml", "_blank", "noopener,noreferrer");
-    showToast("正在打开 RSS 订阅");
-  }, [showToast]);
-
   const openImage = useCallback((src: string) => {
     setImages([src]);
     setImageIndex(0);
@@ -444,7 +439,6 @@ function InitialContextGate({
         resolvedDark={theme.resolvedDark}
         onOpenPalette={() => command.setOpen(true)}
         onCycleTheme={theme.cycleTheme}
-        onRss={handleRss}
       />
       <main id="main-content" className="relative min-h-[65vh]">
         {page}
@@ -454,7 +448,6 @@ function InitialContextGate({
         githubUrl={effectiveContext.githubUrl}
         email={effectiveContext.email}
         singlePages={singlePages.filter((singlePage) => singlePage.slug !== "about")}
-        onRss={handleRss}
       />
       <MobileDock activeRoute={route.view} menuItems={menuItems} />
       <CommandPaletteModal

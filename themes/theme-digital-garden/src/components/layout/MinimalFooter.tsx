@@ -1,4 +1,4 @@
-import { ArrowUp, Github, Mail, Rss } from "lucide-react";
+import { ArrowUp, Github, Mail } from "lucide-react";
 import type { SinglePageItem } from "../../types/garden";
 
 export interface MinimalFooterProps {
@@ -6,7 +6,6 @@ export interface MinimalFooterProps {
   readonly githubUrl: string;
   readonly email: string;
   readonly singlePages?: readonly SinglePageItem[];
-  readonly onRss: () => void;
 }
 
 function uptimeDays(siteStartDate: string): number {
@@ -25,7 +24,6 @@ export function MinimalFooter({
   githubUrl,
   email,
   singlePages = [],
-  onRss,
 }: MinimalFooterProps) {
   return (
     <footer className="mx-auto mt-20 w-full max-w-6xl border-t border-black/[0.06] px-4 pb-28 pt-8 dark:border-white/[0.06] md:pb-10">
@@ -75,14 +73,6 @@ export function MinimalFooter({
           >
             <Mail size={17} />
           </a>
-          <button
-            type="button"
-            onClick={onRss}
-            aria-label="RSS 订阅"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
-          >
-            <Rss size={17} />
-          </button>
           <span className="mx-1 h-4 w-px bg-black/[0.08] dark:bg-white/[0.08]" />
           <button
             type="button"

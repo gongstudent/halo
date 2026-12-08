@@ -4,7 +4,6 @@ import {
   ExternalLink,
   Monitor,
   Moon,
-  Rss,
   Search,
   Sun,
 } from "lucide-react";
@@ -19,7 +18,6 @@ export interface FloatingHeaderProps {
   readonly resolvedDark: boolean;
   readonly onOpenPalette: () => void;
   readonly onCycleTheme: () => void;
-  readonly onRss: () => void;
 }
 
 function itemIsActive(
@@ -93,7 +91,6 @@ export function FloatingHeader({
   resolvedDark,
   onOpenPalette,
   onCycleTheme,
-  onRss,
 }: FloatingHeaderProps) {
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -198,15 +195,6 @@ export function FloatingHeader({
             <span className="inline-flex transition-transform duration-300 hover:rotate-45">
               <ThemeIcon mode={themeMode} resolvedDark={resolvedDark} />
             </span>
-          </button>
-          <button
-            type="button"
-            onClick={onRss}
-            aria-label="RSS 订阅"
-            title="RSS 订阅"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-          >
-            <Rss size={15} />
           </button>
         </div>
       </div>
