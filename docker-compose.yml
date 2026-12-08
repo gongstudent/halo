@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: personal-blog-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${HALO_DB_NAME:-halo}
+      POSTGRES_USER: ${HALO_DB_USER:-halo}
+      POSTGRES_PASSWORD: ${HALO_DB_PASSWORD:-halo_local_dev}
+    ports:
+      - "${HALO_PG_BIND:-127.0.0.1:15432}:5432"
+    volumes:
+      - personal_blog_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  halo:
+    image: personal-blog:latest
+    container_name: personal-blog-preview
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${HALO_PORT:-18090}:8090"
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      SPRING_R2DBC_URL: r2dbc:pool:postgresql://postgres:5432/${HALO_DB_NAME:-halo}
+      SPRING_R2DBC_USERNAME: ${HALO_DB_USER:-halo}
+      SPRING_R2DBC_PASSWORD: ${HALO_DB_PASSWORD:-halo_local_dev}
+      SPRING_SQL_INIT_PLATFORM: postgresql
+    volumes:
+      - personal_blog_halo2_pg:/root/.halo2
+
+volumes:
+  personal_blog_pgdata:
+  personal_blog_halo2_pg:

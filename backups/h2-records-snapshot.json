@@ -1,0 +1,2785 @@
+{
+  "exportedAt": "2026-12-08T08:20:57.446Z",
+  "sourceDatabase": "H2 2.5.252",
+  "stats": {
+    "status": 404
+  },
+  "posts": {
+    "page": 1,
+    "size": 100,
+    "total": 3,
+    "items": [
+      {
+        "categories": [],
+        "contributors": [
+          {
+            "displayName": "Administrator",
+            "name": "admin"
+          }
+        ],
+        "owner": {
+          "displayName": "Administrator",
+          "name": "admin"
+        },
+        "post": {
+          "apiVersion": "content.halo.run/v1alpha1",
+          "kind": "Post",
+          "metadata": {
+            "annotations": {
+              "content.halo.run/preferred-editor": "default",
+              "checksum/config": "83fcd84e2c53c12259cfd3071cbad48021ceea503087baa1396cbe062e9dbadb",
+              "content.halo.run/permalink-pattern": "/archives/{slug}",
+              "content.halo.run/last-associated-categories": "[]",
+              "content.halo.run/last-associated-tags": "[]",
+              "content.halo.run/last-released-snapshot": "3b4a7e54-8ea5-4ad6-9ec3-d83c13669fb7",
+              "checksum/content": "6b16683b6873e078aaf80dbdb46eb187ed2fb8abdcd70ca50213869ab8006cc4:true",
+              "content.halo.run/stats": "{\"visit\":0,\"upvote\":1,\"totalComment\":0,\"approvedComment\":0}"
+            },
+            "creationTimestamp": "2026-12-08T07:35:26.770756913Z",
+            "finalizers": [
+              "post-protection"
+            ],
+            "labels": {
+              "content.halo.run/published": "true",
+              "content.halo.run/deleted": "false",
+              "content.halo.run/owner": "admin",
+              "content.halo.run/visible": "PUBLIC",
+              "content.halo.run/archive-year": "2026",
+              "content.halo.run/archive-month": "12",
+              "content.halo.run/archive-day": "08"
+            },
+            "name": "01a25493-d514-777d-97d2-fa00f3953a22",
+            "version": 18
+          },
+          "spec": {
+            "allowComment": true,
+            "baseSnapshot": "3b4a7e54-8ea5-4ad6-9ec3-d83c13669fb7",
+            "categories": [],
+            "cover": "",
+            "deleted": false,
+            "excerpt": {
+              "autoGenerate": true,
+              "raw": ""
+            },
+            "headSnapshot": "3b4a7e54-8ea5-4ad6-9ec3-d83c13669fb7",
+            "htmlMetas": [],
+            "owner": "admin",
+            "pinned": false,
+            "priority": 0,
+            "publish": true,
+            "publishTime": "2026-12-08T07:35:50.880454461Z",
+            "releaseSnapshot": "3b4a7e54-8ea5-4ad6-9ec3-d83c13669fb7",
+            "slug": "first",
+            "tags": [],
+            "template": "",
+            "title": "first",
+            "visible": "PUBLIC"
+          },
+          "status": {
+            "conditions": [
+              {
+                "lastTransitionTime": "2026-12-08T07:35:50.880385622Z",
+                "message": "Post published successfully.",
+                "reason": "Published",
+                "status": "TRUE",
+                "type": "PUBLISHED"
+              },
+              {
+                "lastTransitionTime": "2026-12-08T07:35:26.811980601Z",
+                "message": "Drafted post successfully.",
+                "reason": "DraftedSuccessfully",
+                "status": "TRUE",
+                "type": "DRAFT"
+              }
+            ],
+            "contributors": [
+              "admin"
+            ],
+            "excerpt": "#first",
+            "hideFromList": false,
+            "inProgress": false,
+            "lastModifyTime": "2026-12-08T07:35:50.811850496Z",
+            "observedVersion": 18,
+            "permalink": "/archives/first",
+            "phase": "PUBLISHED"
+          }
+        },
+        "stats": {
+          "visit": 0,
+          "upvote": 1,
+          "totalComment": 0,
+          "approvedComment": 0
+        },
+        "tags": []
+      },
+      {
+        "categories": [],
+        "contributors": [
+          {
+            "displayName": "Administrator",
+            "name": "admin"
+          }
+        ],
+        "owner": {
+          "displayName": "Administrator",
+          "name": "admin"
+        },
+        "post": {
+          "apiVersion": "content.halo.run/v1alpha1",
+          "kind": "Post",
+          "metadata": {
+            "annotations": {
+              "content.halo.run/permalink-pattern": "/archives/{slug}",
+              "content.halo.run/last-released-snapshot": "2d069f83-8781-49f4-a2d8-060872aa7d11",
+              "checksum/config": "2edd73413e6087c0a7064f09dc209b12a26fa352f037f1160c471f6314bc122c",
+              "checksum/content": "99066010e79a1c0959711bf37110a0c203f587ed80aa97a2ef033c9906b6b01b:true",
+              "content.halo.run/last-associated-tags": "[]",
+              "content.halo.run/last-associated-categories": "[]",
+              "content.halo.run/preferred-editor": "default"
+            },
+            "creationTimestamp": "2026-12-07T09:50:59.967851911Z",
+            "finalizers": [
+              "post-protection"
+            ],
+            "labels": {
+              "content.halo.run/published": "true",
+              "content.halo.run/deleted": "false",
+              "content.halo.run/owner": "admin",
+              "content.halo.run/visible": "PUBLIC",
+              "content.halo.run/archive-year": "2026",
+              "content.halo.run/archive-month": "12",
+              "content.halo.run/archive-day": "07"
+            },
+            "name": "hello-personal-blog",
+            "version": 15
+          },
+          "spec": {
+            "allowComment": true,
+            "baseSnapshot": "761203fa-0e07-4d23-b52c-ec0f9ffd2bbc",
+            "categories": [],
+            "cover": "",
+            "deleted": false,
+            "excerpt": {
+              "autoGenerate": true,
+              "raw": ""
+            },
+            "headSnapshot": "2d069f83-8781-49f4-a2d8-060872aa7d11",
+            "htmlMetas": [],
+            "owner": "admin",
+            "pinned": false,
+            "priority": 0,
+            "publish": true,
+            "publishTime": "2026-12-07T09:51:00.102951920Z",
+            "releaseSnapshot": "2d069f83-8781-49f4-a2d8-060872aa7d11",
+            "slug": "welcome-personal-blog",
+            "tags": [],
+            "template": "",
+            "title": "Welcome to My Personal Blog",
+            "visible": "PUBLIC"
+          },
+          "status": {
+            "conditions": [
+              {
+                "lastTransitionTime": "2026-12-07T09:51:00.102938205Z",
+                "message": "Post published successfully.",
+                "reason": "Published",
+                "status": "TRUE",
+                "type": "PUBLISHED"
+              },
+              {
+                "lastTransitionTime": "2026-12-07T09:51:00.028207540Z",
+                "message": "Drafted post successfully.",
+                "reason": "DraftedSuccessfully",
+                "status": "TRUE",
+                "type": "DRAFT"
+              }
+            ],
+            "contributors": [
+              "admin"
+            ],
+            "excerpt": "This is a verified sample post on the single-author personal blog.",
+            "hideFromList": false,
+            "inProgress": false,
+            "lastModifyTime": "2026-12-08T07:38:12.418884298Z",
+            "observedVersion": 15,
+            "permalink": "/archives/welcome-personal-blog",
+            "phase": "PUBLISHED"
+          }
+        },
+        "stats": {
+          "visit": 0,
+          "upvote": 0,
+          "totalComment": 0,
+          "approvedComment": 0
+        },
+        "tags": []
+      },
+      {
+        "categories": [
+          {
+            "apiVersion": "content.halo.run/v1alpha1",
+            "kind": "Category",
+            "metadata": {
+              "annotations": {
+                "content.halo.run/permalink-pattern": "/categories",
+                "content.halo.run/last-hidden-state": "false"
+              },
+              "creationTimestamp": "2026-12-07T09:50:58.092641567Z",
+              "finalizers": [
+                "category-protection"
+              ],
+              "labels": {
+                "content.halo.run/category-hierarchy-migrated": "true"
+              },
+              "name": "76514a40-6ef1-4ed9-b58a-e26945bde3ca",
+              "version": 3
+            },
+            "spec": {
+              "children": [],
+              "cover": "",
+              "description": "这是你的默认分类，如不需要，删除即可。",
+              "displayName": "默认分类",
+              "hideFromList": false,
+              "preventParentPostCascadeQuery": false,
+              "priority": 0,
+              "slug": "default",
+              "template": ""
+            },
+            "status": {
+              "permalink": "/categories/default",
+              "postCount": 1,
+              "visiblePostCount": 1
+            }
+          }
+        ],
+        "contributors": [
+          {
+            "displayName": "Administrator",
+            "name": "admin"
+          }
+        ],
+        "owner": {
+          "displayName": "Administrator",
+          "name": "admin"
+        },
+        "post": {
+          "apiVersion": "content.halo.run/v1alpha1",
+          "kind": "Post",
+          "metadata": {
+            "annotations": {
+              "content.halo.run/permalink-pattern": "/archives/{slug}",
+              "content.halo.run/last-released-snapshot": "fb5cd6bd-998d-4ccc-984d-5cc23b0a09f9",
+              "checksum/config": "4ff938b43a78644c7ba0217b241027a3283376bf040dd04ee5bfa7b46d10e6f9",
+              "content.halo.run/last-associated-categories": "[\"76514a40-6ef1-4ed9-b58a-e26945bde3ca\"]",
+              "content.halo.run/last-associated-tags": "[\"c33ceabb-d8f1-4711-8991-bb8f5c92ad7c\"]"
+            },
+            "creationTimestamp": "2026-12-07T09:50:58.175821293Z",
+            "finalizers": [
+              "post-protection"
+            ],
+            "labels": {
+              "content.halo.run/archive-year": "2026",
+              "content.halo.run/archive-day": "07",
+              "content.halo.run/archive-month": "12",
+              "content.halo.run/published": "true",
+              "content.halo.run/deleted": "false",
+              "content.halo.run/owner": "admin",
+              "content.halo.run/visible": "PUBLIC"
+            },
+            "name": "5152aea5-c2e8-4717-8bba-2263d46e19d5",
+            "version": 5
+          },
+          "spec": {
+            "allowComment": true,
+            "baseSnapshot": "fb5cd6bd-998d-4ccc-984d-5cc23b0a09f9",
+            "categories": [
+              "76514a40-6ef1-4ed9-b58a-e26945bde3ca"
+            ],
+            "cover": "",
+            "deleted": false,
+            "excerpt": {
+              "autoGenerate": false,
+              "raw": "如果你看到了这一篇文章，那么证明你已经安装成功了，感谢使用 Halo 进行创作，希望能够使用愉快。"
+            },
+            "headSnapshot": "fb5cd6bd-998d-4ccc-984d-5cc23b0a09f9",
+            "htmlMetas": [],
+            "owner": "admin",
+            "pinned": false,
+            "priority": 0,
+            "publish": true,
+            "publishTime": "2026-12-07T09:50:58.080858378Z",
+            "releaseSnapshot": "fb5cd6bd-998d-4ccc-984d-5cc23b0a09f9",
+            "slug": "hello-halo",
+            "tags": [
+              "c33ceabb-d8f1-4711-8991-bb8f5c92ad7c"
+            ],
+            "template": "",
+            "title": "Hello Halo",
+            "visible": "PUBLIC"
+          },
+          "status": {
+            "conditions": [
+              {
+                "lastTransitionTime": "2026-12-07T09:50:58.300585954Z",
+                "message": "Post published successfully.",
+                "reason": "Published",
+                "status": "TRUE",
+                "type": "PUBLISHED"
+              }
+            ],
+            "contributors": [
+              "admin"
+            ],
+            "excerpt": "如果你看到了这一篇文章，那么证明你已经安装成功了，感谢使用 Halo 进行创作，希望能够使用愉快。",
+            "hideFromList": false,
+            "inProgress": false,
+            "lastModifyTime": "2026-12-07T09:50:58.080858378Z",
+            "observedVersion": 5,
+            "permalink": "/archives/hello-halo",
+            "phase": "PUBLISHED"
+          }
+        },
+        "stats": {
+          "visit": 0,
+          "upvote": 0,
+          "totalComment": 0,
+          "approvedComment": 0
+        },
+        "tags": [
+          {
+            "apiVersion": "content.halo.run/v1alpha1",
+            "kind": "Tag",
+            "metadata": {
+              "annotations": {
+                "content.halo.run/permalink-pattern": "/tags"
+              },
+              "creationTimestamp": "2026-12-07T09:50:58.111001102Z",
+              "finalizers": [
+                "tag-protection"
+              ],
+              "name": "c33ceabb-d8f1-4711-8991-bb8f5c92ad7c",
+              "version": 4
+            },
+            "spec": {
+              "cover": "",
+              "displayName": "Halo",
+              "slug": "halo"
+            },
+            "status": {
+              "observedVersion": 4,
+              "permalink": "/tags/halo",
+              "postCount": 1,
+              "visiblePostCount": 1
+            }
+          }
+        ]
+      }
+    ],
+    "first": true,
+    "hasNext": false,
+    "hasPrevious": false,
+    "last": true,
+    "totalPages": 1
+  },
+  "singlePages": {
+    "page": 1,
+    "size": 100,
+    "total": 3,
+    "items": [
+      {
+        "contributors": [
+          {
+            "displayName": "Administrator",
+            "name": "admin"
+          }
+        ],
+        "owner": {
+          "displayName": "Administrator",
+          "name": "admin"
+        },
+        "page": {
+          "apiVersion": "content.halo.run/v1alpha1",
+          "kind": "SinglePage",
+          "metadata": {
+            "annotations": {
+              "content.halo.run/last-released-snapshot": "privacy-policy-snapshot",
+              "content.halo.run/preferred-editor": "default"
+            },
+            "creationTimestamp": "2026-12-07T09:50:58.392891370Z",
+            "finalizers": [
+              "single-page-protection"
+            ],
+            "labels": {
+              "content.halo.run/published": "true",
+              "content.halo.run/deleted": "false",
+              "content.halo.run/visible": "PUBLIC",
+              "content.halo.run/owner": "admin"
+            },
+            "name": "privacy-policy",
+            "version": 7
+          },
+          "spec": {
+            "allowComment": false,
+            "baseSnapshot": "privacy-policy-snapshot",
+            "cover": "",
+            "deleted": false,
+            "excerpt": {
+              "autoGenerate": false,
+              "raw": "请在此处添加你的隐私政策内容。你可以在后台的 页面 -> 自定义页面 中找到并编辑此页面。"
+            },
+            "headSnapshot": "6e71fda5-cdf5-4409-ba35-d6cf4e44c4f6",
+            "htmlMetas": [],
+            "owner": "admin",
+            "pinned": false,
+            "priority": 0,
+            "publish": true,
+            "publishTime": "2026-12-07T09:50:59.131084021Z",
+            "releaseSnapshot": "privacy-policy-snapshot",
+            "slug": "privacy-policy",
+            "template": "",
+            "title": "隐私政策",
+            "visible": "PUBLIC"
+          },
+          "status": {
+            "conditions": [
+              {
+                "lastTransitionTime": "2026-12-07T09:50:59.131050118Z",
+                "message": "SinglePage published successfully.",
+                "reason": "Published",
+                "status": "TRUE",
+                "type": "PUBLISHED"
+              }
+            ],
+            "contributors": [
+              "admin"
+            ],
+            "excerpt": "请在此处添加你的隐私政策内容。你可以在后台的 页面 -> 自定义页面 中找到并编辑此页面。",
+            "inProgress": true,
+            "lastModifyTime": "2026-12-07T09:50:58.080858378Z",
+            "permalink": "/privacy-policy",
+            "phase": "PUBLISHED"
+          }
+        },
+        "stats": {
+          "visit": 4,
+          "upvote": 0,
+          "totalComment": 0,
+          "approvedComment": 0
+        }
+      },
+      {
+        "contributors": [
+          {
+            "displayName": "Administrator",
+            "name": "admin"
+          }
+        ],
+        "owner": {
+          "displayName": "Administrator",
+          "name": "admin"
+        },
+        "page": {
+          "apiVersion": "content.halo.run/v1alpha1",
+          "kind": "SinglePage",
+          "metadata": {
+            "annotations": {
+              "content.halo.run/last-released-snapshot": "user-agreement-snapshot"
+            },
+            "creationTimestamp": "2026-12-07T09:50:58.373226327Z",
+            "finalizers": [
+              "single-page-protection"
+            ],
+            "labels": {
+              "content.halo.run/published": "true",
+              "content.halo.run/deleted": "false",
+              "content.halo.run/visible": "PUBLIC",
+              "content.halo.run/owner": "admin"
+            },
+            "name": "user-agreement",
+            "version": 8
+          },
+          "spec": {
+            "allowComment": false,
+            "baseSnapshot": "user-agreement-snapshot",
+            "cover": "",
+            "deleted": false,
+            "excerpt": {
+              "autoGenerate": false,
+              "raw": "请在此处添加你的用户协议内容。你可以在后台的 页面 -> 自定义页面 中找到并编辑此页面。"
+            },
+            "headSnapshot": "user-agreement-snapshot",
+            "htmlMetas": [],
+            "owner": "admin",
+            "pinned": false,
+            "priority": 0,
+            "publish": true,
+            "publishTime": "2026-12-07T09:50:58.594783205Z",
+            "releaseSnapshot": "user-agreement-snapshot",
+            "slug": "user-agreement",
+            "template": "",
+            "title": "用户协议",
+            "visible": "PUBLIC"
+          },
+          "status": {
+            "conditions": [
+              {
+                "lastTransitionTime": "2026-12-07T09:50:58.594720619Z",
+                "message": "SinglePage published successfully.",
+                "reason": "Published",
+                "status": "TRUE",
+                "type": "PUBLISHED"
+              }
+            ],
+            "contributors": [
+              "admin"
+            ],
+            "excerpt": "请在此处添加你的用户协议内容。你可以在后台的 页面 -> 自定义页面 中找到并编辑此页面。",
+            "inProgress": false,
+            "lastModifyTime": "2026-12-07T09:50:58.080858378Z",
+            "permalink": "/user-agreement",
+            "phase": "PUBLISHED"
+          }
+        },
+        "stats": {
+          "visit": 0,
+          "upvote": 0,
+          "totalComment": 0,
+          "approvedComment": 0
+        }
+      },
+      {
+        "contributors": [
+          {
+            "displayName": "Administrator",
+            "name": "admin"
+          }
+        ],
+        "owner": {
+          "displayName": "Administrator",
+          "name": "admin"
+        },
+        "page": {
+          "apiVersion": "content.halo.run/v1alpha1",
+          "kind": "SinglePage",
+          "metadata": {
+            "annotations": {
+              "content.halo.run/last-released-snapshot": "c3f73cc2-194e-4cd8-9092-7386aa50a0e5"
+            },
+            "creationTimestamp": "2026-12-07T09:50:58.236210974Z",
+            "finalizers": [
+              "single-page-protection"
+            ],
+            "labels": {
+              "content.halo.run/published": "true",
+              "content.halo.run/deleted": "false",
+              "content.halo.run/visible": "PUBLIC",
+              "content.halo.run/owner": "admin"
+            },
+            "name": "373a5f79-f44f-441a-9df1-85a4f553ece8",
+            "version": 4
+          },
+          "spec": {
+            "allowComment": true,
+            "baseSnapshot": "c3f73cc2-194e-4cd8-9092-7386aa50a0e5",
+            "cover": "",
+            "deleted": false,
+            "excerpt": {
+              "autoGenerate": false,
+              "raw": "这是一个自定义页面，你可以在后台的 页面 -> 自定义页面 找到它，你可以用于新建关于页面、联系我们页面等等。"
+            },
+            "headSnapshot": "c3f73cc2-194e-4cd8-9092-7386aa50a0e5",
+            "htmlMetas": [],
+            "owner": "admin",
+            "pinned": false,
+            "priority": 0,
+            "publish": true,
+            "publishTime": "2026-12-07T09:50:58.375257006Z",
+            "releaseSnapshot": "c3f73cc2-194e-4cd8-9092-7386aa50a0e5",
+            "slug": "about",
+            "template": "",
+            "title": "关于",
+            "visible": "PUBLIC"
+          },
+          "status": {
+            "conditions": [
+              {
+                "lastTransitionTime": "2026-12-07T09:50:58.375212325Z",
+                "message": "SinglePage published successfully.",
+                "reason": "Published",
+                "status": "TRUE",
+                "type": "PUBLISHED"
+              }
+            ],
+            "contributors": [
+              "admin"
+            ],
+            "excerpt": "这是一个自定义页面，你可以在后台的 页面 -> 自定义页面 找到它，你可以用于新建关于页面、联系我们页面等等。",
+            "inProgress": false,
+            "lastModifyTime": "2026-12-07T09:50:58.080858378Z",
+            "permalink": "/about",
+            "phase": "PUBLISHED"
+          }
+        },
+        "stats": {
+          "visit": 8,
+          "upvote": 0,
+          "totalComment": 0,
+          "approvedComment": 0
+        }
+      }
+    ],
+    "first": true,
+    "hasNext": false,
+    "hasPrevious": false,
+    "last": true,
+    "totalPages": 1
+  },
+  "gardenMemos": {
+    "items": [
+      {
+        "apiVersion": "garden.halo.run/v1alpha1",
+        "kind": "GardenMemo",
+        "metadata": {
+          "creationTimestamp": "2026-12-08T02:58:50.165472764Z",
+          "name": "default-memo-1",
+          "version": 25
+        },
+        "spec": {
+          "content": "把 Halo 2 的扩展模型重新梳理了一遍，终于把碎碎念、书签和资料都搬进数字花园了。接下来准备把首页的 Bento 布局再收紧一点。",
+          "device": "MacBook Pro",
+          "fire": 5,
+          "idea": 13,
+          "images": [],
+          "location": "杭州 · 西湖区",
+          "publishedAt": "2026-12-08T00:58:00Z",
+          "tags": [
+            "Halo",
+            "数字花园",
+            "重构"
+          ],
+          "thumbsUp": 33
+        }
+      },
+      {
+        "apiVersion": "garden.halo.run/v1alpha1",
+        "kind": "GardenMemo",
+        "metadata": {
+          "creationTimestamp": "2026-12-08T02:58:50.166288086Z",
+          "name": "default-memo-2",
+          "version": 6
+        },
+        "spec": {
+          "content": "今天把 Spring WebFlux 里一个偷偷 block 的调用找出来了。响应式流里最怕的就是这种看似无害的阻塞，压测时才会暴露。",
+          "device": "ThinkPad X1",
+          "fire": 3,
+          "idea": 18,
+          "images": [],
+          "location": "公司 · 工位",
+          "publishedAt": "2026-12-06T02:58:50.161591088Z",
+          "tags": [
+            "Java",
+            "WebFlux",
+            "性能"
+          ],
+          "thumbsUp": 45
+        }
+      },
+      {
+        "apiVersion": "garden.halo.run/v1alpha1",
+        "kind": "GardenMemo",
+        "metadata": {
+          "creationTimestamp": "2026-12-08T02:58:50.166557833Z",
+          "name": "default-memo-3",
+          "version": 22
+        },
+        "spec": {
+          "content": "周末去了良渚，带了相机但只拍了几张。比起记录，好像更享受坐在草地上发会儿呆。",
+          "device": "iPhone 16 Pro",
+          "fire": 28,
+          "idea": 9,
+          "images": [
+            "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
+            "https://images.unsplash.com/photo-1441974231531-c6227db76b6e"
+          ],
+          "location": "良渚古城遗址公园",
+          "publishedAt": "2026-12-03T02:58:50.161591088Z",
+          "tags": [
+            "生活",
+            "周末",
+            "摄影"
+          ],
+          "thumbsUp": 33
+        }
+      },
+      {
+        "apiVersion": "garden.halo.run/v1alpha1",
+        "kind": "GardenMemo",
+        "metadata": {
+          "creationTimestamp": "2026-12-08T02:58:50.167039158Z",
+          "name": "default-memo-4",
+          "version": 0
+        },
+        "spec": {
+          "content": "给工具箱加了一个 Prompt Builder。其实提示词工程的本质还是把上下文、约束和输出格式说清楚，工具只是帮助不遗漏。",
+          "device": "MacBook Air",
+          "fire": 8,
+          "idea": 27,
+          "images": [],
+          "location": "家 · 书房",
+          "publishedAt": "2026-11-30T02:58:50.161591088Z",
+          "tags": [
+            "AI",
+            "Prompt",
+            "工具箱"
+          ],
+          "thumbsUp": 51
+        }
+      },
+      {
+        "apiVersion": "garden.halo.run/v1alpha1",
+        "kind": "GardenMemo",
+        "metadata": {
+          "creationTimestamp": "2026-12-08T02:58:50.167164189Z",
+          "name": "default-memo-5",
+          "version": 0
+        },
+        "spec": {
+          "content": "读到一句话：写作不是把想清楚的东西记下来，而是借写作把东西想清楚。所以数字花园要先长起来，再慢慢修剪。",
+          "device": "iPad Pro",
+          "fire": 11,
+          "idea": 33,
+          "images": [],
+          "location": "家 · 阳台",
+          "publishedAt": "2026-11-26T02:58:50.161591088Z",
+          "tags": [
+            "阅读",
+            "写作",
+            "思考"
+          ],
+          "thumbsUp": 63
+        }
+      },
+      {
+        "apiVersion": "garden.halo.run/v1alpha1",
+        "kind": "GardenMemo",
+        "metadata": {
+          "creationTimestamp": "2026-12-08T02:58:50.167250008Z",
+          "name": "default-memo-6",
+          "version": 0
+        },
+        "spec": {
+          "content": "用 R2DBC 写分页查询时又踩了一次排序字段的坑。索引没建对，explain 一看全表扫描，补上复合索引后世界安静了。",
+          "device": "ThinkPad X1",
+          "fire": 4,
+          "idea": 9,
+          "images": [],
+          "location": "公司 · 工位",
+          "publishedAt": "2026-11-22T02:58:50.161591088Z",
+          "tags": [
+            "数据库",
+            "R2DBC",
+            "踩坑"
+          ],
+          "thumbsUp": 22
+        }
+      }
+    ],
+    "total": 6
+  },
+  "gardenBookmarks": {
+    "items": [
+      {
+        "apiVersion": "garden.halo.run/v1alpha1",
+        "kind": "GardenBookmark",
+        "metadata": {
+          "creationTimestamp": "2026-12-08T02:58:50.361847484Z",
+          "name": "default-bookmark-1",
+          "version": 0
+        },
+        "spec": {
+          "comment": "Halo 2 的扩展开发、主题和插件文档都在这里。",
+          "faviconUrl": "https://docs.halo.run/favicon.ico",
+          "groupDescription": "日常写代码、调试和部署会用到的站点。",
+          "groupId": "dev",
+          "groupOrder": 1,
+          "groupTitle": "开发工具",
+          "name": "Halo 官方文档",
+          "order": 1,
+          "tags": [
+            "Halo",
+            "文档"
+          ],
+          "url": "https://docs.halo.run"
+        }
+      },
+      {
+        "apiVersion": "garden.halo.run/v1alpha1",
+        "kind": "GardenBookmark",
+        "metadata": {
+          "creationTimestamp": "2026-12-08T02:58:50.362579929Z",
+          "name": "default-bookmark-2",
+          "version": 0
+        },
+        "spec": {
+          "comment": "Spring Boot 与 WebFlux 的官方入口。",
+          "faviconUrl": "https://spring.io/favicon.ico",
+          "groupDescription": "日常写代码、调试和部署会用到的站点。",
+          "groupId": "dev",
+          "groupOrder": 1,
+          "groupTitle": "开发工具",
+          "name": "Spring",
+          "order": 2,
+          "tags": [
+            "Java",
+            "Spring"
+          ],
+          "url": "https://spring.io/projects/spring-boot"
+        }
+      },
+      {
+        "apiVersion": "garden.halo.run/v1alpha1",
+        "kind": "GardenBookmark",
+        "metadata": {
+          "creationTimestamp": "2026-12-08T02:58:50.362717139Z",
+          "name": "default-bookmark-3",
+          "version": 0
+        },
+        "spec": {
+          "comment": "前端基础 API 查询最可靠的地方。",
+          "faviconUrl": "https://developer.mozilla.org/favicon.ico",
+          "groupDescription": "日常写代码、调试和部署会用到的站点。",
+          "groupId": "dev",
+          "groupOrder": 1,
+          "groupTitle": "开发工具",
+          "name": "MDN Web Docs",
+          "order": 3,
+          "tags": [
+            "前端",
+            "文档"
+          ],
+          "url": "https://developer.mozilla.org"
+        }
+      },
+      {
+        "apiVersion": "garden.halo.run/v1alpha1",
+        "kind": "GardenBookmark",
+        "metadata": {
+          "creationTimestamp": "2026-12-08T02:58:50.362791487Z",
+          "name": "default-bookmark-4",
+          "version": 0
+        },
+        "spec": {
+          "comment": "代码托管与开源项目发现。",
+          "faviconUrl": "https://github.com/favicon.ico",
+          "groupDescription": "日常写代码、调试和部署会用到的站点。",
+          "groupId": "dev",
+          "groupOrder": 1,
+          "groupTitle": "开发工具",
+          "name": "GitHub",
+          "order": 4,
+          "tags": [
+            "代码",
+            "开源"
+          ],
+          "url": "https://github.com"
+        }
+      },
+      {
+        "apiVersion": "garden.halo.run/v1alpha1",
+        "kind": "GardenBookmark",
+        "metadata": {
+          "creationTimestamp": "2026-12-08T02:58:50.363012679Z",
+          "name": "default-bookmark-5",
+          "version": 0
+        },
+        "spec": {
+          "comment": "界面细节与视觉风格灵感。",
+          "faviconUrl": "https://dribbble.com/favicon.ico",
+          "groupDescription": "做界面和写作排版时收藏的参考。",
+          "groupId": "design",
+          "groupOrder": 2,
+          "groupTitle": "设计灵感",
+          "name": "Dribbble",
+          "order": 1,
+          "tags": [
+            "设计",
+            "灵感"
+          ],
+          "url": "https://dribbble.com"
+        }
+      },
+      {
+        "apiVersion": "garden.halo.run/v1alpha1",
+        "kind": "GardenBookmark",
+        "metadata": {
+          "creationTimestamp": "2026-12-08T02:58:50.363368389Z",
+          "name": "default-bookmark-6",
+          "version": 0
+        },
+        "spec": {
+          "comment": "看优秀网站如何处理版式与动效。",
+          "faviconUrl": "https://www.awwwards.com/favicon.ico",
+          "groupDescription": "做界面和写作排版时收藏的参考。",
+          "groupId": "design",
+          "groupOrder": 2,
+          "groupTitle": "设计灵感",
+          "name": "Awwwards",
+          "order": 2,
+          "tags": [
+            "设计",
+            "网站"
+          ],
+          "url": "https://www.awwwards.com"
+        }
+      },
+      {
+        "apiVersion": "garden.halo.run/v1alpha1",
+        "kind": "GardenBookmark",
+        "metadata": {
+          "creationTimestamp": "2026-12-08T02:58:50.364680303Z",
+          "name": "default-bookmark-7",
+          "version": 0
+        },
+        "spec": {
+          "comment": "字体搭配与网页排版的灵感来源。",
+          "faviconUrl": "https://www.typewolf.com/favicon.ico",
+          "groupDescription": "做界面和写作排版时收藏的参考。",
+          "groupId": "design",
+          "groupOrder": 2,
+          "groupTitle": "设计灵感",
+          "name": "Typewolf",
+          "order": 3,
+          "tags": [
+            "字体",
+            "排版"
+          ],
+          "url": "https://www.typewolf.com"
+        }
+      },
+      {
+        "apiVersion": "garden.halo.run/v1alpha1",
+        "kind": "GardenBookmark",
+        "metadata": {
+          "creationTimestamp": "2026-12-08T02:58:50.363456707Z",
+          "name": "default-bookmark-8",
+          "version": 0
+        },
+        "spec": {
+          "comment": "快速生成和验证配色方案。",
+          "faviconUrl": "https://coolors.co/favicon.ico",
+          "groupDescription": "做界面和写作排版时收藏的参考。",
+          "groupId": "design",
+          "groupOrder": 2,
+          "groupTitle": "设计灵感",
+          "name": "Coolors",
+          "order": 4,
+          "tags": [
+            "配色",
+            "工具"
+          ],
+          "url": "https://coolors.co"
+        }
+      },
+      {
+        "apiVersion": "garden.halo.run/v1alpha1",
+        "kind": "GardenBookmark",
+        "metadata": {
+          "creationTimestamp": "2026-12-08T02:58:50.365844297Z",
+          "name": "default-bookmark-9",
+          "version": 0
+        },
+        "spec": {
+          "comment": "每周科技动态与扎实的技术随笔。",
+          "faviconUrl": "https://www.ruanyifeng.com/favicon.ico",
+          "groupDescription": "长期订阅和反复回看的文章与博客。",
+          "groupId": "reading",
+          "groupOrder": 3,
+          "groupTitle": "阅读与思考",
+          "name": "阮一峰的网络日志",
+          "order": 1,
+          "tags": [
+            "博客",
+            "科技"
+          ],
+          "url": "https://www.ruanyifeng.com/blog/"
+        }
+      },
+      {
+        "apiVersion": "garden.halo.run/v1alpha1",
+        "kind": "GardenBookmark",
+        "metadata": {
+          "creationTimestamp": "2026-12-08T02:58:50.366348985Z",
+          "name": "default-bookmark-10",
+          "version": 0
+        },
+        "spec": {
+          "comment": "从工程实践和行业视角看大型软件团队。",
+          "faviconUrl": "https://newsletter.pragmaticengineer.com/favicon.ico",
+          "groupDescription": "长期订阅和反复回看的文章与博客。",
+          "groupId": "reading",
+          "groupOrder": 3,
+          "groupTitle": "阅读与思考",
+          "name": "The Pragmatic Engineer",
+          "order": 2,
+          "tags": [
+            "工程",
+            "Newsletter"
+          ],
+          "url": "https://newsletter.pragmaticengineer.com"
+        }
+      },
+      {
+        "apiVersion": "garden.halo.run/v1alpha1",
+        "kind": "GardenBookmark",
+        "metadata": {
+          "creationTimestamp": "2026-12-08T02:58:50.366382742Z",
+          "name": "default-bookmark-11",
+          "version": 0
+        },
+        "spec": {
+          "comment": "技术圈热点与高质量讨论。",
+          "faviconUrl": "https://news.ycombinator.com/favicon.ico",
+          "groupDescription": "长期订阅和反复回看的文章与博客。",
+          "groupId": "reading",
+          "groupOrder": 3,
+          "groupTitle": "阅读与思考",
+          "name": "Hacker News",
+          "order": 3,
+          "tags": [
+            "社区",
+            "科技"
+          ],
+          "url": "https://news.ycombinator.com"
+        }
+      },
+      {
+        "apiVersion": "garden.halo.run/v1alpha1",
+        "kind": "GardenBookmark",
+        "metadata": {
+          "creationTimestamp": "2026-12-08T02:58:50.369697044Z",
+          "name": "default-bookmark-12",
+          "version": 0
+        },
+        "spec": {
+          "comment": "数字生活、效率工具与真实使用体验。",
+          "faviconUrl": "https://sspai.com/favicon.ico",
+          "groupDescription": "长期订阅和反复回看的文章与博客。",
+          "groupId": "reading",
+          "groupOrder": 3,
+          "groupTitle": "阅读与思考",
+          "name": "少数派",
+          "order": 4,
+          "tags": [
+            "效率",
+            "生活"
+          ],
+          "url": "https://sspai.com"
+        }
+      },
+      {
+        "apiVersion": "garden.halo.run/v1alpha1",
+        "kind": "GardenBookmark",
+        "metadata": {
+          "creationTimestamp": "2026-12-08T02:58:50.369642911Z",
+          "name": "default-bookmark-13",
+          "version": 0
+        },
+        "spec": {
+          "comment": "中文技术资讯与架构案例。",
+          "faviconUrl": "https://www.infoq.cn/favicon.ico",
+          "groupDescription": "长期订阅和反复回看的文章与博客。",
+          "groupId": "reading",
+          "groupOrder": 3,
+          "groupTitle": "阅读与思考",
+          "name": "InfoQ 中文",
+          "order": 5,
+          "tags": [
+            "架构",
+            "资讯"
+          ],
+          "url": "https://www.infoq.cn"
+        }
+      }
+    ],
+    "total": 13
+  },
+  "gardenProfile": {
+    "apiVersion": "garden.halo.run/v1alpha1",
+    "kind": "GardenProfile",
+    "metadata": {
+      "creationTimestamp": "2026-12-08T02:58:49.896128985Z",
+      "name": "default",
+      "version": 0
+    },
+    "spec": {
+      "authorName": "林间码农",
+      "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde",
+      "email": "hello@example.com",
+      "friendLinks": [
+        {
+          "bio": "强大易用的开源建站工具。",
+          "name": "Halo",
+          "url": "https://halo.run"
+        },
+        {
+          "bio": "长期阅读的技术与科技随笔。",
+          "name": "阮一峰的网络日志",
+          "url": "https://www.ruanyifeng.com/blog/"
+        },
+        {
+          "bio": "高效工作与品质生活。",
+          "name": "少数派",
+          "url": "https://sspai.com"
+        }
+      ],
+      "githubUrl": "https://github.com/halo-dev",
+      "location": "杭州",
+      "nowItems": [
+        {
+          "label": "正在读",
+          "progress": 62,
+          "status": "每天睡前读 20 页",
+          "title": "《纳瓦尔宝典》"
+        },
+        {
+          "label": "正在写",
+          "progress": 74,
+          "status": "把内容模块和后台管理打通",
+          "title": "Halo 数字花园主题"
+        },
+        {
+          "label": "正在学",
+          "progress": 35,
+          "status": "每周完成两个小练习",
+          "title": "Rust 异步编程"
+        },
+        {
+          "label": "正在练",
+          "progress": 48,
+          "status": "目标半程马拉松",
+          "title": "周末长距离慢跑"
+        }
+      ],
+      "siteStartDate": "2023-04-18",
+      "statusText": "正在把 Halo 博客改造成可以慢慢生长的样子",
+      "tagline": "把代码、文字和生活种成一座数字花园",
+      "techStack": [
+        {
+          "items": [
+            {
+              "name": "React 19",
+              "note": "主题交互与组件化"
+            },
+            {
+              "name": "TypeScript",
+              "note": "类型安全"
+            },
+            {
+              "name": "Tailwind CSS",
+              "note": "原子化样式"
+            }
+          ],
+          "title": "前端"
+        },
+        {
+          "items": [
+            {
+              "name": "Java 21",
+              "note": "主力语言"
+            },
+            {
+              "name": "Spring WebFlux",
+              "note": "响应式服务"
+            },
+            {
+              "name": "R2DBC",
+              "note": "响应式数据访问"
+            }
+          ],
+          "title": "后端"
+        },
+        {
+          "items": [
+            {
+              "name": "Vite",
+              "note": "快速构建"
+            },
+            {
+              "name": "Docker",
+              "note": "环境一致性"
+            },
+            {
+              "name": "GitHub Actions",
+              "note": "持续集成"
+            }
+          ],
+          "title": "工程"
+        }
+      ],
+      "timeline": [
+        {
+          "description": "把散落在各处的工具、书签和生活记录收进一个地方。",
+          "title": "数字花园上线",
+          "year": "2026"
+        },
+        {
+          "description": "坚持每周至少写一篇技术或生活随笔。",
+          "title": "开始认真写作",
+          "year": "2025"
+        },
+        {
+          "description": "在真实项目里实践 Spring WebFlux 与 R2DBC。",
+          "title": "转向响应式架构",
+          "year": "2024"
+        },
+        {
+          "description": "用 Halo 记录第一篇文章。",
+          "title": "搭建个人博客",
+          "year": "2023"
+        }
+      ],
+      "tools": [
+        {
+          "badge": "常用",
+          "category": "开发调试",
+          "description": "格式化、压缩和校验 JSON 数据。",
+          "iconName": "Braces",
+          "id": "json-formatter",
+          "interactiveId": "json-formatter",
+          "name": "JSON 格式化"
+        },
+        {
+          "category": "效率换算",
+          "description": "在时间戳与本地时间之间快速转换。",
+          "iconName": "Clock",
+          "id": "timestamp-converter",
+          "interactiveId": "timestamp-converter",
+          "name": "时间戳转换"
+        },
+        {
+          "badge": "AI",
+          "category": "AI 辅助",
+          "description": "按角色、任务和输出格式拼装可复用的 Prompt。",
+          "iconName": "Sparkles",
+          "id": "prompt-builder",
+          "interactiveId": "prompt-builder",
+          "name": "提示词构建器"
+        },
+        {
+          "category": "文本处理",
+          "description": "处理文本与 Base64 的相互转换。",
+          "iconName": "Binary",
+          "id": "base64-codec",
+          "interactiveId": "base64-codec",
+          "name": "Base64 编解码"
+        },
+        {
+          "category": "文本处理",
+          "description": "把表格数据转换成 Markdown 表格。",
+          "iconName": "Table",
+          "id": "markdown-table",
+          "name": "Markdown 表格"
+        },
+        {
+          "category": "开发调试",
+          "description": "从截图或色值中整理一组协调配色。",
+          "iconName": "Palette",
+          "id": "color-palette",
+          "name": "配色速取"
+        }
+      ],
+      "uses": [
+        {
+          "id": "dev",
+          "items": [
+            {
+              "name": "MacBook Pro 14\"",
+              "spec": "M4 Pro / 24GB / 1TB"
+            },
+            {
+              "name": "ThinkPad X1 Carbon",
+              "spec": "Linux 双系统备用机"
+            },
+            {
+              "name": "Dell U2723QE",
+              "spec": "4K 显示器"
+            }
+          ],
+          "title": "开发设备"
+        },
+        {
+          "id": "software",
+          "items": [
+            {
+              "name": "IntelliJ IDEA",
+              "spec": "Java 开发主力"
+            },
+            {
+              "name": "VS Code",
+              "spec": "前端与脚本"
+            },
+            {
+              "name": "Obsidian",
+              "spec": "笔记与草稿"
+            }
+          ],
+          "title": "软件工具"
+        },
+        {
+          "id": "life",
+          "items": [
+            {
+              "name": "Keychron K3",
+              "spec": "矮轴机械键盘"
+            },
+            {
+              "name": "Sony A7C",
+              "spec": "随身相机"
+            },
+            {
+              "name": "Hario V60",
+              "spec": "手冲咖啡"
+            }
+          ],
+          "title": "生活好物"
+        }
+      ]
+    }
+  },
+  "publicMemos": {
+    "items": [
+      {
+        "content": "把 Halo 2 的扩展模型重新梳理了一遍，终于把碎碎念、书签和资料都搬进数字花园了。接下来准备把首页的 Bento 布局再收紧一点。",
+        "createdAt": "2026-12-08 08:58",
+        "device": "MacBook Pro",
+        "id": "default-memo-1",
+        "images": [],
+        "location": "杭州 · 西湖区",
+        "reactions": [
+          {
+            "emoji": "👍",
+            "count": 33
+          },
+          {
+            "emoji": "💡",
+            "count": 13
+          },
+          {
+            "emoji": "🔥",
+            "count": 5
+          }
+        ],
+        "tags": [
+          "Halo",
+          "数字花园",
+          "重构"
+        ]
+      },
+      {
+        "content": "今天把 Spring WebFlux 里一个偷偷 block 的调用找出来了。响应式流里最怕的就是这种看似无害的阻塞，压测时才会暴露。",
+        "createdAt": "2026-12-06 10:58",
+        "device": "ThinkPad X1",
+        "id": "default-memo-2",
+        "images": [],
+        "location": "公司 · 工位",
+        "reactions": [
+          {
+            "emoji": "👍",
+            "count": 45
+          },
+          {
+            "emoji": "💡",
+            "count": 18
+          },
+          {
+            "emoji": "🔥",
+            "count": 3
+          }
+        ],
+        "tags": [
+          "Java",
+          "WebFlux",
+          "性能"
+        ]
+      },
+      {
+        "content": "周末去了良渚，带了相机但只拍了几张。比起记录，好像更享受坐在草地上发会儿呆。",
+        "createdAt": "2026-12-03 10:58",
+        "device": "iPhone 16 Pro",
+        "id": "default-memo-3",
+        "images": [
+          "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
+          "https://images.unsplash.com/photo-1441974231531-c6227db76b6e"
+        ],
+        "location": "良渚古城遗址公园",
+        "reactions": [
+          {
+            "emoji": "👍",
+            "count": 33
+          },
+          {
+            "emoji": "💡",
+            "count": 9
+          },
+          {
+            "emoji": "🔥",
+            "count": 28
+          }
+        ],
+        "tags": [
+          "生活",
+          "周末",
+          "摄影"
+        ]
+      },
+      {
+        "content": "给工具箱加了一个 Prompt Builder。其实提示词工程的本质还是把上下文、约束和输出格式说清楚，工具只是帮助不遗漏。",
+        "createdAt": "2026-11-30 10:58",
+        "device": "MacBook Air",
+        "id": "default-memo-4",
+        "images": [],
+        "location": "家 · 书房",
+        "reactions": [
+          {
+            "emoji": "👍",
+            "count": 51
+          },
+          {
+            "emoji": "💡",
+            "count": 27
+          },
+          {
+            "emoji": "🔥",
+            "count": 8
+          }
+        ],
+        "tags": [
+          "AI",
+          "Prompt",
+          "工具箱"
+        ]
+      },
+      {
+        "content": "读到一句话：写作不是把想清楚的东西记下来，而是借写作把东西想清楚。所以数字花园要先长起来，再慢慢修剪。",
+        "createdAt": "2026-11-26 10:58",
+        "device": "iPad Pro",
+        "id": "default-memo-5",
+        "images": [],
+        "location": "家 · 阳台",
+        "reactions": [
+          {
+            "emoji": "👍",
+            "count": 63
+          },
+          {
+            "emoji": "💡",
+            "count": 33
+          },
+          {
+            "emoji": "🔥",
+            "count": 11
+          }
+        ],
+        "tags": [
+          "阅读",
+          "写作",
+          "思考"
+        ]
+      },
+      {
+        "content": "用 R2DBC 写分页查询时又踩了一次排序字段的坑。索引没建对，explain 一看全表扫描，补上复合索引后世界安静了。",
+        "createdAt": "2026-11-22 10:58",
+        "device": "ThinkPad X1",
+        "id": "default-memo-6",
+        "images": [],
+        "location": "公司 · 工位",
+        "reactions": [
+          {
+            "emoji": "👍",
+            "count": 22
+          },
+          {
+            "emoji": "💡",
+            "count": 9
+          },
+          {
+            "emoji": "🔥",
+            "count": 4
+          }
+        ],
+        "tags": [
+          "数据库",
+          "R2DBC",
+          "踩坑"
+        ]
+      }
+    ]
+  },
+  "publicBookmarks": {
+    "groups": [
+      {
+        "description": "日常写代码、调试和部署会用到的站点。",
+        "id": "dev",
+        "items": [
+          {
+            "comment": "Halo 2 的扩展开发、主题和插件文档都在这里。",
+            "faviconUrl": "https://docs.halo.run/favicon.ico",
+            "id": "default-bookmark-1",
+            "name": "Halo 官方文档",
+            "tags": [
+              "Halo",
+              "文档"
+            ],
+            "url": "https://docs.halo.run"
+          },
+          {
+            "comment": "Spring Boot 与 WebFlux 的官方入口。",
+            "faviconUrl": "https://spring.io/favicon.ico",
+            "id": "default-bookmark-2",
+            "name": "Spring",
+            "tags": [
+              "Java",
+              "Spring"
+            ],
+            "url": "https://spring.io/projects/spring-boot"
+          },
+          {
+            "comment": "前端基础 API 查询最可靠的地方。",
+            "faviconUrl": "https://developer.mozilla.org/favicon.ico",
+            "id": "default-bookmark-3",
+            "name": "MDN Web Docs",
+            "tags": [
+              "前端",
+              "文档"
+            ],
+            "url": "https://developer.mozilla.org"
+          },
+          {
+            "comment": "代码托管与开源项目发现。",
+            "faviconUrl": "https://github.com/favicon.ico",
+            "id": "default-bookmark-4",
+            "name": "GitHub",
+            "tags": [
+              "代码",
+              "开源"
+            ],
+            "url": "https://github.com"
+          }
+        ],
+        "title": "开发工具"
+      },
+      {
+        "description": "做界面和写作排版时收藏的参考。",
+        "id": "design",
+        "items": [
+          {
+            "comment": "界面细节与视觉风格灵感。",
+            "faviconUrl": "https://dribbble.com/favicon.ico",
+            "id": "default-bookmark-5",
+            "name": "Dribbble",
+            "tags": [
+              "设计",
+              "灵感"
+            ],
+            "url": "https://dribbble.com"
+          },
+          {
+            "comment": "看优秀网站如何处理版式与动效。",
+            "faviconUrl": "https://www.awwwards.com/favicon.ico",
+            "id": "default-bookmark-6",
+            "name": "Awwwards",
+            "tags": [
+              "设计",
+              "网站"
+            ],
+            "url": "https://www.awwwards.com"
+          },
+          {
+            "comment": "字体搭配与网页排版的灵感来源。",
+            "faviconUrl": "https://www.typewolf.com/favicon.ico",
+            "id": "default-bookmark-7",
+            "name": "Typewolf",
+            "tags": [
+              "字体",
+              "排版"
+            ],
+            "url": "https://www.typewolf.com"
+          },
+          {
+            "comment": "快速生成和验证配色方案。",
+            "faviconUrl": "https://coolors.co/favicon.ico",
+            "id": "default-bookmark-8",
+            "name": "Coolors",
+            "tags": [
+              "配色",
+              "工具"
+            ],
+            "url": "https://coolors.co"
+          }
+        ],
+        "title": "设计灵感"
+      },
+      {
+        "description": "长期订阅和反复回看的文章与博客。",
+        "id": "reading",
+        "items": [
+          {
+            "comment": "每周科技动态与扎实的技术随笔。",
+            "faviconUrl": "https://www.ruanyifeng.com/favicon.ico",
+            "id": "default-bookmark-9",
+            "name": "阮一峰的网络日志",
+            "tags": [
+              "博客",
+              "科技"
+            ],
+            "url": "https://www.ruanyifeng.com/blog/"
+          },
+          {
+            "comment": "从工程实践和行业视角看大型软件团队。",
+            "faviconUrl": "https://newsletter.pragmaticengineer.com/favicon.ico",
+            "id": "default-bookmark-10",
+            "name": "The Pragmatic Engineer",
+            "tags": [
+              "工程",
+              "Newsletter"
+            ],
+            "url": "https://newsletter.pragmaticengineer.com"
+          },
+          {
+            "comment": "技术圈热点与高质量讨论。",
+            "faviconUrl": "https://news.ycombinator.com/favicon.ico",
+            "id": "default-bookmark-11",
+            "name": "Hacker News",
+            "tags": [
+              "社区",
+              "科技"
+            ],
+            "url": "https://news.ycombinator.com"
+          },
+          {
+            "comment": "数字生活、效率工具与真实使用体验。",
+            "faviconUrl": "https://sspai.com/favicon.ico",
+            "id": "default-bookmark-12",
+            "name": "少数派",
+            "tags": [
+              "效率",
+              "生活"
+            ],
+            "url": "https://sspai.com"
+          },
+          {
+            "comment": "中文技术资讯与架构案例。",
+            "faviconUrl": "https://www.infoq.cn/favicon.ico",
+            "id": "default-bookmark-13",
+            "name": "InfoQ 中文",
+            "tags": [
+              "架构",
+              "资讯"
+            ],
+            "url": "https://www.infoq.cn"
+          }
+        ],
+        "title": "阅读与思考"
+      }
+    ]
+  },
+  "publicProfile": {
+    "authorName": "林间码农",
+    "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde",
+    "email": "hello@example.com",
+    "friendLinks": [
+      {
+        "bio": "强大易用的开源建站工具。",
+        "name": "Halo",
+        "url": "https://halo.run"
+      },
+      {
+        "bio": "长期阅读的技术与科技随笔。",
+        "name": "阮一峰的网络日志",
+        "url": "https://www.ruanyifeng.com/blog/"
+      },
+      {
+        "bio": "高效工作与品质生活。",
+        "name": "少数派",
+        "url": "https://sspai.com"
+      }
+    ],
+    "githubUrl": "https://github.com/halo-dev",
+    "location": "杭州",
+    "nowItems": [
+      {
+        "label": "正在读",
+        "progress": 62,
+        "status": "每天睡前读 20 页",
+        "title": "《纳瓦尔宝典》"
+      },
+      {
+        "label": "正在写",
+        "progress": 74,
+        "status": "把内容模块和后台管理打通",
+        "title": "Halo 数字花园主题"
+      },
+      {
+        "label": "正在学",
+        "progress": 35,
+        "status": "每周完成两个小练习",
+        "title": "Rust 异步编程"
+      },
+      {
+        "label": "正在练",
+        "progress": 48,
+        "status": "目标半程马拉松",
+        "title": "周末长距离慢跑"
+      }
+    ],
+    "siteStartDate": "2023-04-18",
+    "statusText": "正在把 Halo 博客改造成可以慢慢生长的样子",
+    "tagline": "把代码、文字和生活种成一座数字花园",
+    "techStack": [
+      {
+        "items": [
+          {
+            "name": "React 19",
+            "note": "主题交互与组件化"
+          },
+          {
+            "name": "TypeScript",
+            "note": "类型安全"
+          },
+          {
+            "name": "Tailwind CSS",
+            "note": "原子化样式"
+          }
+        ],
+        "title": "前端"
+      },
+      {
+        "items": [
+          {
+            "name": "Java 21",
+            "note": "主力语言"
+          },
+          {
+            "name": "Spring WebFlux",
+            "note": "响应式服务"
+          },
+          {
+            "name": "R2DBC",
+            "note": "响应式数据访问"
+          }
+        ],
+        "title": "后端"
+      },
+      {
+        "items": [
+          {
+            "name": "Vite",
+            "note": "快速构建"
+          },
+          {
+            "name": "Docker",
+            "note": "环境一致性"
+          },
+          {
+            "name": "GitHub Actions",
+            "note": "持续集成"
+          }
+        ],
+        "title": "工程"
+      }
+    ],
+    "timeline": [
+      {
+        "description": "把散落在各处的工具、书签和生活记录收进一个地方。",
+        "title": "数字花园上线",
+        "year": "2026"
+      },
+      {
+        "description": "坚持每周至少写一篇技术或生活随笔。",
+        "title": "开始认真写作",
+        "year": "2025"
+      },
+      {
+        "description": "在真实项目里实践 Spring WebFlux 与 R2DBC。",
+        "title": "转向响应式架构",
+        "year": "2024"
+      },
+      {
+        "description": "用 Halo 记录第一篇文章。",
+        "title": "搭建个人博客",
+        "year": "2023"
+      }
+    ],
+    "tools": [
+      {
+        "badge": "常用",
+        "category": "开发调试",
+        "description": "格式化、压缩和校验 JSON 数据。",
+        "iconName": "Braces",
+        "id": "json-formatter",
+        "interactiveId": "json-formatter",
+        "name": "JSON 格式化"
+      },
+      {
+        "category": "效率换算",
+        "description": "在时间戳与本地时间之间快速转换。",
+        "iconName": "Clock",
+        "id": "timestamp-converter",
+        "interactiveId": "timestamp-converter",
+        "name": "时间戳转换"
+      },
+      {
+        "badge": "AI",
+        "category": "AI 辅助",
+        "description": "按角色、任务和输出格式拼装可复用的 Prompt。",
+        "iconName": "Sparkles",
+        "id": "prompt-builder",
+        "interactiveId": "prompt-builder",
+        "name": "提示词构建器"
+      },
+      {
+        "category": "文本处理",
+        "description": "处理文本与 Base64 的相互转换。",
+        "iconName": "Binary",
+        "id": "base64-codec",
+        "interactiveId": "base64-codec",
+        "name": "Base64 编解码"
+      },
+      {
+        "category": "文本处理",
+        "description": "把表格数据转换成 Markdown 表格。",
+        "iconName": "Table",
+        "id": "markdown-table",
+        "name": "Markdown 表格"
+      },
+      {
+        "category": "开发调试",
+        "description": "从截图或色值中整理一组协调配色。",
+        "iconName": "Palette",
+        "id": "color-palette",
+        "name": "配色速取"
+      }
+    ],
+    "uses": [
+      {
+        "id": "dev",
+        "items": [
+          {
+            "name": "MacBook Pro 14\"",
+            "spec": "M4 Pro / 24GB / 1TB"
+          },
+          {
+            "name": "ThinkPad X1 Carbon",
+            "spec": "Linux 双系统备用机"
+          },
+          {
+            "name": "Dell U2723QE",
+            "spec": "4K 显示器"
+          }
+        ],
+        "title": "开发设备"
+      },
+      {
+        "id": "software",
+        "items": [
+          {
+            "name": "IntelliJ IDEA",
+            "spec": "Java 开发主力"
+          },
+          {
+            "name": "VS Code",
+            "spec": "前端与脚本"
+          },
+          {
+            "name": "Obsidian",
+            "spec": "笔记与草稿"
+          }
+        ],
+        "title": "软件工具"
+      },
+      {
+        "id": "life",
+        "items": [
+          {
+            "name": "Keychron K3",
+            "spec": "矮轴机械键盘"
+          },
+          {
+            "name": "Sony A7C",
+            "spec": "随身相机"
+          },
+          {
+            "name": "Hario V60",
+            "spec": "手冲咖啡"
+          }
+        ],
+        "title": "生活好物"
+      }
+    ]
+  },
+  "publicPosts": {
+    "page": 1,
+    "size": 100,
+    "total": 3,
+    "items": [
+      {
+        "categories": [],
+        "contributors": [
+          {
+            "displayName": "Administrator",
+            "metadata": {
+              "annotations": {
+                "rbac.authorization.halo.run/role-names": "[\"super-role\"]"
+              },
+              "creationTimestamp": "2026-12-07T09:50:58.034097966Z",
+              "finalizers": [
+                "user-protection",
+                "system-protection"
+              ],
+              "name": "admin",
+              "version": 1
+            },
+            "name": "admin",
+            "permalink": "/authors/admin"
+          }
+        ],
+        "metadata": {
+          "annotations": {
+            "content.halo.run/preferred-editor": "default",
+            "checksum/config": "83fcd84e2c53c12259cfd3071cbad48021ceea503087baa1396cbe062e9dbadb",
+            "content.halo.run/permalink-pattern": "/archives/{slug}",
+            "content.halo.run/last-associated-categories": "[]",
+            "content.halo.run/last-associated-tags": "[]",
+            "content.halo.run/last-released-snapshot": "3b4a7e54-8ea5-4ad6-9ec3-d83c13669fb7",
+            "checksum/content": "6b16683b6873e078aaf80dbdb46eb187ed2fb8abdcd70ca50213869ab8006cc4:true",
+            "content.halo.run/stats": "{\"visit\":0,\"upvote\":1,\"totalComment\":0,\"approvedComment\":0}"
+          },
+          "creationTimestamp": "2026-12-08T07:35:26.770756913Z",
+          "finalizers": [
+            "post-protection"
+          ],
+          "labels": {
+            "content.halo.run/published": "true",
+            "content.halo.run/deleted": "false",
+            "content.halo.run/owner": "admin",
+            "content.halo.run/visible": "PUBLIC",
+            "content.halo.run/archive-year": "2026",
+            "content.halo.run/archive-month": "12",
+            "content.halo.run/archive-day": "08"
+          },
+          "name": "01a25493-d514-777d-97d2-fa00f3953a22",
+          "version": 18
+        },
+        "owner": {
+          "displayName": "Administrator",
+          "metadata": {
+            "annotations": {
+              "rbac.authorization.halo.run/role-names": "[\"super-role\"]"
+            },
+            "creationTimestamp": "2026-12-07T09:50:58.034097966Z",
+            "finalizers": [
+              "user-protection",
+              "system-protection"
+            ],
+            "name": "admin",
+            "version": 1
+          },
+          "name": "admin",
+          "permalink": "/authors/admin"
+        },
+        "spec": {
+          "allowComment": true,
+          "baseSnapshot": "3b4a7e54-8ea5-4ad6-9ec3-d83c13669fb7",
+          "categories": [],
+          "cover": "",
+          "deleted": false,
+          "excerpt": {
+            "autoGenerate": true,
+            "raw": ""
+          },
+          "headSnapshot": "3b4a7e54-8ea5-4ad6-9ec3-d83c13669fb7",
+          "htmlMetas": [],
+          "owner": "admin",
+          "pinned": false,
+          "priority": 0,
+          "publish": true,
+          "publishTime": "2026-12-08T07:35:50.880454461Z",
+          "releaseSnapshot": "3b4a7e54-8ea5-4ad6-9ec3-d83c13669fb7",
+          "slug": "first",
+          "tags": [],
+          "template": "",
+          "title": "first",
+          "visible": "PUBLIC"
+        },
+        "stats": {
+          "comment": 0,
+          "upvote": 1,
+          "visit": 0
+        },
+        "status": {
+          "conditions": [
+            {
+              "lastTransitionTime": "2026-12-08T07:35:50.880385622Z",
+              "message": "Post published successfully.",
+              "reason": "Published",
+              "status": "TRUE",
+              "type": "PUBLISHED"
+            },
+            {
+              "lastTransitionTime": "2026-12-08T07:35:26.811980601Z",
+              "message": "Drafted post successfully.",
+              "reason": "DraftedSuccessfully",
+              "status": "TRUE",
+              "type": "DRAFT"
+            }
+          ],
+          "contributors": [
+            "admin"
+          ],
+          "excerpt": "#first",
+          "hideFromList": false,
+          "inProgress": false,
+          "lastModifyTime": "2026-12-08T07:35:50.811850496Z",
+          "observedVersion": 18,
+          "permalink": "/archives/first",
+          "phase": "PUBLISHED"
+        },
+        "tags": []
+      },
+      {
+        "categories": [],
+        "contributors": [
+          {
+            "displayName": "Administrator",
+            "metadata": {
+              "annotations": {
+                "rbac.authorization.halo.run/role-names": "[\"super-role\"]"
+              },
+              "creationTimestamp": "2026-12-07T09:50:58.034097966Z",
+              "finalizers": [
+                "user-protection",
+                "system-protection"
+              ],
+              "name": "admin",
+              "version": 1
+            },
+            "name": "admin",
+            "permalink": "/authors/admin"
+          }
+        ],
+        "metadata": {
+          "annotations": {
+            "content.halo.run/permalink-pattern": "/archives/{slug}",
+            "content.halo.run/last-released-snapshot": "2d069f83-8781-49f4-a2d8-060872aa7d11",
+            "checksum/config": "2edd73413e6087c0a7064f09dc209b12a26fa352f037f1160c471f6314bc122c",
+            "checksum/content": "99066010e79a1c0959711bf37110a0c203f587ed80aa97a2ef033c9906b6b01b:true",
+            "content.halo.run/last-associated-tags": "[]",
+            "content.halo.run/last-associated-categories": "[]",
+            "content.halo.run/preferred-editor": "default"
+          },
+          "creationTimestamp": "2026-12-07T09:50:59.967851911Z",
+          "finalizers": [
+            "post-protection"
+          ],
+          "labels": {
+            "content.halo.run/published": "true",
+            "content.halo.run/deleted": "false",
+            "content.halo.run/owner": "admin",
+            "content.halo.run/visible": "PUBLIC",
+            "content.halo.run/archive-year": "2026",
+            "content.halo.run/archive-month": "12",
+            "content.halo.run/archive-day": "07"
+          },
+          "name": "hello-personal-blog",
+          "version": 15
+        },
+        "owner": {
+          "displayName": "Administrator",
+          "metadata": {
+            "annotations": {
+              "rbac.authorization.halo.run/role-names": "[\"super-role\"]"
+            },
+            "creationTimestamp": "2026-12-07T09:50:58.034097966Z",
+            "finalizers": [
+              "user-protection",
+              "system-protection"
+            ],
+            "name": "admin",
+            "version": 1
+          },
+          "name": "admin",
+          "permalink": "/authors/admin"
+        },
+        "spec": {
+          "allowComment": true,
+          "baseSnapshot": "761203fa-0e07-4d23-b52c-ec0f9ffd2bbc",
+          "categories": [],
+          "cover": "",
+          "deleted": false,
+          "excerpt": {
+            "autoGenerate": true,
+            "raw": ""
+          },
+          "headSnapshot": "2d069f83-8781-49f4-a2d8-060872aa7d11",
+          "htmlMetas": [],
+          "owner": "admin",
+          "pinned": false,
+          "priority": 0,
+          "publish": true,
+          "publishTime": "2026-12-07T09:51:00.102951920Z",
+          "releaseSnapshot": "2d069f83-8781-49f4-a2d8-060872aa7d11",
+          "slug": "welcome-personal-blog",
+          "tags": [],
+          "template": "",
+          "title": "Welcome to My Personal Blog",
+          "visible": "PUBLIC"
+        },
+        "stats": {
+          "comment": 0,
+          "upvote": 0,
+          "visit": 0
+        },
+        "status": {
+          "conditions": [
+            {
+              "lastTransitionTime": "2026-12-07T09:51:00.102938205Z",
+              "message": "Post published successfully.",
+              "reason": "Published",
+              "status": "TRUE",
+              "type": "PUBLISHED"
+            },
+            {
+              "lastTransitionTime": "2026-12-07T09:51:00.028207540Z",
+              "message": "Drafted post successfully.",
+              "reason": "DraftedSuccessfully",
+              "status": "TRUE",
+              "type": "DRAFT"
+            }
+          ],
+          "contributors": [
+            "admin"
+          ],
+          "excerpt": "This is a verified sample post on the single-author personal blog.",
+          "hideFromList": false,
+          "inProgress": false,
+          "lastModifyTime": "2026-12-08T07:38:12.418884298Z",
+          "observedVersion": 15,
+          "permalink": "/archives/welcome-personal-blog",
+          "phase": "PUBLISHED"
+        },
+        "tags": []
+      },
+      {
+        "categories": [
+          {
+            "metadata": {
+              "annotations": {
+                "content.halo.run/permalink-pattern": "/categories",
+                "content.halo.run/last-hidden-state": "false"
+              },
+              "creationTimestamp": "2026-12-07T09:50:58.092641567Z",
+              "finalizers": [
+                "category-protection"
+              ],
+              "labels": {
+                "content.halo.run/category-hierarchy-migrated": "true"
+              },
+              "name": "76514a40-6ef1-4ed9-b58a-e26945bde3ca",
+              "version": 3
+            },
+            "postCount": 1,
+            "spec": {
+              "children": [],
+              "cover": "",
+              "description": "这是你的默认分类，如不需要，删除即可。",
+              "displayName": "默认分类",
+              "hideFromList": false,
+              "preventParentPostCascadeQuery": false,
+              "priority": 0,
+              "slug": "default",
+              "template": ""
+            },
+            "status": {
+              "permalink": "/categories/default",
+              "postCount": 1,
+              "visiblePostCount": 1
+            }
+          }
+        ],
+        "contributors": [
+          {
+            "displayName": "Administrator",
+            "metadata": {
+              "annotations": {
+                "rbac.authorization.halo.run/role-names": "[\"super-role\"]"
+              },
+              "creationTimestamp": "2026-12-07T09:50:58.034097966Z",
+              "finalizers": [
+                "user-protection",
+                "system-protection"
+              ],
+              "name": "admin",
+              "version": 1
+            },
+            "name": "admin",
+            "permalink": "/authors/admin"
+          }
+        ],
+        "metadata": {
+          "annotations": {
+            "content.halo.run/permalink-pattern": "/archives/{slug}",
+            "content.halo.run/last-released-snapshot": "fb5cd6bd-998d-4ccc-984d-5cc23b0a09f9",
+            "checksum/config": "4ff938b43a78644c7ba0217b241027a3283376bf040dd04ee5bfa7b46d10e6f9",
+            "content.halo.run/last-associated-categories": "[\"76514a40-6ef1-4ed9-b58a-e26945bde3ca\"]",
+            "content.halo.run/last-associated-tags": "[\"c33ceabb-d8f1-4711-8991-bb8f5c92ad7c\"]"
+          },
+          "creationTimestamp": "2026-12-07T09:50:58.175821293Z",
+          "finalizers": [
+            "post-protection"
+          ],
+          "labels": {
+            "content.halo.run/archive-year": "2026",
+            "content.halo.run/archive-day": "07",
+            "content.halo.run/archive-month": "12",
+            "content.halo.run/published": "true",
+            "content.halo.run/deleted": "false",
+            "content.halo.run/owner": "admin",
+            "content.halo.run/visible": "PUBLIC"
+          },
+          "name": "5152aea5-c2e8-4717-8bba-2263d46e19d5",
+          "version": 5
+        },
+        "owner": {
+          "displayName": "Administrator",
+          "metadata": {
+            "annotations": {
+              "rbac.authorization.halo.run/role-names": "[\"super-role\"]"
+            },
+            "creationTimestamp": "2026-12-07T09:50:58.034097966Z",
+            "finalizers": [
+              "user-protection",
+              "system-protection"
+            ],
+            "name": "admin",
+            "version": 1
+          },
+          "name": "admin",
+          "permalink": "/authors/admin"
+        },
+        "spec": {
+          "allowComment": true,
+          "baseSnapshot": "fb5cd6bd-998d-4ccc-984d-5cc23b0a09f9",
+          "categories": [
+            "76514a40-6ef1-4ed9-b58a-e26945bde3ca"
+          ],
+          "cover": "",
+          "deleted": false,
+          "excerpt": {
+            "autoGenerate": false,
+            "raw": "如果你看到了这一篇文章，那么证明你已经安装成功了，感谢使用 Halo 进行创作，希望能够使用愉快。"
+          },
+          "headSnapshot": "fb5cd6bd-998d-4ccc-984d-5cc23b0a09f9",
+          "htmlMetas": [],
+          "owner": "admin",
+          "pinned": false,
+          "priority": 0,
+          "publish": true,
+          "publishTime": "2026-12-07T09:50:58.080858378Z",
+          "releaseSnapshot": "fb5cd6bd-998d-4ccc-984d-5cc23b0a09f9",
+          "slug": "hello-halo",
+          "tags": [
+            "c33ceabb-d8f1-4711-8991-bb8f5c92ad7c"
+          ],
+          "template": "",
+          "title": "Hello Halo",
+          "visible": "PUBLIC"
+        },
+        "stats": {
+          "comment": 0,
+          "upvote": 0,
+          "visit": 0
+        },
+        "status": {
+          "conditions": [
+            {
+              "lastTransitionTime": "2026-12-07T09:50:58.300585954Z",
+              "message": "Post published successfully.",
+              "reason": "Published",
+              "status": "TRUE",
+              "type": "PUBLISHED"
+            }
+          ],
+          "contributors": [
+            "admin"
+          ],
+          "excerpt": "如果你看到了这一篇文章，那么证明你已经安装成功了，感谢使用 Halo 进行创作，希望能够使用愉快。",
+          "hideFromList": false,
+          "inProgress": false,
+          "lastModifyTime": "2026-12-07T09:50:58.080858378Z",
+          "observedVersion": 5,
+          "permalink": "/archives/hello-halo",
+          "phase": "PUBLISHED"
+        },
+        "tags": [
+          {
+            "metadata": {
+              "annotations": {
+                "content.halo.run/permalink-pattern": "/tags"
+              },
+              "creationTimestamp": "2026-12-07T09:50:58.111001102Z",
+              "finalizers": [
+                "tag-protection"
+              ],
+              "name": "c33ceabb-d8f1-4711-8991-bb8f5c92ad7c",
+              "version": 4
+            },
+            "postCount": 1,
+            "spec": {
+              "cover": "",
+              "displayName": "Halo",
+              "slug": "halo"
+            },
+            "status": {
+              "observedVersion": 4,
+              "permalink": "/tags/halo",
+              "postCount": 1,
+              "visiblePostCount": 1
+            }
+          }
+        ]
+      }
+    ],
+    "first": true,
+    "hasNext": false,
+    "hasPrevious": false,
+    "last": true,
+    "totalPages": 1
+  },
+  "publicSinglePages": {
+    "page": 1,
+    "size": 100,
+    "total": 3,
+    "items": [
+      {
+        "contributors": [
+          {
+            "displayName": "Administrator",
+            "metadata": {
+              "annotations": {
+                "rbac.authorization.halo.run/role-names": "[\"super-role\"]"
+              },
+              "creationTimestamp": "2026-12-07T09:50:58.034097966Z",
+              "finalizers": [
+                "user-protection",
+                "system-protection"
+              ],
+              "name": "admin",
+              "version": 1
+            },
+            "name": "admin",
+            "permalink": "/authors/admin"
+          }
+        ],
+        "metadata": {
+          "annotations": {
+            "content.halo.run/last-released-snapshot": "privacy-policy-snapshot",
+            "content.halo.run/preferred-editor": "default"
+          },
+          "creationTimestamp": "2026-12-07T09:50:58.392891370Z",
+          "finalizers": [
+            "single-page-protection"
+          ],
+          "labels": {
+            "content.halo.run/published": "true",
+            "content.halo.run/deleted": "false",
+            "content.halo.run/visible": "PUBLIC",
+            "content.halo.run/owner": "admin"
+          },
+          "name": "privacy-policy",
+          "version": 7
+        },
+        "spec": {
+          "allowComment": false,
+          "baseSnapshot": "privacy-policy-snapshot",
+          "cover": "",
+          "deleted": false,
+          "excerpt": {
+            "autoGenerate": false,
+            "raw": "请在此处添加你的隐私政策内容。你可以在后台的 页面 -> 自定义页面 中找到并编辑此页面。"
+          },
+          "headSnapshot": "6e71fda5-cdf5-4409-ba35-d6cf4e44c4f6",
+          "htmlMetas": [],
+          "owner": "admin",
+          "pinned": false,
+          "priority": 0,
+          "publish": true,
+          "publishTime": "2026-12-07T09:50:59.131084021Z",
+          "releaseSnapshot": "privacy-policy-snapshot",
+          "slug": "privacy-policy",
+          "template": "",
+          "title": "隐私政策",
+          "visible": "PUBLIC"
+        },
+        "stats": {
+          "comment": 0,
+          "upvote": 0,
+          "visit": 4
+        },
+        "status": {
+          "conditions": [
+            {
+              "lastTransitionTime": "2026-12-07T09:50:59.131050118Z",
+              "message": "SinglePage published successfully.",
+              "reason": "Published",
+              "status": "TRUE",
+              "type": "PUBLISHED"
+            }
+          ],
+          "contributors": [
+            "admin"
+          ],
+          "excerpt": "请在此处添加你的隐私政策内容。你可以在后台的 页面 -> 自定义页面 中找到并编辑此页面。",
+          "inProgress": true,
+          "lastModifyTime": "2026-12-07T09:50:58.080858378Z",
+          "permalink": "/privacy-policy",
+          "phase": "PUBLISHED"
+        }
+      },
+      {
+        "contributors": [
+          {
+            "displayName": "Administrator",
+            "metadata": {
+              "annotations": {
+                "rbac.authorization.halo.run/role-names": "[\"super-role\"]"
+              },
+              "creationTimestamp": "2026-12-07T09:50:58.034097966Z",
+              "finalizers": [
+                "user-protection",
+                "system-protection"
+              ],
+              "name": "admin",
+              "version": 1
+            },
+            "name": "admin",
+            "permalink": "/authors/admin"
+          }
+        ],
+        "metadata": {
+          "annotations": {
+            "content.halo.run/last-released-snapshot": "user-agreement-snapshot"
+          },
+          "creationTimestamp": "2026-12-07T09:50:58.373226327Z",
+          "finalizers": [
+            "single-page-protection"
+          ],
+          "labels": {
+            "content.halo.run/published": "true",
+            "content.halo.run/deleted": "false",
+            "content.halo.run/visible": "PUBLIC",
+            "content.halo.run/owner": "admin"
+          },
+          "name": "user-agreement",
+          "version": 8
+        },
+        "spec": {
+          "allowComment": false,
+          "baseSnapshot": "user-agreement-snapshot",
+          "cover": "",
+          "deleted": false,
+          "excerpt": {
+            "autoGenerate": false,
+            "raw": "请在此处添加你的用户协议内容。你可以在后台的 页面 -> 自定义页面 中找到并编辑此页面。"
+          },
+          "headSnapshot": "user-agreement-snapshot",
+          "htmlMetas": [],
+          "owner": "admin",
+          "pinned": false,
+          "priority": 0,
+          "publish": true,
+          "publishTime": "2026-12-07T09:50:58.594783205Z",
+          "releaseSnapshot": "user-agreement-snapshot",
+          "slug": "user-agreement",
+          "template": "",
+          "title": "用户协议",
+          "visible": "PUBLIC"
+        },
+        "status": {
+          "conditions": [
+            {
+              "lastTransitionTime": "2026-12-07T09:50:58.594720619Z",
+              "message": "SinglePage published successfully.",
+              "reason": "Published",
+              "status": "TRUE",
+              "type": "PUBLISHED"
+            }
+          ],
+          "contributors": [
+            "admin"
+          ],
+          "excerpt": "请在此处添加你的用户协议内容。你可以在后台的 页面 -> 自定义页面 中找到并编辑此页面。",
+          "inProgress": false,
+          "lastModifyTime": "2026-12-07T09:50:58.080858378Z",
+          "permalink": "/user-agreement",
+          "phase": "PUBLISHED"
+        }
+      },
+      {
+        "contributors": [
+          {
+            "displayName": "Administrator",
+            "metadata": {
+              "annotations": {
+                "rbac.authorization.halo.run/role-names": "[\"super-role\"]"
+              },
+              "creationTimestamp": "2026-12-07T09:50:58.034097966Z",
+              "finalizers": [
+                "user-protection",
+                "system-protection"
+              ],
+              "name": "admin",
+              "version": 1
+            },
+            "name": "admin",
+            "permalink": "/authors/admin"
+          }
+        ],
+        "metadata": {
+          "annotations": {
+            "content.halo.run/last-released-snapshot": "c3f73cc2-194e-4cd8-9092-7386aa50a0e5"
+          },
+          "creationTimestamp": "2026-12-07T09:50:58.236210974Z",
+          "finalizers": [
+            "single-page-protection"
+          ],
+          "labels": {
+            "content.halo.run/published": "true",
+            "content.halo.run/deleted": "false",
+            "content.halo.run/visible": "PUBLIC",
+            "content.halo.run/owner": "admin"
+          },
+          "name": "373a5f79-f44f-441a-9df1-85a4f553ece8",
+          "version": 4
+        },
+        "spec": {
+          "allowComment": true,
+          "baseSnapshot": "c3f73cc2-194e-4cd8-9092-7386aa50a0e5",
+          "cover": "",
+          "deleted": false,
+          "excerpt": {
+            "autoGenerate": false,
+            "raw": "这是一个自定义页面，你可以在后台的 页面 -> 自定义页面 找到它，你可以用于新建关于页面、联系我们页面等等。"
+          },
+          "headSnapshot": "c3f73cc2-194e-4cd8-9092-7386aa50a0e5",
+          "htmlMetas": [],
+          "owner": "admin",
+          "pinned": false,
+          "priority": 0,
+          "publish": true,
+          "publishTime": "2026-12-07T09:50:58.375257006Z",
+          "releaseSnapshot": "c3f73cc2-194e-4cd8-9092-7386aa50a0e5",
+          "slug": "about",
+          "template": "",
+          "title": "关于",
+          "visible": "PUBLIC"
+        },
+        "stats": {
+          "comment": 0,
+          "upvote": 0,
+          "visit": 8
+        },
+        "status": {
+          "conditions": [
+            {
+              "lastTransitionTime": "2026-12-07T09:50:58.375212325Z",
+              "message": "SinglePage published successfully.",
+              "reason": "Published",
+              "status": "TRUE",
+              "type": "PUBLISHED"
+            }
+          ],
+          "contributors": [
+            "admin"
+          ],
+          "excerpt": "这是一个自定义页面，你可以在后台的 页面 -> 自定义页面 找到它，你可以用于新建关于页面、联系我们页面等等。",
+          "inProgress": false,
+          "lastModifyTime": "2026-12-07T09:50:58.080858378Z",
+          "permalink": "/about",
+          "phase": "PUBLISHED"
+        }
+      }
+    ],
+    "first": true,
+    "hasNext": false,
+    "hasPrevious": false,
+    "last": true,
+    "totalPages": 1
+  },
+  "primaryMenu": {
+    "menuItems": [
+      {
+        "children": [],
+        "displayName": "首页",
+        "metadata": {
+          "creationTimestamp": "2026-12-07T09:50:58.260938856Z",
+          "labels": {
+            "halo.run/menu-item-hierarchy-migrated": "true"
+          },
+          "name": "88c3f10b-321c-4092-86a8-70db00251b74",
+          "version": 2
+        },
+        "spec": {
+          "children": [],
+          "displayName": "首页",
+          "href": "/",
+          "menuName": "primary",
+          "priority": 0
+        },
+        "status": {
+          "displayName": "首页",
+          "href": "/"
+        }
+      },
+      {
+        "children": [],
+        "displayName": "文章",
+        "metadata": {
+          "creationTimestamp": "2026-12-07T09:50:58.289109189Z",
+          "labels": {
+            "halo.run/menu-item-hierarchy-migrated": "true"
+          },
+          "name": "c4c814d1-0c2c-456b-8c96-4864965fee94",
+          "version": 2
+        },
+        "spec": {
+          "children": [],
+          "displayName": "文章",
+          "menuName": "primary",
+          "priority": 1,
+          "routeRef": "archives"
+        },
+        "status": {
+          "displayName": "文章",
+          "href": "/archives"
+        }
+      },
+      {
+        "children": [],
+        "displayName": "工具箱",
+        "metadata": {
+          "creationTimestamp": "2026-12-08T05:45:23.597199378Z",
+          "labels": {
+            "halo.run/menu-item-hierarchy-migrated": "true"
+          },
+          "name": "toolbox",
+          "version": 2
+        },
+        "spec": {
+          "children": [],
+          "displayName": "工具箱",
+          "href": "/#/toolbox",
+          "menuName": "primary",
+          "priority": 2
+        },
+        "status": {
+          "displayName": "工具箱",
+          "href": "/#/toolbox"
+        }
+      },
+      {
+        "children": [],
+        "displayName": "碎碎念",
+        "metadata": {
+          "creationTimestamp": "2026-12-08T05:45:23.677000514Z",
+          "labels": {
+            "halo.run/menu-item-hierarchy-migrated": "true"
+          },
+          "name": "memos",
+          "version": 2
+        },
+        "spec": {
+          "children": [],
+          "displayName": "碎碎念",
+          "href": "/#/memos",
+          "menuName": "primary",
+          "priority": 3
+        },
+        "status": {
+          "displayName": "碎碎念",
+          "href": "/#/memos"
+        }
+      },
+      {
+        "children": [],
+        "displayName": "导航",
+        "metadata": {
+          "creationTimestamp": "2026-12-08T05:45:23.747476967Z",
+          "labels": {
+            "halo.run/menu-item-hierarchy-migrated": "true"
+          },
+          "name": "navigation",
+          "version": 2
+        },
+        "spec": {
+          "children": [],
+          "displayName": "导航",
+          "href": "/#/navigation",
+          "menuName": "primary",
+          "priority": 4
+        },
+        "status": {
+          "displayName": "导航",
+          "href": "/#/navigation"
+        }
+      },
+      {
+        "children": [],
+        "displayName": "关于",
+        "metadata": {
+          "annotations": {
+            "halo.run/request-to-update": "2026-12-08T07:54:23.340266711Z"
+          },
+          "creationTimestamp": "2026-12-07T09:50:58.329585744Z",
+          "labels": {
+            "halo.run/menu-item-hierarchy-migrated": "true"
+          },
+          "name": "b0d041fa-dc99-48f6-a193-8604003379cf",
+          "version": 14
+        },
+        "spec": {
+          "children": [],
+          "displayName": "关于",
+          "href": "/about",
+          "menuName": "primary",
+          "priority": 5,
+          "targetRef": {
+            "group": "content.halo.run",
+            "kind": "SinglePage",
+            "name": "373a5f79-f44f-441a-9df1-85a4f553ece8",
+            "version": "v1alpha1"
+          }
+        },
+        "status": {
+          "displayName": "关于",
+          "href": "/about"
+        }
+      }
+    ],
+    "metadata": {
+      "creationTimestamp": "2026-12-07T09:50:58.406076205Z",
+      "name": "primary",
+      "version": 3
+    },
+    "spec": {
+      "displayName": "主菜单",
+      "menuItems": [
+        "88c3f10b-321c-4092-86a8-70db00251b74",
+        "c4c814d1-0c2c-456b-8c96-4864965fee94",
+        "toolbox",
+        "memos",
+        "navigation",
+        "b0d041fa-dc99-48f6-a193-8604003379cf"
+      ]
+    }
+  }
+}
