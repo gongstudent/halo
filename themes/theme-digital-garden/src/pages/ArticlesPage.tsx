@@ -1,15 +1,17 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, CalendarDays, LayoutGrid, ListTree, SlidersHorizontal } from "lucide-react";
 import type { ArticleItem } from "../types/garden";
 
 export interface ArticlesPageProps {
   readonly articles: readonly ArticleItem[];
   readonly loading: boolean;
+  readonly initialCategory?: string;
+  readonly initialTag?: string;
 }
 
 type ViewMode = "timeline" | "cards";
 
-const CATEGORIES = ["全部", "技术实战", "架构思考", "折腾笔记"] as const;
+const ALL = "全部";
 
 function formatDate(date: string): string {
   const parsed = new Date(`${date}T00:00:00`);
@@ -18,31 +20,44 @@ function formatDate(date: string): string {
     : parsed.toLocaleDateString("zh-CN", { month: "2-digit", day: "2-digit" });
 }
 
-export function ArticlesPage({ articles, loading }: ArticlesPageProps) {
-  const initialCategory = new URLSearchParams(
-    window.location.hash.split("?")[1] ?? "",
-  ).get("category");
-  const initialTag = new URLSearchParams(
-    window.location.hash.split("?")[1] ?? "",
-  ).get("tag");
-  const [category, setCategory] = useState<string>(
-    initialCategory && CATEGORIES.some((item) => item === initialCategory)
-      ? initialCategory
-      : "全部",
-  );
-  const [tag, setTag] = useState<string>(initialTag || "全部");
+export function ArticlesPage({
+  articles,
+  loading,
+  initialCategory,
+  initialTag,
+}: ArticlesPageProps) {
+  const [category, setCategory] = useState<string>(initialCategory?.trim() || ALL);
+  const [tag, setTag] = useState<string>(initialTag?.trim() || ALL);
   const [view, setView] = useState<ViewMode>("timeline");
 
-  const tags = useMemo(() => {
-    const unique = new Set(articles.flatMap((article) => article.tags));
-    return ["全部", ...unique].slice(0, 18);
+  const categories = useMemo(() => {
+    const unique = new Set(
+      articles
+        .map((article) => article.category.trim())
+        .filter((item) => item.length > 0),
+    );
+    return [ALL, ...unique];
   }, [articles]);
+
+  const tags = useMemo(() => {
+    const unique = new Set(
+      articles.flatMap((article) =>
+        article.tags.map((item) => item.trim()).filter((item) => item.length > 0),
+      ),
+    );
+    return [ALL, ...unique];
+  }, [articles]);
+
+  useEffect(() => {
+    setCategory(initialCategory?.trim() || ALL);
+    setTag(initialTag?.trim() || ALL);
+  }, [initialCategory, initialTag]);
 
   const filtered = useMemo(
     () =>
       articles.filter((article) => {
-        const categoryMatched = category === "全部" || article.category === category;
-        const tagMatched = tag === "全部" || article.tags.includes(tag);
+        const categoryMatched = category === ALL || article.category === category;
+        const tagMatched = tag === ALL || article.tags.includes(tag);
         return categoryMatched && tagMatched;
       }),
     [articles, category, tag],
@@ -60,8 +75,8 @@ export function ArticlesPage({ articles, loading }: ArticlesPageProps) {
   }, [filtered]);
 
   function clearFilters() {
-    setCategory("全部");
-    setTag("全部");
+    setCategory(ALL);
+    setTag(ALL);
   }
 
   return (
@@ -81,7 +96,7 @@ export function ArticlesPage({ articles, loading }: ArticlesPageProps) {
       <div className="mt-8 flex flex-col gap-4 border-y border-black/[0.06] py-4 dark:border-white/[0.06]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1 rounded-lg bg-zinc-100/80 p-1 dark:bg-zinc-900">
-            {CATEGORIES.map((item) => (
+            {categories.map((item) => (
               <button
                 key={item}
                 type="button"
@@ -140,11 +155,17 @@ export function ArticlesPage({ articles, loading }: ArticlesPageProps) {
             <div key={item} className="h-20 animate-pulse rounded-xl bg-zinc-100 dark:bg-zinc-900" />
           ))}
         </div>
+      ) : articles.length === 0 ? (
+        <div className="mt-16 flex flex-col items-center text-center">
+          <CalendarDays size={28} className="text-zinc-300 dark:text-zinc-700" />
+          <p className="mt-3 text-sm font-medium text-zinc-600 dark:text-zinc-300">还没有已发布的文章</p>
+          <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-600">在 Halo Console 发布文章后，它们会出现在这里。</p>
+        </div>
       ) : filtered.length === 0 ? (
         <div className="mt-16 flex flex-col items-center text-center">
           <CalendarDays size={28} className="text-zinc-300 dark:text-zinc-700" />
           <p className="mt-3 text-sm font-medium text-zinc-600 dark:text-zinc-300">没有符合条件的文章</p>
-          <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-600">换一个分类或标签，或者清除所有筛选。</p>
+          <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-600">当前分类或标签下没有已发布的文章。</p>
           <button
             type="button"
             onClick={clearFilters}

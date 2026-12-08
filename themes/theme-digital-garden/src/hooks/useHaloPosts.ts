@@ -13,6 +13,7 @@ interface HaloPostResource {
     readonly title?: string;
     readonly slug?: string;
     readonly publishTime?: string;
+    readonly pinned?: boolean;
     readonly excerpt?: {
       readonly raw?: string;
     };
@@ -42,7 +43,11 @@ interface HaloPostResource {
 
 interface HaloPostListResponse {
   readonly items?: readonly HaloPostResource[];
+  readonly total?: number;
 }
+
+const PAGE_SIZE = 100;
+const MAX_PAGES = 20;
 
 function stripHtml(value: string): string {
   return value
@@ -82,12 +87,49 @@ function mapHaloPost(resource: HaloPostResource): ArticleItem | null {
       .map((tag) => tag.spec?.displayName)
       .filter((tag): tag is string => Boolean(tag)),
     publishedAt: publishTime.slice(0, 10),
+    publishedTime: publishTime,
     readMinutes: estimateMinutes(contentMarkdown || contentHtml),
     contentMarkdown,
     contentHtml,
+    featured: Boolean(resource.spec?.pinned),
     source: "halo",
     permalink: resource.status?.permalink ?? `/archives/${slug}`,
   };
+}
+
+function sortArticles(a: ArticleItem, b: ArticleItem): number {
+  const featuredDifference = Number(Boolean(b.featured)) - Number(Boolean(a.featured));
+  if (featuredDifference !== 0) {
+    return featuredDifference;
+  }
+  const publishedDifference = (b.publishedTime ?? b.publishedAt).localeCompare(
+    a.publishedTime ?? a.publishedAt,
+  );
+  if (publishedDifference !== 0) {
+    return publishedDifference;
+  }
+  return a.title.localeCompare(b.title);
+}
+
+function mergeArticles(
+  baseArticles: readonly ArticleItem[],
+  activePost?: ArticleItem,
+): readonly ArticleItem[] {
+  const bySlug = new Map<string, ArticleItem>();
+  baseArticles.forEach((article) => {
+    bySlug.set(article.slug, article);
+  });
+
+  if (activePost) {
+    for (const [slug, article] of bySlug) {
+      if (article.slug === activePost.slug || article.id === activePost.id) {
+        bySlug.delete(slug);
+      }
+    }
+    bySlug.set(activePost.slug, activePost);
+  }
+
+  return [...bySlug.values()].sort(sortArticles);
 }
 
 export function useHaloPosts(initialContext: HaloInitialContext): {
@@ -95,32 +137,61 @@ export function useHaloPosts(initialContext: HaloInitialContext): {
   loading: boolean;
 } {
   const [haloArticles, setHaloArticles] = useState<readonly ArticleItem[]>([]);
+  const [haloLoaded, setHaloLoaded] = useState(false);
+  const [haloError, setHaloError] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const controller = new AbortController();
 
     async function loadPosts() {
+      setLoading(true);
+      setHaloLoaded(false);
+      setHaloError(false);
+
       try {
-        const activePost = initialContext.activePost;
-        const response = await fetch(
-          `/apis/api.content.halo.run/v1alpha1/posts?page=0&size=50`,
-          { signal: controller.signal, headers: { Accept: "application/json" } },
-        );
-        if (!response.ok) {
-          throw new Error(`Halo posts request failed with ${response.status}`);
+        const resources: HaloPostResource[] = [];
+        for (let page = 1; page <= MAX_PAGES; page += 1) {
+          const response = await fetch(
+            `/apis/api.content.halo.run/v1alpha1/posts?page=${page}&size=${PAGE_SIZE}`,
+            { signal: controller.signal, headers: { Accept: "application/json" } },
+          );
+          if (!response.ok) {
+            throw new Error(`Halo posts request failed with ${response.status}`);
+          }
+          const data = (await response.json()) as HaloPostListResponse;
+          const items = data.items ?? [];
+          resources.push(...items);
+
+          const total = typeof data.total === "number" ? data.total : undefined;
+          if (
+            items.length === 0 ||
+            (total !== undefined
+              ? resources.length >= total
+              : items.length < PAGE_SIZE)
+          ) {
+            break;
+          }
         }
-        const data = (await response.json()) as HaloPostListResponse;
-        const mapped = (data.items ?? [])
-          .filter((resource) => resource.metadata?.name !== activePost?.id)
+
+        const mapped = [...resources]
+          .sort((a, b) => {
+            const aTime = Date.parse(a.spec?.publishTime ?? "");
+            const bTime = Date.parse(b.spec?.publishTime ?? "");
+            return (Number.isNaN(bTime) ? 0 : bTime) - (Number.isNaN(aTime) ? 0 : aTime);
+          })
           .map(mapHaloPost)
           .filter((article): article is ArticleItem => article !== null);
+
         if (!controller.signal.aborted) {
           setHaloArticles(mapped);
+          setHaloLoaded(true);
         }
       } catch (error) {
         if (!(error instanceof DOMException && error.name === "AbortError")) {
           setHaloArticles([]);
+          setHaloLoaded(false);
+          setHaloError(true);
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -131,23 +202,18 @@ export function useHaloPosts(initialContext: HaloInitialContext): {
 
     void loadPosts();
     return () => controller.abort();
-  }, [initialContext.activePost]);
+  }, []);
 
   const articles = useMemo<readonly ArticleItem[]>(() => {
-    const bySlug = new Map<string, ArticleItem>();
-    [...haloArticles, ...MOCK_ARTICLES].forEach((article: ArticleItem) => {
-      if (!bySlug.has(article.slug)) {
-        bySlug.set(article.slug, article);
-      }
-    });
     const activePost = initialContext.activePost;
-    if (activePost) {
-      bySlug.set(activePost.slug, activePost);
+    if (haloLoaded) {
+      return mergeArticles(haloArticles, activePost);
     }
-    return [...bySlug.values()].sort((a, b) =>
-      b.publishedAt.localeCompare(a.publishedAt),
-    );
-  }, [haloArticles, initialContext.activePost]);
+    if (haloError && !activePost) {
+      return mergeArticles(MOCK_ARTICLES);
+    }
+    return mergeArticles([], activePost);
+  }, [haloArticles, haloError, haloLoaded, initialContext.activePost]);
 
   return { articles, loading };
 }

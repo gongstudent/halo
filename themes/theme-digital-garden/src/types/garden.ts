@@ -23,6 +23,8 @@ export interface HaloInitialContext {
   readonly email: string;
   readonly siteStartDate: string;
   readonly defaultTheme: ThemeMode;
+  readonly categoryFilter?: string;
+  readonly tagFilter?: string;
   readonly activePost?: ArticleItem;
 }
 
@@ -34,6 +36,7 @@ export interface ArticleItem {
   readonly category: "技术实战" | "架构思考" | "折腾笔记" | string;
   readonly tags: readonly string[];
   readonly publishedAt: string; // YYYY-MM-DD
+  readonly publishedTime?: string; // Full Halo publish timestamp for stable ordering
   readonly readMinutes: number;
   readonly featured?: boolean;
   readonly contentMarkdown?: string;

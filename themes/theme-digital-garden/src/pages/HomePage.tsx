@@ -76,7 +76,12 @@ export function HomePage({
   nowItems = MOCK_NOW_ITEMS,
 }: HomePageProps) {
   const [avatarFailed, setAvatarFailed] = useState(false);
-  const featured = articles.slice(0, 4);
+  const pinnedArticles = articles.filter((article) => article.featured);
+  const featuredIds = new Set(pinnedArticles.map((article) => article.slug));
+  const featured = [
+    ...pinnedArticles,
+    ...articles.filter((article) => !featuredIds.has(article.slug)),
+  ].slice(0, 4);
   const latestMemo = memos[0];
   const quickTools = tools.slice(0, 4);
 
@@ -221,9 +226,16 @@ export function HomePage({
               >
                 <div className="flex items-start gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="line-clamp-1 text-[13px] font-medium text-zinc-800 transition-colors group-hover:text-emerald-700 dark:text-zinc-200 dark:group-hover:text-emerald-300">
-                      {article.title}
-                    </p>
+                    <div className="flex min-w-0 items-center gap-2">
+                      {article.featured && (
+                        <span className="shrink-0 rounded border border-emerald-500/20 bg-emerald-50 px-1.5 py-0.5 text-[9px] font-medium text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300">
+                          置顶
+                        </span>
+                      )}
+                      <p className="line-clamp-1 min-w-0 text-[13px] font-medium text-zinc-800 transition-colors group-hover:text-emerald-700 dark:text-zinc-200 dark:group-hover:text-emerald-300">
+                        {article.title}
+                      </p>
+                    </div>
                     <div className="mt-1.5 flex items-center gap-2 text-[10px] text-zinc-400 dark:text-zinc-600">
                       <span className="font-mono tabular-nums">{formattedDate(article.publishedAt)}</span>
                       <span className={`rounded-full px-1.5 py-0.5 text-[9px] ${categoryTone(article.category)}`}>{article.category}</span>

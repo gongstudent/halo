@@ -58,6 +58,9 @@ function pathToHash(): string {
   if (path.startsWith("/archives/")) {
     return `#/articles/${encodeURIComponent(decodeURIComponent(path.slice("/archives/".length)))}`;
   }
+  if (path.startsWith("/categories/") || path.startsWith("/tags/")) {
+    return "#/articles";
+  }
   const native = ROUTE_BY_NATIVE_PATH[path];
   if (native) {
     return `#/${native}`;
@@ -66,6 +69,7 @@ function pathToHash(): string {
 }
 
 function routeFromHash(initialContext: HaloInitialContext, hash: string): RouteState {
+  const hasExplicitHash = Boolean(hash);
   const raw = (hash || pathToHash()).replace(/^#\/?/, "");
   const [path, queryString = ""] = raw.split("?");
   const search = new URLSearchParams(queryString);
@@ -78,6 +82,21 @@ function routeFromHash(initialContext: HaloInitialContext, hash: string): RouteS
   }
 
   if (segments[0] === "articles") {
+    if (!segments[1] && !hasExplicitHash) {
+      const nativeSearch = new URLSearchParams(window.location.search);
+      if (!search.has("category") && nativeSearch.get("category")) {
+        search.set("category", nativeSearch.get("category") ?? "");
+      }
+      if (!search.has("tag") && nativeSearch.get("tag")) {
+        search.set("tag", nativeSearch.get("tag") ?? "");
+      }
+      if (!search.has("category") && initialContext.categoryFilter) {
+        search.set("category", initialContext.categoryFilter);
+      }
+      if (!search.has("tag") && initialContext.tagFilter) {
+        search.set("tag", initialContext.tagFilter);
+      }
+    }
     return segments[1]
       ? {
           view: "article",
@@ -142,10 +161,28 @@ function InitialContextGate({
   useEffect(() => {
     const nativeHash = pathToHash();
     if (!window.location.hash && nativeHash) {
+      const nativeSearch = new URLSearchParams(window.location.search);
+      if (effectiveContext.categoryFilter && !nativeSearch.has("category")) {
+        nativeSearch.set("category", effectiveContext.categoryFilter);
+      }
+      if (effectiveContext.tagFilter && !nativeSearch.has("tag")) {
+        nativeSearch.set("tag", effectiveContext.tagFilter);
+      }
+      const routeSearch = new URLSearchParams();
+      for (const key of ["category", "tag"]) {
+        const value = nativeSearch.get(key);
+        if (value) {
+          routeSearch.set(key, value);
+        }
+      }
+      const nextHash =
+        nativeHash === "#/articles" && routeSearch.size > 0
+          ? `#/articles?${routeSearch.toString()}`
+          : nativeHash;
       window.history.replaceState(
         null,
         "",
-        `${window.location.pathname}${nativeHash}`,
+        `${window.location.pathname}${nextHash}`,
       );
     }
 
@@ -155,7 +192,13 @@ function InitialContextGate({
     };
     window.addEventListener("hashchange", handleHashChange);
     return () => window.removeEventListener("hashchange", handleHashChange);
-  }, [command.setOpen, effectiveContext]);
+  }, [
+    command.setOpen,
+    effectiveContext.categoryFilter,
+    effectiveContext.routeHint,
+    effectiveContext.slug,
+    effectiveContext.tagFilter,
+  ]);
 
   const handleRss = useCallback(() => {
     window.open("/feed.xml", "_blank", "noopener,noreferrer");
@@ -202,7 +245,14 @@ function InitialContextGate({
       />
     );
   } else if (route.view === "articles") {
-    page = <ArticlesPage articles={articles} loading={loading} />;
+    page = (
+      <ArticlesPage
+        articles={articles}
+        loading={loading}
+        initialCategory={route.search?.get("category") ?? undefined}
+        initialTag={route.search?.get("tag") ?? undefined}
+      />
+    );
   } else if (route.view === "article") {
     page = (
       <ArticleDetailPage

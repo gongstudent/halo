@@ -12,5 +12,5 @@ spec:
   repo: https://github.com/gongstudent/halo.git
   settingName: theme-digital-garden-setting
   configMapName: theme-digital-garden-config
-  version: "1.0.2"
+  version: "1.0.3"
   requires: ">=2.26.0"

@@ -62,7 +62,17 @@ export function ArticleDetailPage({
       : undefined;
 
   const markdown = useMemo(() => {
+    if (
+      article?.source === "halo" &&
+      article.contentHtml &&
+      article.contentHtml.trim()
+    ) {
+      return undefined;
+    }
     if (article?.contentMarkdown?.trim().startsWith("<")) {
+      return undefined;
+    }
+    if (/^\s*\{\s*"type"\s*:\s*"doc"/.test(article?.contentMarkdown ?? "")) {
       return undefined;
     }
     if (article?.contentMarkdown) {
@@ -81,6 +91,25 @@ export function ArticleDetailPage({
         "回到文章列表，挑一篇感兴趣的内容继续阅读。",
       ].join("\n")
     );
+  }, [article]);
+
+  const html = useMemo(() => {
+    if (
+      article?.source === "halo" &&
+      article.contentHtml &&
+      article.contentHtml.trim()
+    ) {
+      return article.contentHtml;
+    }
+    if (
+      article?.contentHtml &&
+      (!article.contentMarkdown ||
+        article.contentMarkdown.trim().startsWith("<") ||
+        /^\s*\{\s*"type"\s*:\s*"doc"/.test(article.contentMarkdown))
+    ) {
+      return article.contentHtml;
+    }
+    return undefined;
   }, [article]);
 
   useEffect(() => {
@@ -223,13 +252,7 @@ export function ArticleDetailPage({
           <div className="mt-7">
             <MarkdownRenderer
               markdown={markdown}
-              html={
-                article.contentHtml &&
-                (!article.contentMarkdown ||
-                  article.contentMarkdown.trim().startsWith("<"))
-                  ? article.contentHtml
-                  : undefined
-              }
+              html={html}
               onShowToast={onShowToast}
               onImageClick={onImageClick}
               onHeadingsParsed={parsedHeadings}
