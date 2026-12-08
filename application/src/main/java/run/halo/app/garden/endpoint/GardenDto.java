@@ -14,6 +14,7 @@ public final class GardenDto {
     @Data
     public static class MemoDto {
         private String id;
+        private String displayId;
         private String content;
         private List<String> tags;
         private String createdAt;

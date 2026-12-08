@@ -392,7 +392,6 @@ function InitialContextGate({
         onOpenImage={openImageList}
         onReactMemo={garden.reactToMemo}
         initialTag={route.search?.get("tag") ?? undefined}
-        showMemoId={garden.profile.showMemoId}
       />
     );
   } else if (route.view === "navigation") {

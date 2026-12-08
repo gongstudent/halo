@@ -50,10 +50,12 @@ class GardenEndpointTest {
 
     @Test
     void shouldListMemosNewestFirstWithFrontendDtoShape() {
+        var older = memo("older", Instant.parse("2026-01-01T08:00:00Z"));
+        var newer = memo("newer", Instant.parse("2026-01-02T08:00:00Z"));
+        newer.getSpec().setDisplayId("  #002  ");
+        older.getSpec().setDisplayId("   ");
         when(client.listAll(eq(GardenMemo.class), any(ListOptions.class), any(Sort.class)))
-                .thenReturn(Flux.just(
-                        memo("older", Instant.parse("2026-01-01T08:00:00Z")),
-                        memo("newer", Instant.parse("2026-01-02T08:00:00Z"))));
+                .thenReturn(Flux.just(older, newer));
 
         webClient
                 .get()
@@ -64,6 +66,8 @@ class GardenEndpointTest {
                 .expectBody()
                 .jsonPath("$.items[0].id")
                 .isEqualTo("newer")
+                .jsonPath("$.items[0].displayId")
+                .isEqualTo("#002")
                 .jsonPath("$.items[0].reactions[0].emoji")
                 .isEqualTo("👍")
                 .jsonPath("$.items[0].reactions[1].emoji")
@@ -75,7 +79,9 @@ class GardenEndpointTest {
                         .withZone(ZoneId.systemDefault())
                         .format(Instant.parse("2026-01-02T08:00:00Z")))
                 .jsonPath("$.items[1].id")
-                .isEqualTo("older");
+                .isEqualTo("older")
+                .jsonPath("$.items[1].displayId")
+                .doesNotExist();
     }
 
     @Test

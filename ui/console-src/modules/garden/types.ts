@@ -51,7 +51,6 @@ export interface FriendLink {
 }
 
 export interface GardenProfileSpec {
-  showMemoId?: boolean;
   authorName: string;
   tagline: string;
   statusText: string;
@@ -69,6 +68,7 @@ export interface GardenProfileSpec {
 }
 
 export interface GardenMemoSpec {
+  displayId?: string;
   content: string;
   tags: string[];
   device: string;
@@ -128,6 +128,7 @@ export function emptyMemo(): GardenMemo {
     kind: "GardenMemo",
     metadata: { generateName: "garden-memo-" },
     spec: {
+      displayId: "",
       content: "",
       tags: [],
       device: "",
@@ -174,7 +175,6 @@ export function emptyProfile(): GardenProfile {
       githubUrl: "",
       email: "",
       siteStartDate: "",
-      showMemoId: false,
       tools: [],
       nowItems: [],
       techStack: [],

@@ -21,8 +21,6 @@ export interface MemosPageProps {
     delta: 1 | -1,
   ) => Promise<boolean>;
   readonly initialTag?: string;
-  /** Whether memo cards should expose the raw memo ID. Off by default. */
-  readonly showMemoId?: boolean;
 }
 
 const REACTION_LABEL: Record<ReactionEmoji, string> = {
@@ -38,7 +36,6 @@ export function MemosPage({
   onOpenImage,
   onReactMemo,
   initialTag,
-  showMemoId = false,
 }: MemosPageProps) {
   const [activeTag, setActiveTag] = useState<string | null>(initialTag ?? null);
   const reactions = useMemoReactions();
@@ -175,7 +172,6 @@ export function MemosPage({
                   onTagClick={handleTagClick}
                   onReact={handleReact}
                   onOpenImage={onOpenImage}
-                  showMemoId={showMemoId}
                 />
               ))}
             </div>

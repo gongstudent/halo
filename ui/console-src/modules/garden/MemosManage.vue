@@ -34,7 +34,6 @@ const editingMemo = ref<GardenMemo>();
 const editingModalVisible = ref(false);
 const formState = ref<GardenMemo>(emptyMemo());
 const saving = ref(false);
-const memoName = ref("");
 const tagsText = ref("");
 const imagesText = ref("");
 const publishedAtInput = ref("");
@@ -60,7 +59,6 @@ const memos = computed(() =>
 function openEditor(memo?: GardenMemo) {
   editingMemo.value = memo;
   formState.value = memo ? cloneDeep(memo) : emptyMemo();
-  memoName.value = memo?.metadata.name || "";
   tagsText.value = (formState.value.spec.tags || []).join(", ");
   imagesText.value = (formState.value.spec.images || []).join("\n");
   publishedAtInput.value = toLocalInputValue(formState.value.spec.publishedAt);
@@ -79,6 +77,8 @@ async function saveMemo() {
   }
   try {
     saving.value = true;
+    formState.value.spec.displayId =
+      formState.value.spec.displayId?.trim() || undefined;
     formState.value.spec.tags = splitTags(tagsText.value);
     formState.value.spec.images = splitLines(imagesText.value);
     formState.value.spec.thumbsUp = clampReactionCount(
@@ -95,8 +95,6 @@ async function saveMemo() {
     if (name) {
       await gardenApi.updateMemo(name, formState.value);
     } else {
-      const trimmedName = memoName.value.trim();
-      formState.value.metadata.name = trimmedName || undefined;
       await gardenApi.createMemo(formState.value);
     }
     await refetch();
@@ -196,19 +194,9 @@ function clampReactionCount(value: number | null | undefined) {
     >
       <div class="grid gap-5">
         <FormKit
-          v-if="editingMemo"
-          :model-value="memoName"
+          v-model="formState.spec.displayId"
           type="text"
-          name="memoId"
-          :label="$t('core.garden.memos.form.memo_id.label')"
-          :help="$t('core.garden.memos.form.memo_id.locked_help')"
-          disabled
-        />
-        <FormKit
-          v-else
-          v-model="memoName"
-          type="text"
-          name="memoId"
+          name="displayId"
           :label="$t('core.garden.memos.form.memo_id.label')"
           :help="$t('core.garden.memos.form.memo_id.help')"
           :placeholder="$t('core.garden.memos.form.memo_id.placeholder')"
@@ -382,11 +370,11 @@ function clampReactionCount(value: number | null | undefined) {
                 class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500"
               >
                 <code
-                  v-if="memo.metadata.name"
+                  v-if="memo.spec.displayId"
                   class="inline-flex items-center rounded border border-gray-200 bg-gray-50 px-1.5 py-0.5 font-mono text-[11px] text-gray-600 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300"
-                  :title="memo.metadata.name"
+                  :title="memo.spec.displayId"
                 >
-                  {{ memo.metadata.name }}
+                  {{ memo.spec.displayId }}
                 </code>
                 <span>{{ formatDate(memo.spec.publishedAt) }}</span>
                 <span v-if="memo.spec.device">{{ memo.spec.device }}</span>

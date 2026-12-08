@@ -240,6 +240,8 @@ public class GardenService {
         if (spec.getImages() == null) {
             spec.setImages(List.of());
         }
+        spec.setDisplayId(
+                StringUtils.hasText(spec.getDisplayId()) ? spec.getDisplayId().trim() : null);
         spec.setThumbsUp(Math.max(0, spec.getThumbsUp()));
         spec.setIdea(Math.max(0, spec.getIdea()));
         spec.setFire(Math.max(0, spec.getFire()));
@@ -250,6 +252,8 @@ public class GardenService {
         var spec = Optional.ofNullable(memo.getSpec()).orElseGet(GardenMemo.Spec::new);
         var dto = new MemoDto();
         dto.setId(memo.getMetadata().getName());
+        dto.setDisplayId(
+                StringUtils.hasText(spec.getDisplayId()) ? spec.getDisplayId().trim() : null);
         dto.setContent(spec.getContent());
         dto.setTags(nullSafeList(spec.getTags()));
         dto.setCreatedAt(formatMemoTime(publishedAtOf(memo)));

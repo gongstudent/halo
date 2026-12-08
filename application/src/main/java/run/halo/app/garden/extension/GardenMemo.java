@@ -23,6 +23,7 @@ public class GardenMemo extends AbstractExtension {
 
     @Data
     public static class Spec {
+        private String displayId;
         private String content;
         private List<String> tags;
         private String device;

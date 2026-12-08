@@ -13,7 +13,6 @@ import {
   VPageHeader,
   VPageShell,
   VSpace,
-  VSwitch,
 } from "@halo-dev/components";
 import { useQuery } from "@tanstack/vue-query";
 import { cloneDeep } from "es-toolkit";
@@ -73,7 +72,6 @@ const toolCategories = computed(() =>
 );
 
 function normalizeProfile(spec: GardenProfileSpec) {
-  spec.showMemoId = spec.showMemoId ?? false;
   spec.tools ||= [];
   spec.nowItems ||= [];
   spec.techStack ||= [];
@@ -271,21 +269,6 @@ function removeNowItem(index: number) {
                 name="email"
                 :label="$t('core.garden.profile.fields.email')"
               />
-            </div>
-            <div
-              class="flex items-center justify-between gap-4 rounded-md border border-gray-200 p-4 dark:border-gray-800"
-            >
-              <div>
-                <div
-                  class="text-sm font-medium text-gray-700 dark:text-gray-300"
-                >
-                  {{ $t("core.garden.profile.fields.show_memo_id") }}
-                </div>
-                <div class="mt-1 text-sm text-gray-500">
-                  {{ $t("core.garden.profile.fields.show_memo_id_help") }}
-                </div>
-              </div>
-              <VSwitch v-model="formState.spec.showMemoId" />
             </div>
           </section>
 

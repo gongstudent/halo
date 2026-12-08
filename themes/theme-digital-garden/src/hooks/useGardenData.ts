@@ -33,8 +33,6 @@ export interface GardenProfileData {
   readonly githubUrl?: string;
   readonly email?: string;
   readonly siteStartDate?: string;
-  /** Whether memo cards should expose the raw memo ID. Off by default. */
-  readonly showMemoId?: boolean;
   readonly tools: readonly ToolItem[];
   readonly nowItems: readonly NowItem[];
   readonly techStack: readonly TechStackGroup[];
@@ -45,7 +43,6 @@ export interface GardenProfileData {
 
 const DEFAULT_PROFILE_DATA: GardenProfileData = {
   location: "南京 · 中国",
-  showMemoId: false,
   tools: MOCK_TOOLS,
   nowItems: MOCK_NOW_ITEMS,
   techStack: MOCK_TECH_STACK,
@@ -100,6 +97,10 @@ function normalizeMemo(raw: unknown): MemoItem | null {
   }
   return {
     id,
+    displayId:
+      typeof item.displayId === "string" && item.displayId.trim()
+        ? item.displayId.trim()
+        : undefined,
     content,
     tags: Array.isArray(item.tags)
       ? item.tags.filter((tag): tag is string => typeof tag === "string" && tag.trim().length > 0)
@@ -281,8 +282,6 @@ export function useGardenData() {
               typeof raw.siteStartDate === "string" && raw.siteStartDate.trim()
                 ? raw.siteStartDate.trim()
                 : DEFAULT_AUTHOR.siteStartDate,
-            showMemoId:
-              typeof raw.showMemoId === "boolean" ? raw.showMemoId : false,
             tools: parsedTools && parsedTools.length > 0 ? parsedTools : MOCK_TOOLS,
             nowItems: Array.isArray(raw.nowItems)
               ? (raw.nowItems as NowItem[])

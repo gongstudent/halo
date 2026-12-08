@@ -18,8 +18,6 @@ export interface MemoCardProps {
   readonly onTagClick: (tag: string) => void;
   readonly onReact: (memo: MemoItem, emoji: ReactionEmoji) => void;
   readonly onOpenImage: (images: readonly string[], index: number) => void;
-  /** Whether to expose the raw memo ID in the card footer. Off by default. */
-  readonly showMemoId?: boolean;
 }
 
 /** 1 → single, 2 → two-up, 3 → one large + two stacked, 4 → 2×2. */
@@ -39,7 +37,6 @@ export function MemoCard({
   onTagClick,
   onReact,
   onOpenImage,
-  showMemoId = false,
 }: MemoCardProps) {
   const images = memo.images ?? [];
   const [date, time = ""] = memo.createdAt.split(" ");
@@ -148,9 +145,9 @@ export function MemoCard({
             );
           })}
         </div>
-        {showMemoId && (
-          <span className="font-mono text-[10px] text-[var(--text-muted)] opacity-0 transition-opacity group-hover:opacity-100">
-            {memo.id}
+        {memo.displayId && (
+          <span className="font-mono text-[10px] text-[var(--text-muted)] transition-colors group-hover:text-[var(--text-secondary)]">
+            {memo.displayId}
           </span>
         )}
       </footer>

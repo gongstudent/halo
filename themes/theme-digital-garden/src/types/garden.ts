@@ -77,6 +77,7 @@ export interface MemoReaction {
 
 export interface MemoItem {
   readonly id: string;
+  readonly displayId?: string;
   readonly content: string;
   readonly tags: readonly string[];
   readonly createdAt: string; // YYYY-MM-DD HH:mm
