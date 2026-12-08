@@ -146,7 +146,7 @@ export function MemoCard({
           })}
         </div>
         {memo.displayId && (
-          <span className="font-mono text-[10px] text-[var(--text-muted)] transition-colors group-hover:text-[var(--text-secondary)]">
+          <span className="font-mono text-[10px] text-[var(--text-muted)] opacity-0 transition-opacity group-hover:opacity-100">
             {memo.displayId}
           </span>
         )}

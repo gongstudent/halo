@@ -81,11 +81,6 @@ async function saveMemo() {
       formState.value.spec.displayId?.trim() || undefined;
     formState.value.spec.tags = splitTags(tagsText.value);
     formState.value.spec.images = splitLines(imagesText.value);
-    formState.value.spec.thumbsUp = clampReactionCount(
-      formState.value.spec.thumbsUp
-    );
-    formState.value.spec.idea = clampReactionCount(formState.value.spec.idea);
-    formState.value.spec.fire = clampReactionCount(formState.value.spec.fire);
     if (publishedAtInput.value) {
       formState.value.spec.publishedAt = new Date(
         publishedAtInput.value
@@ -165,11 +160,6 @@ function splitLines(value: string) {
     .map((item) => item.trim())
     .filter(Boolean);
 }
-
-function clampReactionCount(value: number | null | undefined) {
-  const parsed = Number(value ?? 0);
-  return Number.isFinite(parsed) ? Math.max(0, Math.trunc(parsed)) : 0;
-}
 </script>
 
 <template>
@@ -238,35 +228,6 @@ function clampReactionCount(value: number | null | undefined) {
             name="location"
             :label="$t('core.garden.memos.form.location.label')"
             :placeholder="$t('core.garden.memos.form.location.placeholder')"
-          />
-        </div>
-        <div class="grid gap-5 sm:grid-cols-3">
-          <FormKit
-            v-model="formState.spec.thumbsUp"
-            type="number"
-            number
-            name="thumbsUp"
-            min="0"
-            step="1"
-            :label="$t('core.garden.memos.form.thumbs_up.label')"
-          />
-          <FormKit
-            v-model="formState.spec.idea"
-            type="number"
-            number
-            name="idea"
-            min="0"
-            step="1"
-            :label="$t('core.garden.memos.form.idea.label')"
-          />
-          <FormKit
-            v-model="formState.spec.fire"
-            type="number"
-            number
-            name="fire"
-            min="0"
-            step="1"
-            :label="$t('core.garden.memos.form.fire.label')"
           />
         </div>
         <FormKit
