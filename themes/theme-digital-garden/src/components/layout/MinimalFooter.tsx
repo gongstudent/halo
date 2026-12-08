@@ -1,9 +1,11 @@
 import { ArrowUp, Github, Mail, Rss } from "lucide-react";
+import type { SinglePageItem } from "../../types/garden";
 
 export interface MinimalFooterProps {
   readonly siteStartDate: string;
   readonly githubUrl: string;
   readonly email: string;
+  readonly singlePages?: readonly SinglePageItem[];
   readonly onRss: () => void;
 }
 
@@ -22,6 +24,7 @@ export function MinimalFooter({
   siteStartDate,
   githubUrl,
   email,
+  singlePages = [],
   onRss,
 }: MinimalFooterProps) {
   return (
@@ -41,6 +44,19 @@ export function MinimalFooter({
               </span>
             ))}
           </div>
+          {singlePages.length > 0 && (
+            <nav aria-label="页面链接" className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-zinc-400 dark:text-zinc-600">
+              {singlePages.slice(0, 8).map((page) => (
+                <a
+                  key={page.id}
+                  href={`#/pages/${encodeURIComponent(page.slug)}`}
+                  className="transition hover:text-zinc-800 dark:hover:text-zinc-200"
+                >
+                  {page.title}
+                </a>
+              ))}
+            </nav>
+          )}
         </div>
         <div className="flex items-center gap-1.5">
           <a

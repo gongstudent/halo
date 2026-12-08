@@ -6,6 +6,8 @@ import {
 import { useCommandPalette } from "./hooks/useCommandPalette";
 import { useGardenData } from "./hooks/useGardenData";
 import { useHaloPosts } from "./hooks/useHaloPosts";
+import { useHaloPrimaryMenu } from "./hooks/useHaloPrimaryMenu";
+import { useHaloSinglePages } from "./hooks/useHaloSinglePages";
 import { useTheme } from "./hooks/useTheme";
 import { useToast } from "./hooks/useToast";
 import { CommandPaletteModal } from "./components/layout/CommandPaletteModal";
@@ -17,6 +19,7 @@ import { LightboxModal } from "./components/common/LightboxModal";
 import { HomePage } from "./pages/HomePage";
 import { ArticlesPage } from "./pages/ArticlesPage";
 import { ArticleDetailPage } from "./pages/ArticleDetailPage";
+import { SinglePageDetailPage } from "./pages/SinglePageDetailPage";
 import { ToolboxPage } from "./pages/ToolboxPage";
 import { MemosPage } from "./pages/MemosPage";
 import { NavigationPage } from "./pages/NavigationPage";
@@ -24,6 +27,7 @@ import { AboutPage } from "./pages/AboutPage";
 import type {
   HaloInitialContext,
   RouteView,
+  SinglePageItem,
   ThemeMode,
 } from "./types/garden";
 
@@ -51,7 +55,20 @@ const ROUTE_BY_NATIVE_PATH: Readonly<Record<string, RouteView>> = {
 };
 
 function pathToHash(): string {
-  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  return nativePathToHash(
+    window.location.pathname.replace(/\/+$/, "") || "/",
+    BOOTSTRAP_CONTEXT?.routeHint,
+    BOOTSTRAP_CONTEXT?.slug,
+  );
+}
+
+let BOOTSTRAP_CONTEXT: HaloInitialContext | undefined;
+
+function nativePathToHash(
+  path: string,
+  routeHint?: RouteView,
+  slug?: string,
+): string {
   if (path === "/archives") {
     return "#/articles";
   }
@@ -65,10 +82,20 @@ function pathToHash(): string {
   if (native) {
     return `#/${native}`;
   }
+  if (path === "/about") {
+    return "#/about";
+  }
+  if (routeHint === "page" && slug && path === `/${slug}`) {
+    return `#/pages/${encodeURIComponent(slug)}`;
+  }
   return "";
 }
 
-function routeFromHash(initialContext: HaloInitialContext, hash: string): RouteState {
+function routeFromHash(
+  initialContext: HaloInitialContext,
+  hash: string,
+  singlePages: readonly SinglePageItem[],
+): RouteState {
   const hasExplicitHash = Boolean(hash);
   const raw = (hash || pathToHash()).replace(/^#\/?/, "");
   const [path, queryString = ""] = raw.split("?");
@@ -76,9 +103,16 @@ function routeFromHash(initialContext: HaloInitialContext, hash: string): RouteS
   const segments = path.split("/").filter(Boolean);
 
   if (segments.length === 0) {
-    return initialContext.routeHint === "article" && initialContext.slug
-      ? { view: "article", slug: initialContext.slug }
-      : { view: initialContext.routeHint };
+    if (
+      (initialContext.routeHint === "article" || initialContext.routeHint === "page") &&
+      initialContext.slug
+    ) {
+      return {
+        view: initialContext.routeHint,
+        slug: initialContext.slug,
+      };
+    }
+    return { view: initialContext.routeHint };
   }
 
   if (segments[0] === "articles") {
@@ -109,7 +143,39 @@ function routeFromHash(initialContext: HaloInitialContext, hash: string): RouteS
   if (segments[0] === "memos") return { view: "memos", search };
   if (segments[0] === "navigation") return { view: "navigation", search };
   if (segments[0] === "about") return { view: "about", search };
+  if (segments[0] === "pages") {
+    return {
+      view: segments[1] === "about" ? "about" : "page",
+      slug: segments[1] ? decodeURIComponent(segments.slice(1).join("/")) : undefined,
+      search,
+    };
+  }
+
+  if (!hasExplicitHash) {
+    const normalizedPath = path ? `/${path}` : "/";
+    const nativePage = singlePages.find((page) =>
+      page.permalink
+        ? normalizePagePath(page.permalink) === normalizedPath
+        : `/${page.slug}` === normalizedPath,
+    );
+    if (nativePage) {
+      return nativePage.slug === "about"
+        ? { view: "about", slug: nativePage.slug, search }
+        : { view: "page", slug: nativePage.slug, search };
+    }
+  }
   return { view: "home", search };
+}
+
+function normalizePagePath(value: string): string {
+  try {
+    if (/^https?:\/\//i.test(value)) {
+      return new URL(value).pathname.replace(/\/+$/, "") || "/";
+    }
+  } catch {
+    return value;
+  }
+  return value.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
 }
 
 function hydrateContext(context: HaloInitialContext): HaloInitialContext {
@@ -130,6 +196,8 @@ function InitialContextGate({
   readonly initialContext: HaloInitialContext;
 }) {
   const { articles, loading } = useHaloPosts(initialContext);
+  const { singlePages } = useHaloSinglePages(initialContext);
+  const { menuItems } = useHaloPrimaryMenu(singlePages);
   const garden = useGardenData();
   const effectiveContext = useMemo<HaloInitialContext>(
     () => ({
@@ -146,8 +214,19 @@ function InitialContextGate({
   );
   const { toasts, showToast } = useToast();
   const theme = useTheme(effectiveContext.defaultTheme);
+  BOOTSTRAP_CONTEXT = effectiveContext;
+  const routeContext = useMemo<HaloInitialContext>(
+    () => ({
+      ...effectiveContext,
+      routeHint:
+        initialContext.routeHint === "page" && initialContext.slug === "about"
+          ? "about"
+          : initialContext.routeHint,
+    }),
+    [effectiveContext, initialContext.routeHint, initialContext.slug],
+  );
   const [route, setRoute] = useState<RouteState>(() =>
-    routeFromHash(effectiveContext, window.location.hash),
+    routeFromHash(routeContext, window.location.hash, singlePages),
   );
   const [images, setImages] = useState<readonly string[]>([]);
   const [imageIndex, setImageIndex] = useState(0);
@@ -156,10 +235,28 @@ function InitialContextGate({
     tools: garden.profile.tools,
     memos: garden.memos,
     bookmarkGroups: garden.bookmarkGroups,
+    singlePages,
   });
 
   useEffect(() => {
-    const nativeHash = pathToHash();
+    let nativeHash = nativePathToHash(
+      window.location.pathname.replace(/\/+$/, "") || "/",
+      routeContext.routeHint,
+      routeContext.slug,
+    );
+    const path = window.location.pathname.replace(/\/+$/, "") || "/";
+    if (!nativeHash && !window.location.hash) {
+      const nativePage = singlePages.find((page) =>
+        page.permalink
+          ? normalizePagePath(page.permalink) === path
+          : `/${page.slug}` === path,
+      );
+      if (nativePage) {
+        nativeHash = nativePage.slug === "about"
+          ? "#/about"
+          : `#/pages/${encodeURIComponent(nativePage.slug)}`;
+      }
+    }
     if (!window.location.hash && nativeHash) {
       const nativeSearch = new URLSearchParams(window.location.search);
       if (effectiveContext.categoryFilter && !nativeSearch.has("category")) {
@@ -184,20 +281,21 @@ function InitialContextGate({
         "",
         `${window.location.pathname}${nextHash}`,
       );
+      setRoute(routeFromHash(routeContext, nextHash, singlePages));
+      return;
     }
 
     const handleHashChange = () => {
       command.setOpen(false);
-      setRoute(routeFromHash(effectiveContext, window.location.hash));
+      setRoute(routeFromHash(routeContext, window.location.hash, singlePages));
     };
+    setRoute(routeFromHash(routeContext, window.location.hash, singlePages));
     window.addEventListener("hashchange", handleHashChange);
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, [
     command.setOpen,
-    effectiveContext.categoryFilter,
-    effectiveContext.routeHint,
-    effectiveContext.slug,
-    effectiveContext.tagFilter,
+    routeContext,
+    singlePages,
   ]);
 
   const handleRss = useCallback(() => {
@@ -262,6 +360,15 @@ function InitialContextGate({
         onImageClick={openImage}
       />
     );
+  } else if (route.view === "page") {
+    page = (
+      <SinglePageDetailPage
+        singlePages={singlePages}
+        slug={route.slug ?? effectiveContext.slug ?? ""}
+        onShowToast={showToast}
+        onImageClick={openImage}
+      />
+    );
   } else if (route.view === "toolbox") {
     page = (
       <ToolboxPage
@@ -303,6 +410,8 @@ function InitialContextGate({
         uses={garden.profile.uses}
         timeline={garden.profile.timeline}
         friendLinks={garden.profile.friendLinks}
+        customPage={singlePages.find((singlePage) => singlePage.slug === "about")}
+        onOpenImage={openImage}
         onShowToast={showToast}
       />
     );
@@ -319,6 +428,7 @@ function InitialContextGate({
       <FloatingHeader
         siteTitle={effectiveContext.siteTitle}
         activeRoute={route.view}
+        menuItems={menuItems}
         themeMode={theme.mode}
         resolvedDark={theme.resolvedDark}
         onOpenPalette={() => command.setOpen(true)}
@@ -332,9 +442,10 @@ function InitialContextGate({
         siteStartDate={effectiveContext.siteStartDate}
         githubUrl={effectiveContext.githubUrl}
         email={effectiveContext.email}
+        singlePages={singlePages.filter((singlePage) => singlePage.slug !== "about")}
         onRss={handleRss}
       />
-      <MobileDock activeRoute={route.view} />
+      <MobileDock activeRoute={route.view} menuItems={menuItems} />
       <CommandPaletteModal
         open={command.open}
         query={command.query}

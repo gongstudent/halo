@@ -5,12 +5,16 @@
 >
   <head>
     <title th:text="|${singlePage.spec.title} - ${site.title}|"></title>
+    <meta
+      name="description"
+      th:content="${singlePage.status?.excerpt ?: singlePage.spec.title}"
+    />
   </head>
   <body>
     <div id="root"></div>
     <script id="halo-initial-context" type="application/json" th:inline="javascript">
       {
-        "routeHint": "about",
+        "routeHint": /*[[${singlePage.spec.slug == 'about' ? 'about' : 'page'}]]*/ "page",
         "slug": /*[[${singlePage.spec.slug}]]*/ "",
         "siteTitle": /*[[${site.title ?: '数字花园'}]]*/ "数字花园",
         "siteSubtitle": /*[[${site.subtitle ?: ''}]]*/ "",
@@ -22,7 +26,19 @@
         "githubUrl": /*[[${theme.config?.profile?.github_url ?: 'https://github.com'}]]*/ "https://github.com",
         "email": /*[[${theme.config?.profile?.email ?: ''}]]*/ "",
         "siteStartDate": /*[[${theme.config?.profile?.site_start_date ?: '2024-01-01'}]]*/ "2024-01-01",
-        "defaultTheme": /*[[${theme.config?.appearance?.default_theme ?: 'system'}]]*/ "system"
+        "defaultTheme": /*[[${theme.config?.appearance?.default_theme ?: 'system'}]]*/ "system",
+        "activeSinglePage": {
+          "id": /*[[${singlePage.metadata.name}]]*/ "",
+          "slug": /*[[${singlePage.spec.slug}]]*/ "",
+          "title": /*[[${singlePage.spec.title}]]*/ "",
+          "summary": /*[[${singlePage.status?.excerpt ?: ''}]]*/ "",
+          "publishedAt": /*[[${singlePage.spec.publishTime != null ? #dates.format(singlePage.spec.publishTime, 'yyyy-MM-dd') : ''}]]*/ "",
+          "publishedTime": /*[[${singlePage.spec.publishTime ?: ''}]]*/ "",
+          "readMinutes": 6,
+          "contentMarkdown": /*[[${singlePage.content?.raw != null && singlePage.content.raw.equals(singlePage.content?.content) ? '' : singlePage.content?.raw ?: ''}]]*/ "",
+          "contentHtml": /*[[${singlePage.content?.content ?: ''}]]*/ "",
+          "permalink": /*[[${singlePage.status?.permalink ?: ''}]]*/ ""
+        }
       }
     </script>
   </body>

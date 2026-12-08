@@ -8,12 +8,20 @@ import type {
   ArticleItem,
   BookmarkGroup,
   MemoItem,
+  SinglePageItem,
   ThemeMode,
   ToolItem,
 } from "../types/garden";
 
-export type CommandCategory = "文章" | "工具" | "书签" | "标签" | "快捷操作";
-const CATEGORY_ORDER: readonly CommandCategory[] = ["文章", "工具", "书签", "标签", "快捷操作"];
+export type CommandCategory = "文章" | "页面" | "工具" | "书签" | "标签" | "快捷操作";
+const CATEGORY_ORDER: readonly CommandCategory[] = [
+  "文章",
+  "页面",
+  "工具",
+  "书签",
+  "标签",
+  "快捷操作",
+];
 
 export interface CommandPaletteItem {
   readonly id: string;
@@ -35,6 +43,7 @@ interface UseCommandPaletteOptions {
   readonly tools?: readonly ToolItem[];
   readonly memos?: readonly MemoItem[];
   readonly bookmarkGroups?: readonly BookmarkGroup[];
+  readonly singlePages?: readonly SinglePageItem[];
 }
 
 function fuzzyScore(query: string, target: string): number {
@@ -66,6 +75,7 @@ export function useCommandPalette({
   tools = MOCK_TOOLS,
   memos = MOCK_MEMOS,
   bookmarkGroups = MOCK_BOOKMARK_GROUPS,
+  singlePages = [],
 }: UseCommandPaletteOptions) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -81,6 +91,17 @@ export function useCommandPalette({
       detail: `${article.publishedAt} · ${article.category}`,
       keywords: `${article.title} ${article.summary} ${article.tags.join(" ")}`,
       route: `#/articles/${encodeURIComponent(article.slug)}`,
+    }));
+    const pageItems: CommandPaletteItem[] = singlePages.map((page) => ({
+      id: `page-${page.id}`,
+      category: "页面",
+      title: page.title,
+      detail: page.summary || `/${page.slug}`,
+      keywords: `${page.title} ${page.summary} ${page.slug} 页面`,
+      route:
+        page.slug === "about"
+          ? "#/about"
+          : `#/pages/${encodeURIComponent(page.slug)}`,
     }));
     const toolItems: CommandPaletteItem[] = tools.map((tool) => ({
       id: `tool-${tool.id}`,
@@ -152,8 +173,15 @@ export function useCommandPalette({
       })),
     ];
 
-    return [...articleItems, ...toolItems, ...bookmarkItems, ...tagItems, ...actions];
-  }, [articles, bookmarkGroups, memos, tools]);
+    return [
+      ...articleItems,
+      ...pageItems,
+      ...toolItems,
+      ...bookmarkItems,
+      ...tagItems,
+      ...actions,
+    ];
+  }, [articles, bookmarkGroups, memos, singlePages, tools]);
 
   const results = useMemo<readonly CommandPaletteResult[]>(() =>
     allItems

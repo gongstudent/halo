@@ -2,6 +2,7 @@ export type RouteView =
   | "home"
   | "articles"
   | "article"
+  | "page"
   | "toolbox"
   | "memos"
   | "navigation"
@@ -26,6 +27,7 @@ export interface HaloInitialContext {
   readonly categoryFilter?: string;
   readonly tagFilter?: string;
   readonly activePost?: ArticleItem;
+  readonly activeSinglePage?: SinglePageItem;
 }
 
 export interface ArticleItem {
@@ -42,6 +44,19 @@ export interface ArticleItem {
   readonly contentMarkdown?: string;
   readonly contentHtml?: string;
   readonly source: "halo" | "garden";
+  readonly permalink?: string;
+}
+
+export interface SinglePageItem {
+  readonly id: string;
+  readonly slug: string;
+  readonly title: string;
+  readonly summary: string;
+  readonly publishedAt: string;
+  readonly publishedTime?: string;
+  readonly readMinutes: number;
+  readonly contentMarkdown?: string;
+  readonly contentHtml?: string;
   readonly permalink?: string;
 }
 

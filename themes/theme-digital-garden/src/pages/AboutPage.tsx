@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import { Github, MapPin, Signal } from "lucide-react";
 import { BentoCard } from "../components/common/BentoCard";
+import { MarkdownRenderer } from "../components/common/MarkdownRenderer";
 import { ContactCard } from "../components/about/ContactCard";
 import { TechStackList } from "../components/about/TechStackList";
 import { TimelineList } from "../components/about/TimelineList";
@@ -16,6 +18,7 @@ import {
 import type {
   FriendLink,
   NowItem,
+  SinglePageItem,
   TechStackGroup,
   TimelineEvent,
   UsesCategory,
@@ -34,6 +37,8 @@ export interface AboutPageProps {
   readonly uses?: readonly UsesCategory[];
   readonly timeline?: readonly TimelineEvent[];
   readonly friendLinks?: readonly FriendLink[];
+  readonly customPage?: SinglePageItem;
+  readonly onOpenImage?: (src: string) => void;
   readonly onShowToast: (msg: string) => void;
 }
 
@@ -45,6 +50,22 @@ const STATUS_STYLE: Record<string, string> = {
 
 interface SectionTitleProps {
   readonly children: React.ReactNode;
+}
+
+function meaningfulPageText(page?: SinglePageItem): boolean {
+  if (!page) {
+    return false;
+  }
+  const html = page.contentHtml ?? "";
+  if (html.includes("这是一个自定义页面，你可以在后台的")) {
+    return false;
+  }
+  const text = (html || page.contentMarkdown || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/[#>*_`[\]()]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text.length >= 8;
 }
 
 function SectionTitle({ children }: SectionTitleProps) {
@@ -68,8 +89,62 @@ export function AboutPage({
   uses = MOCK_USES,
   timeline = MOCK_TIMELINE,
   friendLinks = MOCK_FRIEND_LINKS,
+  customPage,
+  onOpenImage,
   onShowToast,
 }: AboutPageProps) {
+  const [hydratedCustomPage, setHydratedCustomPage] = useState<SinglePageItem | null>(null);
+  const page = hydratedCustomPage?.slug === customPage?.slug
+    ? hydratedCustomPage
+    : customPage;
+  const customPageMarkdown =
+    page?.contentHtml?.trim() ? undefined : page?.contentMarkdown;
+  const customPageHtml =
+    page?.contentHtml?.trim() ||
+    (customPageMarkdown?.trim().startsWith("<") ||
+    /^\s*\{\s*"type"\s*:\s*"doc"/.test(customPageMarkdown ?? "")
+      ? customPageMarkdown
+      : undefined);
+  const showCustomPage = meaningfulPageText(page ?? undefined);
+
+  useEffect(() => {
+    if (
+      !customPage ||
+      customPage.contentHtml?.trim() ||
+      customPage.contentMarkdown?.trim() ||
+      !customPage.id
+    ) {
+      setHydratedCustomPage(null);
+      return;
+    }
+    const controller = new AbortController();
+    fetch(
+      `/apis/api.content.halo.run/v1alpha1/singlepages/${encodeURIComponent(customPage.id)}`,
+      { signal: controller.signal, headers: { Accept: "application/json" } },
+    )
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`About single page request failed with ${response.status}`);
+        }
+        return response.json() as Promise<{
+          readonly content?: { readonly raw?: string; readonly content?: string; readonly html?: string };
+        }>;
+      })
+      .then((data) => {
+        const contentHtml = data.content?.content ?? data.content?.html ?? "";
+        const contentMarkdown = data.content?.raw ?? "";
+        if (contentHtml || contentMarkdown) {
+          setHydratedCustomPage({ ...customPage, contentHtml, contentMarkdown });
+        }
+      })
+      .catch((error: unknown) => {
+        if (!(error instanceof DOMException && error.name === "AbortError")) {
+          setHydratedCustomPage(null);
+        }
+      });
+    return () => controller.abort();
+  }, [customPage]);
+
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-6">
@@ -207,6 +282,25 @@ export function AboutPage({
             onShowToast={onShowToast}
           />
         </BentoCard>
+
+        {showCustomPage && page && (
+          <BentoCard className="p-6 md:col-span-6">
+            <SectionTitle>{page.title || "补充说明"}</SectionTitle>
+            {page.summary && (
+              <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">
+                {page.summary}
+              </p>
+            )}
+            <div className="mt-5">
+              <MarkdownRenderer
+                markdown={customPageMarkdown}
+                html={customPageHtml}
+                onShowToast={onShowToast}
+                onImageClick={onOpenImage ?? (() => undefined)}
+              />
+            </div>
+          </BentoCard>
+        )}
       </div>
     </div>
   );

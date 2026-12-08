@@ -192,22 +192,41 @@ spec:
   children: []
   priority: 1
 ---
-# 关联到分类作为菜单
+# 工具箱
 apiVersion: v1alpha1
 kind: MenuItem
 metadata:
-  name: 35869bd3-33b5-448b-91ee-cf6517a59644
+  name: toolbox
 spec:
-  displayName: "默认分类"
-  href: "/categories/default"
+  displayName: "工具箱"
+  href: "/#/toolbox"
   menuName: primary
   children: []
   priority: 2
-  targetRef:
-    group: content.halo.run
-    version: v1alpha1
-    kind: Category
-    name: 76514a40-6ef1-4ed9-b58a-e26945bde3ca
+---
+# 碎碎念
+apiVersion: v1alpha1
+kind: MenuItem
+metadata:
+  name: memos
+spec:
+  displayName: "碎碎念"
+  href: "/#/memos"
+  menuName: primary
+  children: []
+  priority: 3
+---
+# 导航
+apiVersion: v1alpha1
+kind: MenuItem
+metadata:
+  name: navigation
+spec:
+  displayName: "导航"
+  href: "/#/navigation"
+  menuName: primary
+  children: []
+  priority: 4
 ---
 # 关联到自定义页面作为菜单
 apiVersion: v1alpha1
@@ -219,7 +238,7 @@ spec:
   href: "/about"
   menuName: primary
   children: []
-  priority: 3
+  priority: 5
   targetRef:
     group: content.halo.run
     version: v1alpha1
@@ -337,5 +356,7 @@ spec:
   menuItems:
     - 88c3f10b-321c-4092-86a8-70db00251b74
     - c4c814d1-0c2c-456b-8c96-4864965fee94
-    - 35869bd3-33b5-448b-91ee-cf6517a59644
+    - toolbox
+    - memos
+    - navigation
     - b0d041fa-dc99-48f6-a193-8604003379cf

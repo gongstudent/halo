@@ -1,21 +1,20 @@
+import { useEffect, useRef, useState } from "react";
 import {
-  Compass,
-  FileText,
-  Home,
-  MessageSquare,
+  ChevronDown,
+  ExternalLink,
   Monitor,
   Moon,
   Rss,
   Search,
   Sun,
-  UserRound,
-  Wrench,
 } from "lucide-react";
+import type { HeaderMenuItem } from "../../hooks/useHaloPrimaryMenu";
 import type { RouteView, ThemeMode } from "../../types/garden";
 
 export interface FloatingHeaderProps {
   readonly siteTitle: string;
   readonly activeRoute: RouteView;
+  readonly menuItems: readonly HeaderMenuItem[];
   readonly themeMode: ThemeMode;
   readonly resolvedDark: boolean;
   readonly onOpenPalette: () => void;
@@ -23,24 +22,34 @@ export interface FloatingHeaderProps {
   readonly onRss: () => void;
 }
 
-const NAV_ITEMS: readonly {
-  readonly label: string;
-  readonly route: RouteView;
-  readonly hash: string;
-  readonly icon: typeof Home;
-}[] = [
-  { label: "首页", route: "home", hash: "#/", icon: Home },
-  { label: "文章", route: "articles", hash: "#/articles", icon: FileText },
-  { label: "工具箱", route: "toolbox", hash: "#/toolbox", icon: Wrench },
-  { label: "碎碎念", route: "memos", hash: "#/memos", icon: MessageSquare },
-  { label: "导航", route: "navigation", hash: "#/navigation", icon: Compass },
-  { label: "关于", route: "about", hash: "#/about", icon: UserRound },
-];
+function itemIsActive(
+  item: HeaderMenuItem,
+  activeRoute: RouteView,
+): boolean {
+  if (item.routeView === "articles" && activeRoute === "page") {
+    return false;
+  }
+  if (item.routeView === "page" && activeRoute === "page") {
+    return isCurrentHref(item.href);
+  }
+  if (item.routeView === activeRoute) {
+    return true;
+  }
+  if (
+    (item.routeView === "articles" && activeRoute === "article") ||
+    item.routeView === activeRoute
+  ) {
+    return true;
+  }
+  return item.children.some((child) => itemIsActive(child, activeRoute));
+}
 
-function isActive(activeRoute: RouteView, route: RouteView): boolean {
-  return route === "articles"
-    ? activeRoute === "articles" || activeRoute === "article"
-    : activeRoute === route;
+function isCurrentHref(href: string): boolean {
+  if (/^https?:\/\//i.test(href)) {
+    return false;
+  }
+  const current = `${window.location.pathname}${window.location.hash}`;
+  return href === current || href === window.location.hash;
 }
 
 function ThemeIcon({ mode, resolvedDark }: { readonly mode: ThemeMode; readonly resolvedDark: boolean }) {
@@ -50,15 +59,55 @@ function ThemeIcon({ mode, resolvedDark }: { readonly mode: ThemeMode; readonly 
   return resolvedDark ? <Moon size={15} /> : <Sun size={15} />;
 }
 
+interface DropdownItemProps {
+  readonly item: HeaderMenuItem;
+  readonly activeRoute: RouteView;
+  readonly nested?: boolean;
+}
+
+function DropdownItem({ item, activeRoute, nested = false }: DropdownItemProps) {
+  const active = itemIsActive(item, activeRoute);
+  return (
+    <a
+      href={item.href}
+      target={item.openInNewTab ? "_blank" : undefined}
+      rel={item.openInNewTab ? "noopener noreferrer" : undefined}
+      className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-xs transition ${
+        active
+          ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200"
+          : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+      } ${nested ? "pl-5" : ""}`}
+    >
+      <span className="truncate">{item.label}</span>
+      {item.openInNewTab && <ExternalLink size={11} className="shrink-0" />}
+    </a>
+  );
+}
+
 export function FloatingHeader({
   siteTitle,
   activeRoute,
+  menuItems,
   themeMode,
   resolvedDark,
   onOpenPalette,
   onCycleTheme,
   onRss,
 }: FloatingHeaderProps) {
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const handlePointerDown = (event: PointerEvent) => {
+      if (navRef.current?.contains(event.target as Node)) {
+        return;
+      }
+      setOpenMenuId(null);
+    };
+    window.addEventListener("pointerdown", handlePointerDown);
+    return () => window.removeEventListener("pointerdown", handlePointerDown);
+  }, []);
+
   return (
     <header className="pointer-events-none sticky top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
       <div className="pointer-events-auto mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 rounded-2xl border border-black/[0.08] bg-white/80 px-3 text-zinc-900 backdrop-blur-md transition-colors dark:border-white/[0.08] dark:bg-zinc-950/80 dark:text-zinc-100 sm:px-4">
@@ -79,24 +128,51 @@ export function FloatingHeader({
           </span>
         </a>
 
-        <nav className="hidden items-center gap-0.5 md:flex" aria-label="主导航">
-          {NAV_ITEMS.map((item) => {
-            const active = isActive(activeRoute, item.route);
+        <nav ref={navRef} className="hidden items-center gap-0.5 md:flex" aria-label="主导航">
+          {menuItems.map((item) => {
+            const active = itemIsActive(item, activeRoute) || isCurrentHref(item.href);
+            const hasChildren = item.children.length > 0;
+            const dropdownOpen = openMenuId === item.id;
             return (
-              <a
-                key={item.route}
-                href={item.hash}
-                className={`relative rounded-lg px-2.5 py-2 text-[13px] transition-colors ${
-                  active
-                    ? "text-zinc-950 dark:text-white"
-                    : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
-                }`}
+              <div
+                key={item.id}
+                className="relative"
+                onMouseEnter={() => hasChildren && setOpenMenuId(item.id)}
+                onMouseLeave={() => hasChildren && setOpenMenuId(null)}
               >
-                {item.label}
-                {active && (
-                  <span className="absolute inset-x-2.5 -bottom-[7px] h-px bg-emerald-500" />
+                <a
+                  href={item.href}
+                  target={item.openInNewTab ? "_blank" : undefined}
+                  rel={item.openInNewTab ? "noopener noreferrer" : undefined}
+                  aria-haspopup={hasChildren ? "menu" : undefined}
+                  aria-expanded={hasChildren ? dropdownOpen : undefined}
+                  onClick={() => setOpenMenuId(null)}
+                  className={`relative inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-[13px] transition-colors ${
+                    active
+                      ? "text-zinc-950 dark:text-white"
+                      : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+                  }`}
+                >
+                  <span className="max-w-28 truncate">{item.label}</span>
+                  {item.openInNewTab && <ExternalLink size={11} aria-label="外部链接" />}
+                  {hasChildren && <ChevronDown size={12} className={`transition-transform ${dropdownOpen ? "rotate-180" : ""}`} />}
+                  {active && (
+                    <span className="absolute inset-x-2.5 -bottom-[7px] h-px bg-emerald-500" />
+                  )}
+                </a>
+                {hasChildren && dropdownOpen && (
+                  <div className="absolute left-0 top-full z-50 min-w-44 pt-2">
+                    <div
+                      role="menu"
+                      className="rounded-xl border border-black/[0.08] bg-white p-1.5 shadow-xl shadow-zinc-950/10 dark:border-white/[0.1] dark:bg-zinc-950 dark:shadow-black/30"
+                    >
+                      {item.children.map((child) => (
+                        <DropdownItem key={child.id} item={child} activeRoute={activeRoute} nested />
+                      ))}
+                    </div>
+                  </div>
                 )}
-              </a>
+              </div>
             );
           })}
         </nav>

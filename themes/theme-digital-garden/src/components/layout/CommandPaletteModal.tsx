@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import {
   ArrowRight,
   Bookmark,
+  File,
   FileText,
   Hash,
   Search,
@@ -35,10 +36,18 @@ export interface CommandPaletteModalProps {
   readonly onSetTheme: (mode: ThemeMode) => void;
 }
 
-const GROUP_ORDER: readonly CommandCategory[] = ["文章", "工具", "书签", "标签", "快捷操作"];
+const GROUP_ORDER: readonly CommandCategory[] = [
+  "文章",
+  "页面",
+  "工具",
+  "书签",
+  "标签",
+  "快捷操作",
+];
 
 const CATEGORY_ICONS: Record<CommandCategory, typeof FileText> = {
   文章: FileText,
+  页面: File,
   工具: Wrench,
   书签: Bookmark,
   标签: Hash,
@@ -111,7 +120,7 @@ export function CommandPaletteModal({
               }
               onKeyDown(event, selected, onSetTheme);
             }}
-            placeholder="搜索文章、工具、书签或快捷操作"
+            placeholder="搜索文章、页面、工具、书签或快捷操作"
             className="h-14 min-w-0 flex-1 bg-transparent text-sm text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-600"
           />
           <button
