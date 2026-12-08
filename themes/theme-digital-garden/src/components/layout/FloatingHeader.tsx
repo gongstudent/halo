@@ -26,20 +26,21 @@ function itemIsActive(
   item: HeaderMenuItem,
   activeRoute: RouteView,
 ): boolean {
-  if (item.routeView === "articles" && activeRoute === "page") {
-    return false;
-  }
+  // Multiple single pages share `routeView: "page"`; only match by URL then.
   if (item.routeView === "page" && activeRoute === "page") {
     return isCurrentHref(item.href);
   }
-  if (item.routeView === activeRoute) {
-    return true;
-  }
-  if (
-    (item.routeView === "articles" && activeRoute === "article") ||
-    item.routeView === activeRoute
-  ) {
-    return true;
+  // The resolved route is the source of truth while its pathname is "/".
+  // A stale pathname like "/about" must never highlight About on Home.
+  const routeMatches =
+    item.routeView === activeRoute ||
+    (item.routeView === "articles" && activeRoute === "article");
+  if (routeMatches) return true;
+
+  // Only native-path aliases (e.g. "/about" from a single page menu entry)
+  // fall back to comparing the URL when no route view is known.
+  if (item.routeView === undefined && window.location.pathname === "/") {
+    return isCurrentHref(item.href);
   }
   return item.children.some((child) => itemIsActive(child, activeRoute));
 }
@@ -130,7 +131,7 @@ export function FloatingHeader({
 
         <nav ref={navRef} className="hidden items-center gap-0.5 md:flex" aria-label="主导航">
           {menuItems.map((item) => {
-            const active = itemIsActive(item, activeRoute) || isCurrentHref(item.href);
+            const active = itemIsActive(item, activeRoute);
             const hasChildren = item.children.length > 0;
             const dropdownOpen = openMenuId === item.id;
             return (

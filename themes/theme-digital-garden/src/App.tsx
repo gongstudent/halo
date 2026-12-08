@@ -103,6 +103,11 @@ function routeFromHash(
   const segments = path.split("/").filter(Boolean);
 
   if (segments.length === 0) {
+    // An explicit empty/root hash (e.g. clicking "#/") always means Home.
+    // Only a missing hash may fall back to the server-provided route hint.
+    if (hasExplicitHash) {
+      return { view: "home", search };
+    }
     if (
       (initialContext.routeHint === "article" || initialContext.routeHint === "page") &&
       initialContext.slug
@@ -276,18 +281,24 @@ function InitialContextGate({
         nativeHash === "#/articles" && routeSearch.size > 0
           ? `#/articles?${routeSearch.toString()}`
           : nativeHash;
-      window.history.replaceState(
-        null,
-        "",
-        `${window.location.pathname}${nextHash}`,
-      );
+      const nextUrl = `${window.location.pathname}${nextHash}`;
+      const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (currentUrl !== nextUrl) {
+        window.history.replaceState(null, "", nextUrl);
+      }
       setRoute(routeFromHash(routeContext, nextHash, singlePages));
-      return;
     }
 
     const handleHashChange = () => {
       command.setOpen(false);
-      setRoute(routeFromHash(routeContext, window.location.hash, singlePages));
+      const nextHash = window.location.hash;
+      // Clicking "#/" while the URL path is something like "/about" fires a
+      // hashchange but leaves the path untouched. Clean the path so a refresh
+      // on "/about" doesn't fall back to the About single page.
+      if (nextHash.startsWith("#/") && window.location.pathname !== "/") {
+        window.history.replaceState(null, "", `/${nextHash}`);
+      }
+      setRoute(routeFromHash(routeContext, nextHash, singlePages));
     };
     setRoute(routeFromHash(routeContext, window.location.hash, singlePages));
     window.addEventListener("hashchange", handleHashChange);
@@ -338,8 +349,8 @@ function InitialContextGate({
         articles={articles}
         tools={garden.profile.tools}
         memos={garden.memos}
+        bookmarkGroups={garden.bookmarkGroups}
         heatmapDays={heatmapDays}
-        nowItems={garden.profile.nowItems}
       />
     );
   } else if (route.view === "articles") {

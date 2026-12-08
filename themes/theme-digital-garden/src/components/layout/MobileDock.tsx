@@ -37,17 +37,17 @@ function iconForItem(item: HeaderMenuItem): typeof Home {
 }
 
 function itemIsActive(item: HeaderMenuItem, activeRoute: RouteView): boolean {
-  if (item.routeView === "articles" && activeRoute === "page") {
-    return false;
-  }
   if (item.routeView === "page" && activeRoute === "page") {
     return isCurrentHref(item.href);
   }
-  return (
+  const routeMatches =
     item.routeView === activeRoute ||
-    (item.routeView === "articles" && activeRoute === "article") ||
-    item.children.some((child) => itemIsActive(child, activeRoute))
-  );
+    (item.routeView === "articles" && activeRoute === "article");
+  if (routeMatches) return true;
+  if (item.routeView === undefined && window.location.pathname === "/") {
+    return isCurrentHref(item.href);
+  }
+  return item.children.some((child) => itemIsActive(child, activeRoute));
 }
 
 function isCurrentHref(href: string): boolean {
@@ -66,7 +66,7 @@ export function MobileDock({ activeRoute, menuItems }: MobileDockProps) {
       style={{ paddingBottom: "max(0.375rem, env(safe-area-inset-bottom))" }}
     >
       {menuItems.slice(0, 6).map((item) => {
-        const active = itemIsActive(item, activeRoute) || isCurrentHref(item.href);
+        const active = itemIsActive(item, activeRoute);
         const Icon = iconForItem(item);
         return (
           <a
