@@ -3,6 +3,7 @@ package run.halo.app.garden;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
@@ -12,6 +13,8 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Sort;
@@ -94,7 +97,100 @@ class GardenEndpointTest {
                 .jsonPath("$.reactions[2].count")
                 .isEqualTo(1);
 
+        verify(client).fetch(GardenMemo.class, "hello");
         verify(client).update(memo);
+    }
+
+    @Test
+    void shouldIncrementReactionWithExplicitPositiveDelta() {
+        var memo = memo("hello", Instant.parse("2026-01-02T08:00:00Z"));
+        memo.getSpec().setThumbsUp(3);
+        memo.getSpec().setIdea(4);
+        when(client.fetch(GardenMemo.class, "hello")).thenReturn(Mono.just(memo));
+        when(client.update(memo)).thenReturn(Mono.just(memo));
+
+        webClient
+                .post()
+                .uri("/memos/hello/reactions")
+                .bodyValue(new ReactionRequest("👍", 1))
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody()
+                .jsonPath("$.reactions[0].count")
+                .isEqualTo(4)
+                .jsonPath("$.reactions[1].count")
+                .isEqualTo(4)
+                .jsonPath("$.reactions[2].count")
+                .isEqualTo(0);
+
+        verify(client).update(memo);
+    }
+
+    @Test
+    void shouldCancelReactionWithNegativeDelta() {
+        var memo = memo("hello", Instant.parse("2026-01-02T08:00:00Z"));
+        memo.getSpec().setThumbsUp(3);
+        memo.getSpec().setIdea(4);
+        memo.getSpec().setFire(5);
+        when(client.fetch(GardenMemo.class, "hello")).thenReturn(Mono.just(memo));
+        when(client.update(memo)).thenReturn(Mono.just(memo));
+
+        webClient
+                .post()
+                .uri("/memos/hello/reactions")
+                .bodyValue(new ReactionRequest("💡", -1))
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody()
+                .jsonPath("$.reactions[0].count")
+                .isEqualTo(3)
+                .jsonPath("$.reactions[1].count")
+                .isEqualTo(3)
+                .jsonPath("$.reactions[2].count")
+                .isEqualTo(5);
+
+        verify(client).update(memo);
+    }
+
+    @Test
+    void shouldClampCancelledReactionAtZero() {
+        var memo = memo("hello", Instant.parse("2026-01-02T08:00:00Z"));
+        memo.getSpec().setThumbsUp(0);
+        memo.getSpec().setIdea(1);
+        memo.getSpec().setFire(0);
+        when(client.fetch(GardenMemo.class, "hello")).thenReturn(Mono.just(memo));
+        when(client.update(memo)).thenReturn(Mono.just(memo));
+
+        webClient
+                .post()
+                .uri("/memos/hello/reactions")
+                .bodyValue(new ReactionRequest("👍", -1))
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody()
+                .jsonPath("$.reactions[0].count")
+                .isEqualTo(0)
+                .jsonPath("$.reactions[1].count")
+                .isEqualTo(1);
+
+        verify(client).update(memo);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {2, 0, -2})
+    void shouldRejectInvalidReactionDelta(int delta) {
+        webClient
+                .post()
+                .uri("/memos/hello/reactions")
+                .bodyValue(new ReactionRequest("👍", delta))
+                .exchange()
+                .expectStatus()
+                .isBadRequest();
+
+        verifyNoInteractions(client);
     }
 
     @Test

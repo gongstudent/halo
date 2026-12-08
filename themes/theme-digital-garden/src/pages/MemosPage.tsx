@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MessageSquareDashed } from "lucide-react";
 import { MOCK_ARTICLES, MOCK_MEMOS, generateHeatmapDays } from "../data/mockData";
 import { MemoCard } from "../components/memos/MemoCard";
@@ -15,8 +15,14 @@ export interface MemosPageProps {
   readonly articles?: readonly ArticleItem[];
   readonly onShowToast: (msg: string) => void;
   readonly onOpenImage: (images: readonly string[], index: number) => void;
-  readonly onReactMemo?: (memoId: string, emoji: ReactionEmoji) => Promise<boolean>;
+  readonly onReactMemo?: (
+    memoId: string,
+    emoji: ReactionEmoji,
+    delta: 1 | -1,
+  ) => Promise<boolean>;
   readonly initialTag?: string;
+  /** Whether memo cards should expose the raw memo ID. Off by default. */
+  readonly showMemoId?: boolean;
 }
 
 const REACTION_LABEL: Record<ReactionEmoji, string> = {
@@ -32,10 +38,14 @@ export function MemosPage({
   onOpenImage,
   onReactMemo,
   initialTag,
+  showMemoId = false,
 }: MemosPageProps) {
   const [activeTag, setActiveTag] = useState<string | null>(initialTag ?? null);
   const reactions = useMemoReactions();
   const pop = usePopScale();
+  // Guards each `${memo.id}:${emoji}` pair while its request is in flight so
+  // rapid double-clicks cannot enqueue a second, contradictory toggle.
+  const pendingRef = useRef(new Set<string>());
 
   useEffect(() => {
     if (initialTag !== undefined) {
@@ -75,24 +85,48 @@ export function MemosPage({
 
   const handleReact = useCallback(
     (memo: MemoItem, emoji: ReactionEmoji) => {
-      if (onReactMemo) {
-        pop.trigger(emoji);
-        void onReactMemo(memo.id, emoji).then((ok) => {
-          if (ok) {
-            reactions.markServerReacted(memo.id, emoji);
-            onShowToast(`已${REACTION_LABEL[emoji]}`);
-          } else {
-            const added = reactions.toggle(memo.id, emoji);
-            onShowToast(added ? `已${REACTION_LABEL[emoji]}` : `已取消${REACTION_LABEL[emoji]}`);
-          }
-        });
+      const pendingKey = `${memo.id}:${emoji}`;
+      if (pendingRef.current.has(pendingKey)) {
         return;
       }
-      const added = reactions.toggle(memo.id, emoji);
-      if (added) {
+
+      // Each visitor may hold at most one reaction per (memo, emoji): an
+      // already-reacted pill cancels (delta -1), otherwise it reacts (delta 1).
+      const currentlyReacted = reactions.hasReacted(memo.id, emoji);
+      const delta: 1 | -1 = currentlyReacted ? -1 : 1;
+      const added = delta === 1;
+      const message = added
+        ? `已${REACTION_LABEL[emoji]}`
+        : `已取消${REACTION_LABEL[emoji]}`;
+
+      if (onReactMemo) {
+        pendingRef.current.add(pendingKey);
+        if (added) {
+          pop.trigger(emoji);
+        }
+        void onReactMemo(memo.id, emoji, delta)
+          .then((ok) => {
+            if (ok) {
+              // The server count is authoritative; only record our own state.
+              reactions.setServerReacted(memo.id, emoji, added);
+            } else {
+              // Offline / mock fallback: toggle the local 0 <-> 1 offset.
+              reactions.toggle(memo.id, emoji);
+            }
+            onShowToast(message);
+          })
+          .finally(() => {
+            pendingRef.current.delete(pendingKey);
+          });
+        return;
+      }
+
+      // No backend at all: toggle the local 0 <-> 1 offset directly.
+      const toggledOn = reactions.toggle(memo.id, emoji);
+      if (toggledOn) {
         pop.trigger(emoji);
       }
-      onShowToast(added ? `已${REACTION_LABEL[emoji]}` : `已取消${REACTION_LABEL[emoji]}`);
+      onShowToast(toggledOn ? `已${REACTION_LABEL[emoji]}` : `已取消${REACTION_LABEL[emoji]}`);
     },
     [onReactMemo, reactions, pop, onShowToast],
   );
@@ -141,6 +175,7 @@ export function MemosPage({
                   onTagClick={handleTagClick}
                   onReact={handleReact}
                   onOpenImage={onOpenImage}
+                  showMemoId={showMemoId}
                 />
               ))}
             </div>

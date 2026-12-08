@@ -51,6 +51,7 @@ export interface FriendLink {
 }
 
 export interface GardenProfileSpec {
+  showMemoId?: boolean;
   authorName: string;
   tagline: string;
   statusText: string;
@@ -173,6 +174,7 @@ export function emptyProfile(): GardenProfile {
       githubUrl: "",
       email: "",
       siteStartDate: "",
+      showMemoId: false,
       tools: [],
       nowItems: [],
       techStack: [],

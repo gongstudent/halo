@@ -41,6 +41,11 @@ public final class GardenDto {
     @AllArgsConstructor
     public static class ReactionRequest {
         private String emoji;
+        private Integer delta;
+
+        public ReactionRequest(String emoji) {
+            this.emoji = emoji;
+        }
     }
 
     @Data

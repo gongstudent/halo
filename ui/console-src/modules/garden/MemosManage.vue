@@ -34,6 +34,7 @@ const editingMemo = ref<GardenMemo>();
 const editingModalVisible = ref(false);
 const formState = ref<GardenMemo>(emptyMemo());
 const saving = ref(false);
+const memoName = ref("");
 const tagsText = ref("");
 const imagesText = ref("");
 const publishedAtInput = ref("");
@@ -59,6 +60,7 @@ const memos = computed(() =>
 function openEditor(memo?: GardenMemo) {
   editingMemo.value = memo;
   formState.value = memo ? cloneDeep(memo) : emptyMemo();
+  memoName.value = memo?.metadata.name || "";
   tagsText.value = (formState.value.spec.tags || []).join(", ");
   imagesText.value = (formState.value.spec.images || []).join("\n");
   publishedAtInput.value = toLocalInputValue(formState.value.spec.publishedAt);
@@ -79,6 +81,11 @@ async function saveMemo() {
     saving.value = true;
     formState.value.spec.tags = splitTags(tagsText.value);
     formState.value.spec.images = splitLines(imagesText.value);
+    formState.value.spec.thumbsUp = clampReactionCount(
+      formState.value.spec.thumbsUp
+    );
+    formState.value.spec.idea = clampReactionCount(formState.value.spec.idea);
+    formState.value.spec.fire = clampReactionCount(formState.value.spec.fire);
     if (publishedAtInput.value) {
       formState.value.spec.publishedAt = new Date(
         publishedAtInput.value
@@ -88,6 +95,8 @@ async function saveMemo() {
     if (name) {
       await gardenApi.updateMemo(name, formState.value);
     } else {
+      const trimmedName = memoName.value.trim();
+      formState.value.metadata.name = trimmedName || undefined;
       await gardenApi.createMemo(formState.value);
     }
     await refetch();
@@ -158,6 +167,11 @@ function splitLines(value: string) {
     .map((item) => item.trim())
     .filter(Boolean);
 }
+
+function clampReactionCount(value: number | null | undefined) {
+  const parsed = Number(value ?? 0);
+  return Number.isFinite(parsed) ? Math.max(0, Math.trunc(parsed)) : 0;
+}
 </script>
 
 <template>
@@ -181,6 +195,24 @@ function splitLines(value: string) {
       @submit="saveMemo"
     >
       <div class="grid gap-5">
+        <FormKit
+          v-if="editingMemo"
+          :model-value="memoName"
+          type="text"
+          name="memoId"
+          :label="$t('core.garden.memos.form.memo_id.label')"
+          :help="$t('core.garden.memos.form.memo_id.locked_help')"
+          disabled
+        />
+        <FormKit
+          v-else
+          v-model="memoName"
+          type="text"
+          name="memoId"
+          :label="$t('core.garden.memos.form.memo_id.label')"
+          :help="$t('core.garden.memos.form.memo_id.help')"
+          :placeholder="$t('core.garden.memos.form.memo_id.placeholder')"
+        />
         <FormKit
           v-model="formState.spec.content"
           type="textarea"
@@ -218,6 +250,35 @@ function splitLines(value: string) {
             name="location"
             :label="$t('core.garden.memos.form.location.label')"
             :placeholder="$t('core.garden.memos.form.location.placeholder')"
+          />
+        </div>
+        <div class="grid gap-5 sm:grid-cols-3">
+          <FormKit
+            v-model="formState.spec.thumbsUp"
+            type="number"
+            number
+            name="thumbsUp"
+            min="0"
+            step="1"
+            :label="$t('core.garden.memos.form.thumbs_up.label')"
+          />
+          <FormKit
+            v-model="formState.spec.idea"
+            type="number"
+            number
+            name="idea"
+            min="0"
+            step="1"
+            :label="$t('core.garden.memos.form.idea.label')"
+          />
+          <FormKit
+            v-model="formState.spec.fire"
+            type="number"
+            number
+            name="fire"
+            min="0"
+            step="1"
+            :label="$t('core.garden.memos.form.fire.label')"
           />
         </div>
         <FormKit
@@ -320,6 +381,13 @@ function splitLines(value: string) {
               <div
                 class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500"
               >
+                <code
+                  v-if="memo.metadata.name"
+                  class="inline-flex items-center rounded border border-gray-200 bg-gray-50 px-1.5 py-0.5 font-mono text-[11px] text-gray-600 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300"
+                  :title="memo.metadata.name"
+                >
+                  {{ memo.metadata.name }}
+                </code>
                 <span>{{ formatDate(memo.spec.publishedAt) }}</span>
                 <span v-if="memo.spec.device">{{ memo.spec.device }}</span>
                 <span v-if="memo.spec.location">{{ memo.spec.location }}</span>

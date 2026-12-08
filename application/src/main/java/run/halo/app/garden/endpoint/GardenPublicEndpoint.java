@@ -77,7 +77,8 @@ public class GardenPublicEndpoint implements CustomEndpoint {
     private Mono<ServerResponse> addReaction(ServerRequest request) {
         return request.bodyToMono(ReactionRequest.class)
                 .switchIfEmpty(Mono.error(() -> new ServerWebInputException("Reaction body is required.")))
-                .flatMap(reaction -> gardenService.addReaction(request.pathVariable("name"), reaction.getEmoji()))
+                .flatMap(reaction -> gardenService.addReaction(
+                        request.pathVariable("name"), reaction.getEmoji(), reaction.getDelta()))
                 .flatMap(memo -> ServerResponse.ok()
                         .contentType(MediaType.APPLICATION_JSON)
                         .bodyValue(memo));

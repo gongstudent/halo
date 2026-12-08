@@ -33,6 +33,8 @@ export interface GardenProfileData {
   readonly githubUrl?: string;
   readonly email?: string;
   readonly siteStartDate?: string;
+  /** Whether memo cards should expose the raw memo ID. Off by default. */
+  readonly showMemoId?: boolean;
   readonly tools: readonly ToolItem[];
   readonly nowItems: readonly NowItem[];
   readonly techStack: readonly TechStackGroup[];
@@ -43,6 +45,7 @@ export interface GardenProfileData {
 
 const DEFAULT_PROFILE_DATA: GardenProfileData = {
   location: "南京 · 中国",
+  showMemoId: false,
   tools: MOCK_TOOLS,
   nowItems: MOCK_NOW_ITEMS,
   techStack: MOCK_TECH_STACK,
@@ -278,6 +281,8 @@ export function useGardenData() {
               typeof raw.siteStartDate === "string" && raw.siteStartDate.trim()
                 ? raw.siteStartDate.trim()
                 : DEFAULT_AUTHOR.siteStartDate,
+            showMemoId:
+              typeof raw.showMemoId === "boolean" ? raw.showMemoId : false,
             tools: parsedTools && parsedTools.length > 0 ? parsedTools : MOCK_TOOLS,
             nowItems: Array.isArray(raw.nowItems)
               ? (raw.nowItems as NowItem[])
@@ -306,7 +311,11 @@ export function useGardenData() {
   }, []);
 
   const reactToMemo = useCallback(
-    async (memoId: string, emoji: ReactionEmoji): Promise<boolean> => {
+    async (
+      memoId: string,
+      emoji: ReactionEmoji,
+      delta: 1 | -1 = 1,
+    ): Promise<boolean> => {
       try {
         const response = await fetch(
           `/apis/api.garden.halo.run/v1alpha1/memos/${encodeURIComponent(memoId)}/reactions`,
@@ -316,7 +325,7 @@ export function useGardenData() {
               "Content-Type": "application/json",
               Accept: "application/json",
             },
-            body: JSON.stringify({ emoji }),
+            body: JSON.stringify({ emoji, delta }),
           },
         );
         if (!response.ok) {
@@ -326,9 +335,7 @@ export function useGardenData() {
         if (!updated) {
           return false;
         }
-        setMemos((prev) =>
-          prev.map((item) => (item.id === updated.id ? updated : item)),
-        );
+        setMemos((prev) => prev.map((item) => (item.id === memoId ? updated : item)));
         setLiveMemos(true);
         return true;
       } catch {

@@ -63,8 +63,16 @@ public class GardenService {
     }
 
     public Mono<MemoDto> addReaction(String name, String emoji) {
+        return addReaction(name, emoji, 1);
+    }
+
+    public Mono<MemoDto> addReaction(String name, String emoji, Integer delta) {
         if (!StringUtils.hasText(emoji)) {
             return Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Emoji is required."));
+        }
+        var resolvedDelta = delta == null ? 1 : delta;
+        if (resolvedDelta != 1 && resolvedDelta != -1) {
+            return Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Reaction delta must be 1 or -1."));
         }
         return client.fetch(GardenMemo.class, name)
                 .switchIfEmpty(Mono.error(
@@ -72,9 +80,9 @@ public class GardenService {
                 .flatMap(memo -> {
                     var spec = ensureMemoSpec(memo);
                     switch (emoji) {
-                        case EMOJI_THUMBS_UP -> spec.setThumbsUp(spec.getThumbsUp() + 1);
-                        case EMOJI_IDEA -> spec.setIdea(spec.getIdea() + 1);
-                        case EMOJI_FIRE -> spec.setFire(spec.getFire() + 1);
+                        case EMOJI_THUMBS_UP -> spec.setThumbsUp(Math.max(0, spec.getThumbsUp() + resolvedDelta));
+                        case EMOJI_IDEA -> spec.setIdea(Math.max(0, spec.getIdea() + resolvedDelta));
+                        case EMOJI_FIRE -> spec.setFire(Math.max(0, spec.getFire() + resolvedDelta));
                         default -> {
                             return Mono.error(new ResponseStatusException(
                                     HttpStatus.BAD_REQUEST, "Unsupported reaction emoji: " + emoji));
@@ -196,8 +204,10 @@ public class GardenService {
         if (memo.getMetadata() == null) {
             memo.setMetadata(new Metadata());
         }
-        if (!StringUtils.hasText(memo.getMetadata().getName())
-                && !StringUtils.hasText(memo.getMetadata().getGenerateName())) {
+        if (StringUtils.hasText(memo.getMetadata().getName())) {
+            memo.getMetadata().setName(memo.getMetadata().getName().trim());
+            memo.getMetadata().setGenerateName(null);
+        } else if (!StringUtils.hasText(memo.getMetadata().getGenerateName())) {
             memo.getMetadata().setGenerateName("garden-memo-");
         }
         var spec = ensureMemoSpec(memo);
@@ -230,6 +240,9 @@ public class GardenService {
         if (spec.getImages() == null) {
             spec.setImages(List.of());
         }
+        spec.setThumbsUp(Math.max(0, spec.getThumbsUp()));
+        spec.setIdea(Math.max(0, spec.getIdea()));
+        spec.setFire(Math.max(0, spec.getFire()));
         return spec;
     }
 

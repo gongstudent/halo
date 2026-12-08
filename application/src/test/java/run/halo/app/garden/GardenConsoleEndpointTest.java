@@ -92,6 +92,56 @@ class GardenConsoleEndpointTest {
     }
 
     @Test
+    void shouldKeepProvidedMemoNameAndReactionCountsOnCreate() {
+        when(client.create(any(GardenMemo.class))).thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
+
+        var memo = memo("garden-memo-1");
+        memo.getMetadata().setName("  garden-memo-1  ");
+        memo.getSpec().setThumbsUp(7);
+        memo.getSpec().setIdea(3);
+        memo.getSpec().setFire(2);
+
+        webClient
+                .post()
+                .uri("/garden/memos")
+                .bodyValue(memo)
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody()
+                .jsonPath("$.metadata.name")
+                .isEqualTo("garden-memo-1")
+                .jsonPath("$.metadata.generateName")
+                .doesNotExist()
+                .jsonPath("$.spec.thumbsUp")
+                .isEqualTo(7)
+                .jsonPath("$.spec.idea")
+                .isEqualTo(3)
+                .jsonPath("$.spec.fire")
+                .isEqualTo(2);
+    }
+
+    @Test
+    void shouldGenerateNameWhenMemoNameIsBlank() {
+        when(client.create(any(GardenMemo.class))).thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
+
+        var memo = memo("ignored");
+        memo.getMetadata().setName("   ");
+        memo.getMetadata().setGenerateName(null);
+
+        webClient
+                .post()
+                .uri("/garden/memos")
+                .bodyValue(memo)
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody()
+                .jsonPath("$.metadata.generateName")
+                .isEqualTo("garden-memo-");
+    }
+
+    @Test
     void shouldReadAndCreateDefaultProfile() {
         when(client.fetch(GardenProfile.class, GardenProfile.DEFAULT_NAME)).thenReturn(Mono.empty());
         var profile = new GardenProfile();

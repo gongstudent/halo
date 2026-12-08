@@ -343,6 +343,7 @@ public class GardenDataInitializer implements ApplicationListener<ApplicationRea
         var metadata = new Metadata();
         metadata.setName(GardenProfile.DEFAULT_NAME);
         var spec = new GardenProfile.Spec();
+        spec.setShowMemoId(false);
         spec.setAuthorName("林间码农");
         spec.setTagline("把代码、文字和生活种成一座数字花园");
         spec.setStatusText("正在把 Halo 博客改造成可以慢慢生长的样子");
