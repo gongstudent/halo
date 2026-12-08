@@ -299,7 +299,7 @@ class ThemeServiceImplTest {
             when(client.create(isA(Theme.class))).thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
 
             // Simulate a theme directory left behind by an interrupted setup.
-            var leftoverThemeDir = themeRoot.get().resolve("theme-earth");
+            var leftoverThemeDir = themeRoot.get().resolve("theme-digital-garden");
             Files.createDirectories(leftoverThemeDir);
             Files.writeString(leftoverThemeDir.resolve("leftover.txt"), "leftover");
 

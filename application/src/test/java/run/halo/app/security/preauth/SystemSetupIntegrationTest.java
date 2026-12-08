@@ -191,7 +191,7 @@ class SystemSetupIntegrationTest {
             apiVersion: theme.halo.run/v1alpha1
             kind: Theme
             metadata:
-              name: theme-earth
+              name: theme-digital-garden
             spec:
               displayName: Incompatible preset
               author:
@@ -209,7 +209,8 @@ class SystemSetupIntegrationTest {
                 setup("theme-admin", "Original123!").expectStatus().isBadRequest();
                 assertThat(readState().getIsSetup()).isFalse();
                 assertThat(initializationStateGetter.setupRequired().block()).isTrue();
-                assertThat(client.fetch(Theme.class, "theme-earth").block()).isNull();
+                assertThat(client.fetch(Theme.class, "theme-digital-garden").block())
+                        .isNull();
             }
 
             var password =
@@ -217,7 +218,7 @@ class SystemSetupIntegrationTest {
             initializer.setLocation(originalLocation);
             setup("theme-admin", "Original123!").expectStatus().isNoContent();
             assertThat(readState().getIsSetup()).isTrue();
-            assertThat(client.get(Theme.class, "theme-earth").block()).isNotNull();
+            assertThat(client.get(Theme.class, "theme-digital-garden").block()).isNotNull();
             assertThat(client.get(User.class, "theme-admin").block().getSpec().getPassword())
                     .isEqualTo(password);
         } finally {
@@ -229,7 +230,7 @@ class SystemSetupIntegrationTest {
     void shouldKeepSetupIncompleteWhenExistingPresetIsIncompatible() {
         var theme = new Theme();
         theme.setMetadata(new Metadata());
-        theme.getMetadata().setName("theme-earth");
+        theme.getMetadata().setName("theme-digital-garden");
         theme.setSpec(new Theme.ThemeSpec());
         theme.getSpec().setDisplayName("Existing incompatible preset");
         var author = new Theme.Author();
@@ -243,7 +244,10 @@ class SystemSetupIntegrationTest {
             setup("theme-admin", "Original123!").expectStatus().isBadRequest();
             assertThat(readState().getIsSetup()).isFalse();
             assertThat(initializationStateGetter.setupRequired().block()).isTrue();
-            assertThat(client.get(Theme.class, "theme-earth").block().getSpec().getRequires())
+            assertThat(client.get(Theme.class, "theme-digital-garden")
+                            .block()
+                            .getSpec()
+                            .getRequires())
                     .isEqualTo(">=999.0.0");
         }
     }

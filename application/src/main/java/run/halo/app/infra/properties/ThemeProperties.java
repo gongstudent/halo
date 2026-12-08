@@ -17,6 +17,6 @@ public class ThemeProperties {
 
         private boolean disabled = false;
 
-        private String location = "classpath:themes/theme-earth.zip";
+        private String location = "classpath:themes/theme-digital-garden.zip";
     }
 }
