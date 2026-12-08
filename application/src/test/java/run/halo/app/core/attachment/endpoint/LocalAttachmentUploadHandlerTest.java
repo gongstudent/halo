@@ -4,13 +4,16 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.Mockito.*;
 
+import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,6 +44,8 @@ import run.halo.app.core.extension.attachment.endpoint.UploadOption;
 import run.halo.app.extension.ConfigMap;
 import run.halo.app.extension.Metadata;
 import run.halo.app.infra.ExternalUrlSupplier;
+import run.halo.app.infra.exception.FileSizeExceededException;
+import run.halo.app.infra.exception.FileTypeNotAllowedException;
 import run.halo.app.infra.properties.AttachmentProperties;
 import run.halo.app.infra.properties.HaloProperties;
 
@@ -296,6 +301,147 @@ class LocalAttachmentUploadHandlerTest {
 
         verify(this.localThumbnailService)
                 .delete(attachmentRoot.resolve("path").resolve("to").resolve("file.png"));
+    }
+
+    @Test
+    void shouldWriteFullContentOnceWhenMaxSizeAndAllowedTypesAreConfigured() throws IOException {
+        byte[] pngBytes = new byte[] {
+            (byte) 0x89,
+            0x50,
+            0x4E,
+            0x47,
+            0x0D,
+            0x0A,
+            0x1A,
+            0x0A,
+            0x00,
+            0x00,
+            0x00,
+            0x0D,
+            0x49,
+            0x48,
+            0x44,
+            0x52,
+            0x00,
+            0x00,
+            0x00,
+            0x01,
+            0x00,
+            0x00,
+            0x00,
+            0x01,
+            0x08,
+            0x06,
+            0x00,
+            0x00,
+            0x00,
+            0x1F,
+            0x15,
+            (byte) 0xC4,
+            (byte) 0x89
+        };
+        var dataBufferFactory = new DefaultDataBufferFactory();
+        var dataBuffer = dataBufferFactory.allocateBuffer(pngBytes.length);
+        dataBuffer.write(pngBytes);
+        var subscriptions = new AtomicInteger();
+        // Simulate a single-subscription content Flux (or shared DataBuffer) from WebFlux FilePart.
+        var content = Flux.<DataBuffer>defer(() -> {
+            if (subscriptions.incrementAndGet() > 1) {
+                return Flux.error(new IllegalStateException("content subscribed more than once"));
+            }
+            return Flux.just(dataBuffer);
+        });
+
+        var configMap = new ConfigMap();
+        configMap.setData(Map.of("default", """
+            {
+              "location": "",
+              "maxFileSize": "200MB",
+              "allowedFileTypes": ["IMAGE", "VIDEO", "AUDIO"]
+            }
+            """));
+        var uploadOption =
+                UploadOption.from("profile.png", content, MediaType.IMAGE_PNG, createPolicy("local"), configMap);
+
+        when(attachmentRootGetter.get()).thenReturn(attachmentRoot);
+        uploadHandler
+                .upload(uploadOption)
+                .as(StepVerifier::create)
+                .assertNext(attachment -> {
+                    assertEquals((long) pngBytes.length, attachment.getSpec().getSize());
+                    assertEquals("/upload/profile.png", attachment.getStatus().getPermalink());
+                })
+                .verifyComplete();
+
+        assertEquals(1, subscriptions.get());
+        var storedPath = attachmentRoot.resolve("upload").resolve("profile.png");
+        assertArrayEquals(pngBytes, Files.readAllBytes(storedPath));
+        try (var files = Files.list(attachmentRoot.resolve("upload"))) {
+            assertEquals(1, files.count());
+        }
+    }
+
+    @Test
+    void shouldRejectOversizedFileAndCleanupTempFiles() throws IOException {
+        byte[] payload = new byte[2048];
+        var dataBufferFactory = new DefaultDataBufferFactory();
+        var dataBuffer = dataBufferFactory.allocateBuffer(payload.length);
+        dataBuffer.write(payload);
+
+        var configMap = new ConfigMap();
+        configMap.setData(Map.of("default", """
+            {
+              "location": "",
+              "maxFileSize": "1KB",
+              "allowedFileTypes": ["ALL"]
+            }
+            """));
+        var uploadOption = UploadOption.from(
+                "oversized.bin",
+                Flux.just(dataBuffer),
+                MediaType.APPLICATION_OCTET_STREAM,
+                createPolicy("local"),
+                configMap);
+
+        when(attachmentRootGetter.get()).thenReturn(attachmentRoot);
+        uploadHandler
+                .upload(uploadOption)
+                .as(StepVerifier::create)
+                .expectError(FileSizeExceededException.class)
+                .verify();
+
+        try (var files = Files.list(attachmentRoot.resolve("upload"))) {
+            assertEquals(0, files.count());
+        }
+    }
+
+    @Test
+    void shouldRejectDisallowedFileTypeAndCleanupTempFiles() throws IOException {
+        var dataBufferFactory = new DefaultDataBufferFactory();
+        var dataBuffer = dataBufferFactory.allocateBuffer(64);
+        dataBuffer.write("plain text payload".getBytes(StandardCharsets.UTF_8));
+
+        var configMap = new ConfigMap();
+        configMap.setData(Map.of("default", """
+            {
+              "location": "",
+              "maxFileSize": "10MB",
+              "allowedFileTypes": ["IMAGE"]
+            }
+            """));
+        var uploadOption = UploadOption.from(
+                "note.txt", Flux.just(dataBuffer), MediaType.TEXT_PLAIN, createPolicy("local"), configMap);
+
+        when(attachmentRootGetter.get()).thenReturn(attachmentRoot);
+        uploadHandler
+                .upload(uploadOption)
+                .as(StepVerifier::create)
+                .expectError(FileTypeNotAllowedException.class)
+                .verify();
+
+        try (var files = Files.list(attachmentRoot.resolve("upload"))) {
+            assertEquals(0, files.count());
+        }
     }
 
     Attachment createAttachment(Map<String, String> annotations) {

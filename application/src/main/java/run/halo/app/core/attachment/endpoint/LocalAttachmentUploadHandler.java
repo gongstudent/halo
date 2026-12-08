@@ -1,9 +1,9 @@
 package run.halo.app.core.attachment.endpoint;
 
-import static java.nio.file.StandardOpenOption.CREATE_NEW;
+import static java.nio.file.StandardOpenOption.TRUNCATE_EXISTING;
+import static java.nio.file.StandardOpenOption.WRITE;
 import static run.halo.app.infra.utils.FileNameUtils.randomFileName;
 import static run.halo.app.infra.utils.FileUtils.checkDirectoryTraversal;
-import static run.halo.app.infra.utils.FileUtils.deleteFileSilently;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import lombok.Data;
@@ -22,7 +23,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.RandomStringUtils;
-import org.reactivestreams.Publisher;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.core.io.buffer.DataBufferUtils;
 import org.springframework.http.MediaType;
@@ -36,7 +36,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.Exceptions;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-import reactor.core.publisher.SynchronousSink;
 import reactor.core.scheduler.Schedulers;
 import reactor.util.retry.Retry;
 import run.halo.app.core.attachment.AttachmentRootGetter;
@@ -111,109 +110,158 @@ class LocalAttachmentUploadHandler implements AttachmentHandler {
                     }
                     checkDirectoryTraversal(uploadRoot, attachmentPath);
 
-                    return validateFile(file, setting)
-                            .then(Mono.fromRunnable(() -> {
-                                        try {
-                                            // init parent folders
-                                            Files.createDirectories(attachmentPath.getParent());
-                                        } catch (IOException e) {
-                                            throw Exceptions.propagate(e);
-                                        }
-                                    })
-                                    .subscribeOn(Schedulers.boundedElastic())
-                                    .then(writeContent(file.content(), attachmentPath, true))
-                                    .map(path -> {
-                                        log.info("Wrote attachment {} into {}", filename, path);
-                                        // TODO check the file extension
-                                        var metadata = new Metadata();
-                                        metadata.setName(UUID.randomUUID().toString());
-                                        var relativePath =
-                                                attachmentsRoot.relativize(path).toString();
+                    return storeValidatedFile(file, attachmentPath, setting, true)
+                            .map(path -> {
+                                log.info("Wrote attachment {} into {}", filename, path);
+                                // TODO check the file extension
+                                var metadata = new Metadata();
+                                metadata.setName(UUID.randomUUID().toString());
+                                var relativePath =
+                                        attachmentsRoot.relativize(path).toString();
 
-                                        var pathSegments = new ArrayList<String>();
-                                        pathSegments.add(UPLOAD_PATH);
-                                        for (Path p : uploadRoot.relativize(path)) {
-                                            pathSegments.add(p.toString());
-                                        }
+                                var pathSegments = new ArrayList<String>();
+                                pathSegments.add(UPLOAD_PATH);
+                                for (Path p : uploadRoot.relativize(path)) {
+                                    pathSegments.add(p.toString());
+                                }
 
-                                        var uri = UriComponentsBuilder.newInstance()
-                                                .pathSegment(pathSegments.toArray(String[]::new))
-                                                .encode(StandardCharsets.UTF_8)
-                                                .build()
-                                                .toString();
-                                        metadata.setAnnotations(Map.of(
-                                                Constant.LOCAL_REL_PATH_ANNO_KEY, relativePath,
-                                                Constant.URI_ANNO_KEY, uri));
-                                        var spec = new AttachmentSpec();
-                                        spec.setSize(path.toFile().length());
-                                        spec.setMediaType(Optional.ofNullable(
-                                                        file.headers().getContentType())
+                                var uri = UriComponentsBuilder.newInstance()
+                                        .pathSegment(pathSegments.toArray(String[]::new))
+                                        .encode(StandardCharsets.UTF_8)
+                                        .build()
+                                        .toString();
+                                metadata.setAnnotations(Map.of(
+                                        Constant.LOCAL_REL_PATH_ANNO_KEY, relativePath,
+                                        Constant.URI_ANNO_KEY, uri));
+                                var spec = new AttachmentSpec();
+                                spec.setSize(path.toFile().length());
+                                spec.setMediaType(
+                                        Optional.ofNullable(file.headers().getContentType())
                                                 .map(MediaType::toString)
                                                 .orElse(null));
-                                        spec.setDisplayName(path.getFileName().toString());
-                                        var attachment = new Attachment();
-                                        attachment.setMetadata(metadata);
-                                        attachment.setSpec(spec);
+                                spec.setDisplayName(path.getFileName().toString());
+                                var attachment = new Attachment();
+                                attachment.setMetadata(metadata);
+                                attachment.setSpec(spec);
 
-                                        attachment.setStatus(new Attachment.AttachmentStatus());
-                                        doGetPermalink(attachment)
-                                                .ifPresent(permalink ->
-                                                        attachment.getStatus().setPermalink(permalink.toASCIIString()));
-                                        var thumbnailLinks = doGetThumbnailLinks(attachment);
-                                        var thumbnails = thumbnailLinks.keySet().stream()
-                                                .collect(Collectors.toMap(
-                                                        ThumbnailSize::name,
-                                                        size -> thumbnailLinks
-                                                                .get(size)
-                                                                .toASCIIString()));
-                                        if (!thumbnails.isEmpty()) {
-                                            attachment.getStatus().setThumbnails(thumbnails);
-                                        }
-                                        return attachment;
-                                    })
-                                    .onErrorMap(
-                                            FileAlreadyExistsException.class,
-                                            e -> new AttachmentAlreadyExistsException(e.getFile())));
+                                attachment.setStatus(new Attachment.AttachmentStatus());
+                                doGetPermalink(attachment)
+                                        .ifPresent(permalink ->
+                                                attachment.getStatus().setPermalink(permalink.toASCIIString()));
+                                var thumbnailLinks = doGetThumbnailLinks(attachment);
+                                var thumbnails = thumbnailLinks.keySet().stream()
+                                        .collect(Collectors.toMap(
+                                                ThumbnailSize::name,
+                                                size -> thumbnailLinks.get(size).toASCIIString()));
+                                if (!thumbnails.isEmpty()) {
+                                    attachment.getStatus().setThumbnails(thumbnails);
+                                }
+                                return attachment;
+                            })
+                            .onErrorMap(
+                                    FileAlreadyExistsException.class,
+                                    e -> new AttachmentAlreadyExistsException(e.getFile()));
                 });
     }
 
-    private Mono<Void> validateFile(FilePart file, PolicySetting setting) {
-        var validations = new ArrayList<Publisher<?>>(2);
-        var maxSize = setting.getMaxFileSize();
-        if (maxSize != null && maxSize.toBytes() > 0) {
-            validations.add(file.content()
-                    .map(DataBuffer::readableByteCount)
-                    .reduce(0L, Long::sum)
-                    .filter(size -> size <= setting.getMaxFileSize().toBytes())
-                    .switchIfEmpty(Mono.error(new FileSizeExceededException(
-                            "File size exceeds the maximum limit",
-                            "problemDetail.attachment.upload.fileSizeExceeded",
-                            new Object[] {setting.getMaxFileSize().toKilobytes() + "KB"}))));
-        }
-        if (!CollectionUtils.isEmpty(setting.getAllowedFileTypes())) {
-            var typeValidator = file.content().next().handle((dataBuffer, sink) -> {
-                var mimeType = detectMimeType(dataBuffer.asInputStream(), file.filename());
-                if (!FileTypeDetectUtils.isValidExtensionForMime(mimeType, file.filename())) {
-                    handleFileTypeError(sink, "fileTypeNotMatch", mimeType);
-                    return;
-                }
-                var isAllow = setting.getAllowedFileTypes().stream()
-                        .map(FileCategoryMatcher::of)
-                        .anyMatch(matcher -> matcher.match(mimeType));
-                if (isAllow) {
-                    sink.next(dataBuffer);
-                    return;
-                }
-                handleFileTypeError(sink, "fileTypeNotSupported", mimeType);
-            });
-            validations.add(typeValidator);
-        }
-        return Mono.when(validations);
+    /**
+     * Streams {@code file.content()} once into a sibling temporary file while enforcing size and media-type rules
+     * before atomically moving it into place, avoiding multi-subscription or consumed {@link DataBuffer} read
+     * positions.
+     */
+    private Mono<Path> storeValidatedFile(
+            FilePart file, Path attachmentPath, PolicySetting setting, boolean renameIfExists) {
+        var createTempFile = Mono.fromCallable(() -> {
+                    var parent = attachmentPath.getParent();
+                    Files.createDirectories(parent);
+                    return Files.createTempFile(parent, ".halo-upload-", ".tmp");
+                })
+                .subscribeOn(Schedulers.boundedElastic());
+
+        return Mono.usingWhen(
+                createTempFile,
+                tempFile -> DataBufferUtils.write(
+                                enforceMaxFileSize(file.content(), setting.getMaxFileSize()),
+                                tempFile,
+                                WRITE,
+                                TRUNCATE_EXISTING)
+                        .then(validateFileType(tempFile, file.filename(), setting))
+                        .then(moveToTarget(tempFile, attachmentPath, renameIfExists)),
+                tempFile -> Mono.fromRunnable(() -> {
+                            try {
+                                Files.deleteIfExists(tempFile);
+                            } catch (IOException e) {
+                                log.warn("Failed to clean up temporary upload file {}", tempFile, e);
+                            }
+                        })
+                        .subscribeOn(Schedulers.boundedElastic()));
     }
 
-    private static void handleFileTypeError(SynchronousSink<Object> sink, String detailCode, String mimeType) {
-        sink.error(new FileTypeNotAllowedException(
-                "File type is not allowed", "problemDetail.attachment.upload." + detailCode, new Object[] {mimeType}));
+    private Flux<DataBuffer> enforceMaxFileSize(Flux<DataBuffer> content, DataSize maxSize) {
+        if (maxSize == null || maxSize.toBytes() <= 0) {
+            return content;
+        }
+        var maxBytes = maxSize.toBytes();
+        var totalBytes = new AtomicLong();
+        return content.<DataBuffer>handle((buffer, sink) -> {
+                    if (totalBytes.addAndGet(buffer.readableByteCount()) > maxBytes) {
+                        DataBufferUtils.release(buffer);
+                        sink.error(new FileSizeExceededException(
+                                "File size exceeds the maximum limit",
+                                "problemDetail.attachment.upload.fileSizeExceeded",
+                                new Object[] {maxSize.toKilobytes() + "KB"}));
+                        return;
+                    }
+                    sink.next(buffer);
+                })
+                .doOnDiscard(DataBuffer.class, DataBufferUtils::release);
+    }
+
+    private Mono<Void> validateFileType(Path tempFile, String filename, PolicySetting setting) {
+        if (CollectionUtils.isEmpty(setting.getAllowedFileTypes())) {
+            return Mono.empty();
+        }
+        return Mono.<Void>fromRunnable(() -> {
+                    String mimeType;
+                    try (var inputStream = Files.newInputStream(tempFile)) {
+                        mimeType = detectMimeType(inputStream, filename);
+                    } catch (IOException e) {
+                        log.warn("Failed to detect file type", e);
+                        mimeType = "Unknown";
+                    }
+                    if (!FileTypeDetectUtils.isValidExtensionForMime(mimeType, filename)) {
+                        throw new FileTypeNotAllowedException(
+                                "File type is not allowed",
+                                "problemDetail.attachment.upload.fileTypeNotMatch",
+                                new Object[] {mimeType});
+                    }
+                    var detectedMimeType = mimeType;
+                    var isAllow = setting.getAllowedFileTypes().stream()
+                            .map(FileCategoryMatcher::of)
+                            .anyMatch(matcher -> matcher.match(detectedMimeType));
+                    if (!isAllow) {
+                        throw new FileTypeNotAllowedException(
+                                "File type is not allowed",
+                                "problemDetail.attachment.upload.fileTypeNotSupported",
+                                new Object[] {detectedMimeType});
+                    }
+                })
+                .subscribeOn(Schedulers.boundedElastic());
+    }
+
+    private Mono<Path> moveToTarget(Path tempFile, Path targetPath, boolean renameIfExists) {
+        return Mono.defer(() -> {
+            final var pathRef = new AtomicReference<>(targetPath);
+            return Mono.fromCallable(() -> Files.move(tempFile, pathRef.get()))
+                    .subscribeOn(Schedulers.boundedElastic())
+                    .retryWhen(Retry.max(3)
+                            .filter(t -> renameIfExists && t instanceof FileAlreadyExistsException)
+                            .doAfterRetry(signal -> {
+                                var oldPath = pathRef.get();
+                                var fileName = randomFileName(oldPath.toString(), 4);
+                                pathRef.set(oldPath.resolveSibling(fileName));
+                            }));
+        });
     }
 
     private String detectMimeType(InputStream inputStream, String name) {
@@ -334,39 +382,6 @@ class LocalAttachmentUploadHandler implements AttachmentHandler {
             return false;
         }
         return "local".equals(policy.getSpec().getTemplateName());
-    }
-
-    /**
-     * Write content into file. We will detect duplicate filename and auto-rename it with 3 times retry.
-     *
-     * @param content is file content
-     * @param targetPath is target path
-     * @return file path
-     */
-    private Mono<Path> writeContent(Flux<DataBuffer> content, Path targetPath, boolean renameIfExists) {
-        return Mono.defer(() -> {
-            final var pathRef = new AtomicReference<>(targetPath);
-            return Mono.defer(
-                            // we have to use defer method to obtain a fresh path
-                            () -> DataBufferUtils.write(content, pathRef.get(), CREATE_NEW))
-                    .retryWhen(Retry.max(3)
-                            .filter(t -> {
-                                if (renameIfExists) {
-                                    return t instanceof FileAlreadyExistsException;
-                                }
-                                return false;
-                            })
-                            .doAfterRetry(signal -> {
-                                // rename the path
-                                var oldPath = pathRef.get();
-                                var fileName = randomFileName(oldPath.toString(), 4);
-                                pathRef.set(oldPath.resolveSibling(fileName));
-                            }))
-                    // Delete file already wrote partially into attachment folder
-                    // in case of content is terminated with an error
-                    .onErrorResume(t -> deleteFileSilently(pathRef.get()).then(Mono.error(t)))
-                    .then(Mono.fromSupplier(pathRef::get));
-        });
     }
 
     private String getFilename(String filename, PolicySetting setting) {
