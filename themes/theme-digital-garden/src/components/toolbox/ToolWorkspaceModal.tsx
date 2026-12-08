@@ -54,11 +54,20 @@ export function ToolWorkspaceModal({ tool, onClose, onNotify }: ToolWorkspaceMod
       }
     };
     const previousOverflow = document.body.style.overflow;
+    const previousPaddingRight = document.body.style.paddingRight;
+    // Reserve the removed scrollbar's width before disabling body scroll so the
+    // sticky header and card grid never reflow horizontally on open/close.
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      const currentPadding = Number.parseFloat(window.getComputedStyle(document.body).paddingRight) || 0;
+      document.body.style.paddingRight = `${currentPadding + scrollbarWidth}px`;
+    }
     window.addEventListener("keydown", handleKeyDown);
-    closeRef.current?.focus();
+    closeRef.current?.focus({ preventScroll: true });
     return () => {
       document.body.style.overflow = previousOverflow;
+      document.body.style.paddingRight = previousPaddingRight;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [tool, onClose]);
@@ -72,11 +81,11 @@ export function ToolWorkspaceModal({ tool, onClose, onNotify }: ToolWorkspaceMod
       role="dialog"
       aria-modal="true"
       aria-label={`${tool.name} 工作区`}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-zinc-950/60 p-3 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-zinc-950/65 p-3 dark:bg-black/75 sm:p-6"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] shadow-2xl shadow-zinc-950/20 sm:max-h-[calc(100dvh-3rem)]"
+        className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] shadow-xl shadow-zinc-950/15 [contain:layout_style] sm:max-h-[calc(100dvh-3rem)]"
         onClick={(event) => event.stopPropagation()}
       >
         <header className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] px-5 py-4">

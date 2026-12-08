@@ -71,7 +71,7 @@ export function CommandPaletteModal({
 
   useEffect(() => {
     if (open) {
-      window.setTimeout(() => inputRef.current?.focus(), 20);
+      window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 20);
     }
   }, [open]);
 
@@ -80,9 +80,16 @@ export function CommandPaletteModal({
       return;
     }
     const previousOverflow = document.body.style.overflow;
+    const previousPaddingRight = document.body.style.paddingRight;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      const currentPadding = Number.parseFloat(window.getComputedStyle(document.body).paddingRight) || 0;
+      document.body.style.paddingRight = `${currentPadding + scrollbarWidth}px`;
+    }
     return () => {
       document.body.style.overflow = previousOverflow;
+      document.body.style.paddingRight = previousPaddingRight;
     };
   }, [open]);
 
@@ -95,7 +102,7 @@ export function CommandPaletteModal({
       role="dialog"
       aria-modal="true"
       aria-label="命令面板"
-      className="fixed inset-0 z-[80] flex items-start justify-center bg-zinc-950/35 px-3 pt-[12vh] backdrop-blur-[2px]"
+      className="fixed inset-0 z-[80] flex items-start justify-center bg-zinc-950/60 px-3 pt-[12vh] dark:bg-black/75"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose();

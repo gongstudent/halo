@@ -14,9 +14,15 @@ export interface ToolboxPageProps {
 
 export function ToolboxPage({ tools = MOCK_TOOLS, onShowToast, initialToolId }: ToolboxPageProps) {
   const state = useToolboxState(tools);
-  const [activeTool, setActiveTool] = useState<ToolItem | null>(null);
+  // Deep link: `#/toolbox?t=json-formatter` (or the initialToolId prop) opens a tool
+  // directly on the first render instead of mounting the page twice.
+  const [activeTool, setActiveTool] = useState<ToolItem | null>(() => {
+    if (!initialToolId) {
+      return null;
+    }
+    return tools.find((tool) => tool.id === initialToolId) ?? null;
+  });
 
-  // Deep link: `#/toolbox?t=json-formatter` (or the initialToolId prop) opens a tool directly.
   useEffect(() => {
     if (!initialToolId) {
       return;
@@ -40,7 +46,14 @@ export function ToolboxPage({ tools = MOCK_TOOLS, onShowToast, initialToolId }: 
     [state, onShowToast],
   );
 
-  const closeModal = useCallback(() => setActiveTool(null), []);
+  const closeModal = useCallback(() => {
+    setActiveTool(null);
+    // Drop the deep-link query so a later close never re-opens the tool.
+    const { hash } = window.location;
+    if (hash.includes("?")) {
+      window.history.replaceState(null, "", "#/toolbox");
+    }
+  }, []);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
@@ -59,7 +72,7 @@ export function ToolboxPage({ tools = MOCK_TOOLS, onShowToast, initialToolId }: 
         </span>
       </header>
 
-      <div className="sticky top-[72px] z-30 -mx-4 mt-6 border-y border-[var(--border-hairline)] bg-[var(--bg-canvas)]/85 px-4 py-3 backdrop-blur-md sm:mx-0 sm:rounded-2xl sm:border sm:px-4">
+      <div className="sticky top-[72px] z-30 -mx-4 mt-6 border-y border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 px-4 py-3 sm:mx-0 sm:rounded-2xl sm:border sm:px-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <label className="relative block w-full lg:max-w-md">
             <Search
@@ -95,7 +108,7 @@ export function ToolboxPage({ tools = MOCK_TOOLS, onShowToast, initialToolId }: 
                   role="tab"
                   aria-selected={active}
                   onClick={() => state.setCategory(item)}
-                  className={`h-8 shrink-0 rounded-full border px-3 text-xs font-medium transition-all duration-150 active:scale-95 ${
+                  className={`h-8 shrink-0 rounded-full border px-3 text-xs font-medium transition-[transform,border-color,background-color,color] duration-150 active:scale-95 ${
                     active
                       ? "border-[var(--accent)] bg-[var(--accent)] text-white"
                       : "border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
@@ -144,7 +157,7 @@ export function ToolboxPage({ tools = MOCK_TOOLS, onShowToast, initialToolId }: 
           <button
             type="button"
             onClick={state.reset}
-            className="mt-5 inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3.5 text-xs font-medium text-[var(--text-primary)] transition-all duration-150 hover:border-[var(--border-hover)] active:scale-95"
+            className="mt-5 inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3.5 text-xs font-medium text-[var(--text-primary)] transition-[transform,border-color,background-color,color] duration-150 hover:border-[var(--border-hover)] active:scale-95"
           >
             清除筛选
           </button>

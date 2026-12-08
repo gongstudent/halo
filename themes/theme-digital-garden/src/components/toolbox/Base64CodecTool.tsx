@@ -29,29 +29,33 @@ export function Base64CodecTool({ onNotify }: Base64CodecToolProps) {
   const [mode, setMode] = useState<Mode>("base64");
   const [direction, setDirection] = useState<"encode" | "decode">("encode");
   const [input, setInput] = useState("你好，数字花园 🌿");
-  const [error, setError] = useState<string | null>(null);
 
-  const output = useMemo(() => {
+  const { output, error } = useMemo<{ output: string; error: string | null }>(() => {
     if (!input) {
-      return "";
+      return { output: "", error: null };
     }
     try {
       if (mode === "base64") {
-        return direction === "encode" ? encodeBase64(input) : decodeBase64(input);
+        return {
+          output: direction === "encode" ? encodeBase64(input) : decodeBase64(input),
+          error: null,
+        };
       }
-      return direction === "encode" ? encodeURIComponent(input) : decodeURIComponent(input);
+      return {
+        output: direction === "encode" ? encodeURIComponent(input) : decodeURIComponent(input),
+        error: null,
+      };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
-      setError(
-        direction === "decode"
-          ? `解码失败：输入不是合法的 ${mode === "base64" ? "Base64" : "URL 编码"} 字符串`
-          : `编码失败：${message}`,
-      );
-      return "";
+      return {
+        output: "",
+        error:
+          direction === "decode"
+            ? `解码失败：输入不是合法的 ${mode === "base64" ? "Base64" : "URL 编码"} 字符串`
+            : `编码失败：${message}`,
+      };
     }
   }, [input, mode, direction]);
-
-  const resolvedError = input && !output ? (error ?? "无法处理该输入") : null;
 
   const swap = (): void => {
     if (!output) {
@@ -59,13 +63,11 @@ export function Base64CodecTool({ onNotify }: Base64CodecToolProps) {
     }
     setInput(output);
     setDirection((value) => (value === "encode" ? "decode" : "encode"));
-    setError(null);
     onNotify("已互换输入与输出");
   };
 
   const switchMode = (next: Mode): void => {
     setMode(next);
-    setError(null);
   };
 
   const modeLabel = mode === "base64" ? "Base64" : "URL 编码";
@@ -110,7 +112,6 @@ export function Base64CodecTool({ onNotify }: Base64CodecToolProps) {
               aria-checked={direction === value}
               onClick={() => {
                 setDirection(value);
-                setError(null);
               }}
               className={`h-7 rounded-md px-2.5 text-xs transition-colors ${
                 direction === value
@@ -152,7 +153,6 @@ export function Base64CodecTool({ onNotify }: Base64CodecToolProps) {
             value={input}
             onChange={(event) => {
               setInput(event.target.value);
-              setError(null);
             }}
             rows={8}
             spellCheck={false}
@@ -162,7 +162,7 @@ export function Base64CodecTool({ onNotify }: Base64CodecToolProps) {
           />
         </ToolFrame>
 
-        <ToolFrame title={outputLabel} error={resolvedError}>
+        <ToolFrame title={outputLabel} error={error}>
           <pre className="m-0 min-h-[200px] max-h-[360px] overflow-auto whitespace-pre-wrap break-all p-3 font-mono text-sm leading-6 text-[var(--text-primary)]">
             {output || <span className="text-[var(--text-muted)]">结果会显示在这里</span>}
           </pre>

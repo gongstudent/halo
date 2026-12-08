@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { ExternalLink, Star } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -35,20 +36,20 @@ export function toolIcon(iconName: string): LucideIcon {
   return ICONS[iconName] ?? Wrench;
 }
 
-export function ToolCard({ tool, starred, onOpen, onToggleStar }: ToolCardProps) {
+function ToolCardComponent({ tool, starred, onOpen, onToggleStar }: ToolCardProps) {
   const Icon = toolIcon(tool.iconName);
   const interactive = Boolean(tool.interactiveId);
 
   return (
     <article
-      className="group relative flex flex-col rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-5 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--border-hover)]"
+      className="group relative flex flex-col rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-5 transition-[transform,border-color,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-[var(--border-hover)]"
     >
       <button
         type="button"
         onClick={() => onToggleStar(tool)}
         aria-pressed={starred}
         aria-label={starred ? `取消收藏 ${tool.name}` : `收藏 ${tool.name}`}
-        className={`absolute top-3 right-3 inline-flex h-8 w-8 items-center justify-center rounded-full transition-all duration-150 active:scale-90 ${
+        className={`absolute top-3 right-3 inline-flex h-8 w-8 items-center justify-center rounded-full transition-[transform,color,opacity] duration-150 active:scale-90 ${
           starred
             ? "text-[var(--accent)]"
             : "text-[var(--text-muted)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-[var(--text-primary)]"
@@ -60,7 +61,7 @@ export function ToolCard({ tool, starred, onOpen, onToggleStar }: ToolCardProps)
       <button
         type="button"
         onClick={() => onOpen(tool)}
-        className="flex flex-1 flex-col text-left outline-none"
+        className="flex flex-1 flex-col text-left outline-none transition-transform duration-150 active:scale-[0.99]"
       >
         <div className="flex items-start justify-between gap-3">
           <span
@@ -80,7 +81,7 @@ export function ToolCard({ tool, starred, onOpen, onToggleStar }: ToolCardProps)
         <h3 className="mt-4 flex items-center gap-1.5 text-sm font-semibold tracking-tight text-[var(--text-primary)]">
           {tool.name}
           <ExternalLink
-            className="h-3 w-3 -translate-x-1 text-[var(--accent)] opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100"
+            className="h-3 w-3 -translate-x-1 text-[var(--accent)] opacity-0 transition-[transform,opacity] duration-150 group-hover:translate-x-0 group-hover:opacity-100"
             aria-hidden="true"
           />
         </h3>
@@ -96,5 +97,7 @@ export function ToolCard({ tool, starred, onOpen, onToggleStar }: ToolCardProps)
     </article>
   );
 }
+
+export const ToolCard = memo(ToolCardComponent);
 
 export default ToolCard;

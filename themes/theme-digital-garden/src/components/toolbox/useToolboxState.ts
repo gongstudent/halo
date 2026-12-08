@@ -24,11 +24,14 @@ export function useToolboxState(tools: readonly ToolItem[]) {
 
   const toggleStar = useCallback(
     (id: string): boolean => {
-      const next = isStarred(id) ? starred.filter((item) => item !== id) : [...starred, id];
-      setStarred(next);
-      return next.includes(id);
+      const wasStarred = starred.includes(id);
+      setStarred((prev) => {
+        const exists = prev.includes(id);
+        return exists ? prev.filter((item) => item !== id) : [...prev, id];
+      });
+      return !wasStarred;
     },
-    [isStarred, setStarred, starred],
+    [setStarred, starred],
   );
 
   const visible = useMemo(() => {

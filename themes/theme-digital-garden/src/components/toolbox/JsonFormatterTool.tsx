@@ -122,9 +122,15 @@ export function JsonFormatterTool({ onNotify }: JsonFormatterToolProps) {
   const [wrap, setWrap] = useState(false);
   const [result, setResult] = useState<ParseOutcome>(() => parse(JSON_SAMPLE, 2, false));
 
-  const lines = useMemo(() => source.split("\n"), [source]);
-  const errorLine = result.ok ? undefined : result.line;
+  const sourceLineCount = useMemo(() => source.split("\n").length, [source]);
   const lineCount = useMemo(() => result.output.split("\n").length, [result.output]);
+
+  // Keep the gutter to one text node. Rebuilding thousands of per-line <div>s on
+  // every keystroke is what made large pasted JSON stall while typing.
+  const lineNumbers = useMemo(
+    () => Array.from({ length: sourceLineCount }, (_, index) => index + 1).join("\n"),
+    [sourceLineCount],
+  );
 
   const run = (nextIndent: Indent, nextMinify: boolean, nextSource = source): void => {
     setIndent(nextIndent);
@@ -150,7 +156,7 @@ export function JsonFormatterTool({ onNotify }: JsonFormatterToolProps) {
     <div className="grid gap-4 md:grid-cols-2">
       <ToolFrame
         title="输入"
-        hint={`${lines.length} 行`}
+        hint={`${sourceLineCount} 行`}
         error={result.error}
         actions={
           <>
@@ -174,23 +180,12 @@ export function JsonFormatterTool({ onNotify }: JsonFormatterToolProps) {
         }
       >
         <div className="flex max-h-[420px] min-h-[260px] overflow-auto">
-          <div
+          <pre
             aria-hidden="true"
-            className="select-none border-r border-[var(--border-hairline)] bg-[var(--bg-card)]/60 py-3 pl-3 pr-2 text-right text-xs leading-6 text-[var(--text-muted)]"
+            className="m-0 shrink-0 select-none border-r border-[var(--border-hairline)] bg-[var(--bg-card)]/60 py-3 pr-2 pl-3 text-right font-mono text-sm leading-6 text-[var(--text-muted)]"
           >
-            {lines.map((_, index) => (
-              <div
-                key={index}
-                className={`font-mono-tabular px-1 ${
-                  errorLine === index + 1
-                    ? "rounded bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300"
-                    : ""
-                }`}
-              >
-                {index + 1}
-              </div>
-            ))}
-          </div>
+            {lineNumbers}
+          </pre>
           <textarea
             value={source}
             onChange={(event) => {

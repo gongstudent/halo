@@ -90,10 +90,7 @@ export function TimestampConverterTool({ onNotify }: TimestampConverterToolProps
   const stampNow = (
     <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3.5 py-3">
       <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-        <span className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-60" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
-        </span>
+        <span className="h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true" />
         实时时钟
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-sm tabular-nums text-[var(--text-primary)]">
