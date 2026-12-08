@@ -16,6 +16,19 @@ const DefaultResponsiveLayouts: DashboardResponsiveLayout = {
       },
     },
     {
+      i: "5cf3f7b1-c708-4e4a-9e06-0c2a774d1fb0",
+      x: 3,
+      y: 0,
+      w: 3,
+      h: 3,
+      minW: 2,
+      minH: 2,
+      id: "core:garden:memo:stats",
+      config: {
+        enable_animation: true,
+      },
+    },
+    {
       i: "96a9ac85-ec47-4c4b-bd02-184ee047f6a5",
       x: 6,
       y: 0,
@@ -73,6 +86,19 @@ const DefaultResponsiveLayouts: DashboardResponsiveLayout = {
       minW: 2,
       minH: 2,
       id: "core:post:stats",
+      config: {
+        enable_animation: true,
+      },
+    },
+    {
+      i: "b29f2e8f-bf4f-4118-8ea6-f3bcbc02c77d",
+      x: 2,
+      y: 0,
+      w: 2,
+      h: 3,
+      minW: 2,
+      minH: 2,
+      id: "core:garden:memo:stats",
       config: {
         enable_animation: true,
       },
@@ -140,6 +166,19 @@ const DefaultResponsiveLayouts: DashboardResponsiveLayout = {
       },
     },
     {
+      i: "cd602268-6f89-46a3-a3a0-87056c3b382a",
+      x: 2,
+      y: 0,
+      w: 2,
+      h: 3,
+      minW: 2,
+      minH: 2,
+      id: "core:garden:memo:stats",
+      config: {
+        enable_animation: true,
+      },
+    },
+    {
       i: "90b458dc-679e-4b59-b0a9-86b02cf6ae59",
       x: 0,
       y: 3,
@@ -202,6 +241,19 @@ const DefaultResponsiveLayouts: DashboardResponsiveLayout = {
       },
     },
     {
+      i: "c7cd66c4-9804-4c5f-b64d-fcd0ae2ec0ae",
+      x: 3,
+      y: 0,
+      w: 3,
+      h: 3,
+      minW: 2,
+      minH: 2,
+      id: "core:garden:memo:stats",
+      config: {
+        enable_animation: true,
+      },
+    },
+    {
       i: "31a29ecc-e2d6-449c-9850-994e2fd6d9c6",
       x: 6,
       y: 0,
@@ -259,6 +311,19 @@ const DefaultResponsiveLayouts: DashboardResponsiveLayout = {
       minW: 2,
       minH: 2,
       id: "core:post:stats",
+      config: {
+        enable_animation: true,
+      },
+    },
+    {
+      i: "2ee95ef0-08c2-4e92-a58a-e00d30f6ea55",
+      x: 3,
+      y: 0,
+      w: 3,
+      h: 3,
+      minW: 2,
+      minH: 2,
+      id: "core:garden:memo:stats",
       config: {
         enable_animation: true,
       },

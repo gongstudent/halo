@@ -8,6 +8,7 @@ import QuickActionWidget from "./presets/core/quick-action/QuickActionWidget.vue
 import StackWidget from "./presets/core/stack/StackWidget.vue";
 import UpvotesStatsWidget from "./presets/core/upvotes-stats/UpvotesStatsWidget.vue";
 import ViewsStatsWidget from "./presets/core/view-stats/ViewsStatsWidget.vue";
+import MemoStatsWidget from "./presets/garden/MemoStatsWidget.vue";
 import PostStatsWidget from "./presets/posts/PostStatsWidget.vue";
 import RecentPublishedWidget from "./presets/posts/RecentPublishedWidget.vue";
 import SinglePageStatsWidget from "./presets/single-pages/SinglePageStatsWidget.vue";
@@ -35,6 +36,30 @@ export const internalWidgetDefinitions: DashboardWidgetDefinition[] = [
       minH: 2,
       minW: 2,
     },
+  },
+  {
+    id: "core:garden:memo:stats",
+    component: markRaw(MemoStatsWidget),
+    group: /* @x18n-key */ "core.dashboard.widgets.groups.garden",
+    configFormKitSchema: () => [
+      {
+        $formkit: "checkbox",
+        label: i18n.global.t(
+          "core.dashboard.widgets.common_form.fields.enable_animation.label"
+        ),
+        name: "enable_animation",
+      },
+    ],
+    defaultConfig: {
+      enable_animation: true,
+    },
+    defaultSize: {
+      w: 3,
+      h: 3,
+      minH: 2,
+      minW: 2,
+    },
+    permissions: ["*"],
   },
   {
     id: "core:post:recent-published",
