@@ -1,0 +1,51 @@
+apiVersion: v1alpha1
+kind: Setting
+metadata:
+  name: theme-digital-garden-setting
+spec:
+  forms:
+    - group: profile
+      label: 博主信息与状态
+      formSchema:
+        - $formkit: text
+          name: author_name
+          label: 博主昵称
+          value: "林屿 · LinYu"
+        - $formkit: text
+          name: tagline
+          label: 一句话定位
+          value: "全栈工程师 / 数字花园主理人，记录架构实践与日常折腾"
+        - $formkit: text
+          name: status_text
+          label: 当前状态胶囊文案
+          value: "正在南京写代码 · 打磨个人数字花园"
+        - $formkit: text
+          name: avatar
+          label: 头像 URL（留空使用内置极简 SVG 头像）
+          value: ""
+        - $formkit: text
+          name: github_url
+          label: GitHub 主页
+          value: "https://github.com/gongstudent"
+        - $formkit: text
+          name: email
+          label: 联系邮箱
+          value: "hello@digital-garden.dev"
+        - $formkit: text
+          name: site_start_date
+          label: 建站日期（YYYY-MM-DD，用于计算运行天数）
+          value: "2024-03-18"
+    - group: appearance
+      label: 视觉与主题
+      formSchema:
+        - $formkit: select
+          name: default_theme
+          label: 默认色彩模式
+          value: "system"
+          options:
+            - label: 跟随系统
+              value: "system"
+            - label: 浅色（温润纸感）
+              value: "light"
+            - label: 深色（深邃炭黑）
+              value: "dark"

@@ -122,18 +122,38 @@
 | 前端 Lint      | `pnpm -C ui lint`                                                                | 通过（8/8 tasks，0 warnings）                                     |
 | 前端单元测试       | `pnpm -C ui test:unit`                                                           | 通过（12/12 tasks）                                              |
 | 前端生产构建       | `pnpm -C ui build`                                                               | 通过（8/8 tasks，生成 `ui/build/dist/ui/console.html`，无 `uc.html`） |
-| 后端全量测试       | Docker `eclipse-temurin:21-jdk`: `./gradlew :application:test -x :ui:doBuild`    | 通过（437 个测试套件，2557 个用例：0 failures, 0 errors, 3 skipped）       |
-| 后端可执行包       | Docker `eclipse-temurin:21-jdk`: `./gradlew :application:bootJar -x :ui:doBuild` | 通过（产出 `application/build/libs/*.jar`）                        |
+| 主题前端构建       | `themes/theme-digital-garden`: `npm run build`                                   | 通过（`tsc --noEmit && vite build`，产出 `templates/assets/main.{css,js}`） |
+| 后端格式与全量测试   | Docker `eclipse-temurin:21-jdk`: `./gradlew :application:spotlessJavaCheck :application:test :application:bootJar -x :ui:doBuild` | 通过（2571 个用例：0 failures, 0 errors, 3 skipped，含 14 个 Garden 测试） |
 | 实时容器 HTTP 验证 | 容器 `personal-blog-preview`（端口 `18090:8090`，数据卷 `personal-blog-data`）             | 全部通过（见下）                                                     |
 
-实时接口验证详情（已完成站点初始化 `admin` / `Admin123456!` 并发布示例文章）：
-- **公开前台开放性**：未登录访问 `/` 与 `/apis/api.content.halo.run/v1alpha1/posts` 均返回 `200 OK`，页面不含 `/signup` 或 `/uc` 入口。
+实时接口验证详情（已完成站点初始化 `admin` / `Admin123456!`、启动自动播种并激活 `theme-digital-garden` v1.0.2）：
+- **公开前台开放性**：未登录访问 `/`、`/apis/api.content.halo.run/v1alpha1/posts` 与数字花园公开接口（`/apis/api.garden.halo.run/v1alpha1/{memos,bookmarks,profile}`）均返回 `200 OK`，`POST /apis/api.garden.halo.run/v1alpha1/memos/{name}/reactions` 匿名点赞正常计数；页面不含 `/signup` 或 `/uc` 入口。
 - **已裁剪路由收敛**：`/signup`、`/password-reset/email`、`/login/impersonate` 均返回 `404`；`/uc` HTML 请求 `302` 重定向至 `/console`，JSON 请求返回 `404`。
-- **后台鉴权与插件接口**：未登录访问 `/console`（HTML）`302` 跳转至 `/login`，未登录请求 `/apis/api.console.halo.run/v1alpha1/plugins` 返回 `401`；管理员登录后 `/console`、`/apis/api.console.halo.run/v1alpha1/plugins`、`/apis/uc.api.halo.run/v1alpha1/users/-` 以及文章/分类/标签/主题/评论/附件接口均返回 `200 OK`，容器日志无异常报错。
+- **后台鉴权、管理台与插件接口**：未登录访问 `/console`（HTML）与 `/apis/api.console.halo.run/v1alpha1/garden/memos` 均 `302` 跳转至 `/login`；管理员登录后 `/console/garden/{memos,bookmarks,profile}` 页面正常渲染，后台增删改查实时同步至前台展示，容器日志无异常报错。
 
 ---
 
-## 5. 接手方本地预览与后续事项
+## 5. 数字花园前台主题与前后端扩展模块（`theme-digital-garden` + `garden`）
+
+- **设计规范（`.stitch/`）**：
+  - [DESIGN.md](.stitch/DESIGN.md)、[SITE.md](.stitch/SITE.md)：Swiss Minimalist + 1px Hairline Bento Grid（浅 `#FAFAFA`/`#FFFFFF`、深 `#09090B`/`#111113`、冷翠绿 `#10B981`、`Inter` + `JetBrains Mono` `tabular-nums`）。
+- **Halo 2.x 前台主题（`themes/theme-digital-garden/`）**：
+  - 基于 Vite + React 19 + TailwindCSS v4 + Lucide Icons，完整覆盖首页 Bento、文章列表与详情阅读（TOC / 代码高亮复制 / Callout / 图片灯箱 / 喜欢计数）、本地交互工具箱（JSON 格式化校验、时间戳转换、Prompt 拼接、Base64/URL 编解码）、碎碎念时间轴与热力图、书签导航及关于页。
+  - 通过 [useGardenData.ts](themes/theme-digital-garden/src/hooks/useGardenData.ts) 对接后端 `/apis/api.garden.halo.run/v1alpha1/{memos,bookmarks,profile}` 及点赞接口，并提供本地 Mock 离线兜底；[layout.html](themes/theme-digital-garden/templates/layout.html) 使用 `?v=${theme.spec.version}` 进行资源缓存破坏。
+  - 主题构建与打包上传步骤：
+    ```bash
+    cd themes/theme-digital-garden && npm ci && npm run build
+    # 将 theme.yaml、settings.yaml 与 templates/ 打包为 zip 后在 /console「外观 -> 主题」上传升级
+    ```
+- **后端扩展模型与接口（`application/src/main/java/run/halo/app/garden/`）**：
+  - 自定义扩展模型 `GardenMemo`、`GardenBookmark`、`GardenProfile`（于 [SchemeInitializer.java](application/src/main/java/run/halo/app/infra/SchemeInitializer.java) 注册，首次启动由 [GardenDataInitializer.java](application/src/main/java/run/halo/app/garden/GardenDataInitializer.java) 自动播种示例数据）。
+  - [GardenPublicEndpoint.java](application/src/main/java/run/halo/app/garden/endpoint/GardenPublicEndpoint.java)（`/apis/api.garden.halo.run/v1alpha1/...`，在 [role-template-anonymous.yaml](application/src/main/resources/extensions/role-template-anonymous.yaml) 开放匿名访问）与 [GardenConsoleEndpoint.java](application/src/main/java/run/halo/app/garden/endpoint/GardenConsoleEndpoint.java)（`/apis/api.console.halo.run/v1alpha1/garden/...`，需管理员鉴权）。
+- **管理台适配（`ui/console-src/modules/garden/`）**：
+  - 在 `/console` 侧边栏新增「数字花园」分组，包含 `Memos`（`/console/garden/memos`）、`Bookmarks`（`/console/garden/bookmarks`）和 `Garden & Toolbox`（`/console/garden/profile`），配套四语种国际化键。
+
+---
+
+## 6. 接手方本地预览与后续事项
 
 - **当前机器实时预览容器**：
   - 前台地址：`http://127.0.0.1:18090`
@@ -141,7 +161,7 @@
   - 验证期测试账号：`admin` / `Admin123456!`（部署到 Ubuntu 生产环境时请重新初始化并使用强密码）
   - 停止/清理预览容器：`docker rm -f personal-blog-preview && docker volume rm personal-blog-data`
 - **接手后续建议**：
-  1. **主题定制**：可在 `/console` 的「外观 -> 主题」安装或上传自定义个人博客主题，或直接修改默认主题模板。
+  1. **数字花园内容维护**：登录后可在 `/console` 左侧「数字花园」维护个人资料、当下焦点（Now）、工具箱条目、技术栈、装备、时间线、友链、碎碎念与导航书签；可在「外观 -> 主题」直接管理 `Digital Garden` 主题。
   2. **插件扩展**：可在 `/console` 的「系统 -> 插件」直接上传 `.jar` 插件包进行功能扩展（插件系统已完整保留）。
   3. **生产数据与外部数据库**：当前默认使用内置 H2（持久化在 `/root/.halo2`）；如在 Ubuntu + 1Panel 生产环境流量较高，建议在 1Panel 启动 PostgreSQL/MySQL 并通过环境变量切换数据源。
 

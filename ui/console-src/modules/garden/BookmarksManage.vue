@@ -42,6 +42,7 @@ const saving = ref(false);
 const tagsText = ref("");
 const groupOrderText = ref("0");
 const orderText = ref("0");
+const failedFavicons = ref<Record<string, boolean>>({});
 
 const { data, isLoading, isFetching, refetch } = useQuery({
   queryKey: ["garden-bookmarks"],
@@ -388,16 +389,24 @@ function updateGroupDefaults() {
             >
               <div class="flex min-w-0 items-start gap-3">
                 <img
-                  v-if="bookmark.spec.faviconUrl"
+                  v-if="
+                    bookmark.spec.faviconUrl &&
+                    !failedFavicons[bookmark.metadata.name || bookmark.spec.url]
+                  "
                   :src="bookmark.spec.faviconUrl"
                   alt=""
-                  class="mt-0.5 h-5 w-5 shrink-0 rounded"
+                  class="bg-surface mt-0.5 h-5 w-5 shrink-0 rounded object-contain p-0.5"
                   loading="lazy"
                   referrerpolicy="no-referrer"
+                  @error="
+                    failedFavicons[
+                      bookmark.metadata.name || bookmark.spec.url
+                    ] = true
+                  "
                 />
                 <div
                   v-else
-                  class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded bg-gray-100 text-[10px] text-gray-500 dark:bg-gray-800"
+                  class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded bg-emerald-50 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
                 >
                   {{ bookmark.spec.name.slice(0, 1).toUpperCase() }}
                 </div>

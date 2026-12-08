@@ -1,0 +1,133 @@
+export type RouteView =
+  | "home"
+  | "articles"
+  | "article"
+  | "toolbox"
+  | "memos"
+  | "navigation"
+  | "about";
+
+export type ThemeMode = "light" | "dark" | "system";
+
+export interface HaloInitialContext {
+  readonly routeHint: RouteView;
+  readonly slug?: string;
+  readonly siteTitle: string;
+  readonly siteSubtitle: string;
+  readonly siteLogo?: string;
+  readonly authorName: string;
+  readonly tagline: string;
+  readonly statusText: string;
+  readonly avatar?: string;
+  readonly githubUrl: string;
+  readonly email: string;
+  readonly siteStartDate: string;
+  readonly defaultTheme: ThemeMode;
+  readonly activePost?: ArticleItem;
+}
+
+export interface ArticleItem {
+  readonly id: string;
+  readonly slug: string;
+  readonly title: string;
+  readonly summary: string;
+  readonly category: "技术实战" | "架构思考" | "折腾笔记" | string;
+  readonly tags: readonly string[];
+  readonly publishedAt: string; // YYYY-MM-DD
+  readonly readMinutes: number;
+  readonly featured?: boolean;
+  readonly contentMarkdown?: string;
+  readonly contentHtml?: string;
+  readonly source: "halo" | "garden";
+  readonly permalink?: string;
+}
+
+export interface ToolItem {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  readonly category: "开发调试" | "文本处理" | "效率换算" | "AI 辅助";
+  readonly iconName: string;
+  readonly interactiveId?: "json-formatter" | "timestamp-converter" | "prompt-builder" | "base64-codec";
+  readonly badge?: string;
+}
+
+export interface MemoReaction {
+  readonly emoji: "👍" | "💡" | "🔥";
+  readonly count: number;
+}
+
+export interface MemoItem {
+  readonly id: string;
+  readonly content: string;
+  readonly tags: readonly string[];
+  readonly createdAt: string; // YYYY-MM-DD HH:mm
+  readonly device: string;
+  readonly location: string;
+  readonly images?: readonly string[];
+  readonly reactions: readonly MemoReaction[];
+}
+
+export interface BookmarkItem {
+  readonly id: string;
+  readonly name: string;
+  readonly url: string;
+  readonly comment: string;
+  readonly tags: readonly string[];
+  readonly faviconUrl?: string;
+}
+
+export interface BookmarkGroup {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly items: readonly BookmarkItem[];
+}
+
+export interface NowItem {
+  readonly label: string;
+  readonly title: string;
+  readonly status: string;
+  readonly progress: number;
+}
+
+export interface TechStackGroup {
+  readonly title: string;
+  readonly items: readonly {
+    readonly name: string;
+    readonly note: string;
+  }[];
+}
+
+export interface UsesCategory {
+  readonly id: string;
+  readonly title: string;
+  readonly items: readonly {
+    readonly name: string;
+    readonly spec: string;
+  }[];
+}
+
+export interface TimelineEvent {
+  readonly year: string;
+  readonly title: string;
+  readonly description: string;
+}
+
+export interface FriendLink {
+  readonly name: string;
+  readonly url: string;
+  readonly bio: string;
+}
+
+export interface ToastMessage {
+  readonly id: string;
+  readonly text: string;
+}
+
+export interface HeatmapDay {
+  readonly date: string; // YYYY-MM-DD
+  readonly count: number;
+  readonly articles: number;
+  readonly memos: number;
+}

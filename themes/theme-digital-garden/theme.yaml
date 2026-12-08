@@ -1,0 +1,16 @@
+apiVersion: theme.halo.run/v1alpha1
+kind: Theme
+metadata:
+  name: theme-digital-garden
+spec:
+  displayName: Digital Garden
+  author:
+    name: gongstudent
+    website: https://github.com/gongstudent/halo
+  description: 现代极简（Swiss Minimalist）与 Bento Grid 结合的个人技术与生活数字花园主题，支持无缝明暗切换、全局 ⌘K 命令面板、文章阅读体验、在线工具箱、碎碎念时间轴、策展书签导航与 Bento 关于页。
+  homepage: https://github.com/gongstudent/halo
+  repo: https://github.com/gongstudent/halo.git
+  settingName: theme-digital-garden-setting
+  configMapName: theme-digital-garden-config
+  version: "1.0.2"
+  requires: ">=2.26.0"

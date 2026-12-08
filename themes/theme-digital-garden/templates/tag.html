@@ -1,0 +1,28 @@
+<!doctype html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: html(head = ~{::head}, content = ~{::body})}"
+>
+  <head>
+    <title th:text="|${tag.spec.displayName} - ${site.title}|"></title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script id="halo-initial-context" type="application/json" th:inline="javascript">
+      {
+        "routeHint": "articles",
+        "siteTitle": /*[[${site.title ?: '数字花园'}]]*/ "数字花园",
+        "siteSubtitle": /*[[${site.subtitle ?: ''}]]*/ "",
+        "siteLogo": /*[[${site.logo ?: ''}]]*/ "",
+        "authorName": /*[[${theme.config?.profile?.author_name ?: '林屿 · LinYu'}]]*/ "林屿 · LinYu",
+        "tagline": /*[[${theme.config?.profile?.tagline ?: ''}]]*/ "",
+        "statusText": /*[[${theme.config?.profile?.status_text ?: ''}]]*/ "",
+        "avatar": /*[[${theme.config?.profile?.avatar ?: ''}]]*/ "",
+        "githubUrl": /*[[${theme.config?.profile?.github_url ?: 'https://github.com'}]]*/ "https://github.com",
+        "email": /*[[${theme.config?.profile?.email ?: ''}]]*/ "",
+        "siteStartDate": /*[[${theme.config?.profile?.site_start_date ?: '2024-01-01'}]]*/ "2024-01-01",
+        "defaultTheme": /*[[${theme.config?.appearance?.default_theme ?: 'system'}]]*/ "system"
+      }
+    </script>
+  </body>
+</html>

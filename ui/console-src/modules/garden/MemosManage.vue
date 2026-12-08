@@ -22,6 +22,9 @@ import { useQuery } from "@tanstack/vue-query";
 import { cloneDeep } from "es-toolkit";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import IconFireLine from "~icons/ri/fire-line";
+import IconLightbulbLine from "~icons/ri/lightbulb-line";
+import IconThumbUpLine from "~icons/ri/thumb-up-line";
 import SubmitButton from "@/components/button/SubmitButton.vue";
 import { gardenApi } from "./api";
 import { emptyMemo, type GardenMemo } from "./types";
@@ -329,11 +332,20 @@ function splitLines(value: string) {
             </div>
             <div class="flex shrink-0 items-center gap-3">
               <div
-                class="flex items-center gap-2 rounded-md border border-gray-200 px-3 py-1.5 text-xs text-gray-600 dark:border-gray-800 dark:text-gray-400"
+                class="flex items-center gap-2.5 rounded-md border border-gray-200 px-3 py-1.5 text-xs text-gray-600 tabular-nums dark:border-gray-800 dark:text-gray-400"
               >
-                <span>👍 {{ memo.spec.thumbsUp || 0 }}</span>
-                <span>💡 {{ memo.spec.idea || 0 }}</span>
-                <span>🔥 {{ memo.spec.fire || 0 }}</span>
+                <span class="inline-flex items-center gap-1">
+                  <IconThumbUpLine class="h-3.5 w-3.5" />
+                  {{ memo.spec.thumbsUp || 0 }}
+                </span>
+                <span class="inline-flex items-center gap-1">
+                  <IconLightbulbLine class="h-3.5 w-3.5" />
+                  {{ memo.spec.idea || 0 }}
+                </span>
+                <span class="inline-flex items-center gap-1">
+                  <IconFireLine class="h-3.5 w-3.5" />
+                  {{ memo.spec.fire || 0 }}
+                </span>
               </div>
               <VButton size="sm" @click="openEditor(memo)">
                 <template #icon><IconRiPencilFill /></template>
