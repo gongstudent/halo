@@ -12,18 +12,23 @@ export const coreMenuGroups: MenuGroupType[] = [
     priority: 1,
   },
   {
+    id: "garden",
+    name: /* @x18n-key */ "core.sidebar.menu.groups.garden",
+    priority: 2,
+  },
+  {
     id: "interface",
     name: /* @x18n-key */ "core.sidebar.menu.groups.interface",
-    priority: 2,
+    priority: 3,
   },
   {
     id: "system",
     name: /* @x18n-key */ "core.sidebar.menu.groups.system",
-    priority: 3,
+    priority: 4,
   },
   {
     id: "tool",
     name: /* @x18n-key */ "core.sidebar.menu.groups.tool",
-    priority: 4,
+    priority: 5,
   },
 ];

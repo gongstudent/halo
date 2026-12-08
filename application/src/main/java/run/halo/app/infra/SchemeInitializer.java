@@ -36,6 +36,9 @@ import run.halo.app.core.extension.notification.Notification.NotificationSpec;
 import run.halo.app.core.extension.notification.Subscription.InterestReason;
 import run.halo.app.extension.*;
 import run.halo.app.extension.index.IndexSpecs;
+import run.halo.app.garden.extension.GardenBookmark;
+import run.halo.app.garden.extension.GardenMemo;
+import run.halo.app.garden.extension.GardenProfile;
 import run.halo.app.infra.utils.JacksonUtils;
 import run.halo.app.migration.Backup;
 import run.halo.app.plugin.extensionpoint.ExtensionDefinition;
@@ -138,6 +141,9 @@ class SchemeInitializer implements SmartLifecycle {
                                         .orElse(null))));
         schemeManager.register(ConfigMap.class);
         schemeManager.register(Secret.class);
+        schemeManager.register(GardenMemo.class);
+        schemeManager.register(GardenBookmark.class);
+        schemeManager.register(GardenProfile.class);
         schemeManager.register(Theme.class);
         schemeManager.register(Menu.class);
         schemeManager.register(MenuItem.class, indexSpecs -> {

@@ -21,6 +21,12 @@ rules:
     verbs: ["get"]
   - nonResourceURLs: ["/apis/api.halo.run/v1alpha1/trackers/*"]
     verbs: ["create"]
+  - apiGroups: ["api.garden.halo.run"]
+    resources: ["memos", "bookmarks", "profile"]
+    verbs: ["get", "list"]
+  - apiGroups: ["api.garden.halo.run"]
+    resources: ["memos/reactions"]
+    verbs: ["create"]
   - nonResourceURLs:
       [
         "/actuator/globalinfo",
