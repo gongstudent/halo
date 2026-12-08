@@ -18,7 +18,7 @@ import {
   VSpace,
   VTag,
 } from "@halo-dev/components";
-import { useQuery } from "@tanstack/vue-query";
+import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import { cloneDeep } from "es-toolkit";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
@@ -30,6 +30,7 @@ import { gardenApi } from "./api";
 import { emptyMemo, type GardenMemo } from "./types";
 
 const { t } = useI18n();
+const queryClient = useQueryClient();
 const editingMemo = ref<GardenMemo>();
 const editingModalVisible = ref(false);
 const formState = ref<GardenMemo>(emptyMemo());
@@ -42,19 +43,21 @@ const { data, isLoading, isFetching, refetch } = useQuery({
   queryKey: ["garden-memos"],
   queryFn: async () => (await gardenApi.listMemos()).data,
   refetchInterval(data) {
-    return data?.items.some((memo) => memo.metadata.deletionTimestamp)
+    return Array.isArray(data?.items) &&
+      data.items.some((memo) => memo.metadata.deletionTimestamp)
       ? 1000
       : false;
   },
 });
 
-const memos = computed(() =>
-  [...(data.value?.items || [])].sort(
+const memos = computed(() => {
+  const items = Array.isArray(data.value?.items) ? data.value.items : [];
+  return [...items].sort(
     (left, right) =>
       new Date(right.spec.publishedAt || 0).getTime() -
       new Date(left.spec.publishedAt || 0).getTime()
-  )
-);
+  );
+});
 
 function openEditor(memo?: GardenMemo) {
   editingMemo.value = memo;
@@ -93,6 +96,9 @@ async function saveMemo() {
       await gardenApi.createMemo(formState.value);
     }
     await refetch();
+    await queryClient.invalidateQueries({
+      queryKey: ["widget-garden-memo-count"],
+    });
     Toast.success(t("core.common.toast.save_success"));
     closeEditor();
   } catch (error) {
@@ -114,6 +120,9 @@ function deleteMemo(memo: GardenMemo) {
         await gardenApi.deleteMemo(memo.metadata.name || "");
         Toast.success(t("core.common.toast.delete_success"));
         await refetch();
+        await queryClient.invalidateQueries({
+          queryKey: ["widget-garden-memo-count"],
+        });
       } catch (error) {
         console.error("Failed to delete garden memo", error);
         Toast.error(t("core.garden.operations.delete_failed"));

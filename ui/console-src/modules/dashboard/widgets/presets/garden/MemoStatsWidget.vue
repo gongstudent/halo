@@ -12,10 +12,10 @@ defineProps<{
 }>();
 
 const { data: total } = useQuery({
-  queryKey: ["garden-memos"],
+  queryKey: ["widget-garden-memo-count"],
   queryFn: async () => {
     const { data } = await gardenApi.listMemos();
-    return data.total ?? data.items?.length ?? 0;
+    return data?.total ?? (Array.isArray(data?.items) ? data.items.length : 0);
   },
 });
 </script>

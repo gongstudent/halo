@@ -48,7 +48,8 @@ const { data, isLoading, isFetching, refetch } = useQuery({
   queryKey: ["garden-bookmarks"],
   queryFn: async () => (await gardenApi.listBookmarks()).data,
   refetchInterval(data) {
-    return data?.items.some((bookmark) => bookmark.metadata.deletionTimestamp)
+    return Array.isArray(data?.items) &&
+      data.items.some((bookmark) => bookmark.metadata.deletionTimestamp)
       ? 1000
       : false;
   },
@@ -56,7 +57,8 @@ const { data, isLoading, isFetching, refetch } = useQuery({
 
 const groups = computed<BookmarkGroup[]>(() => {
   const result = new Map<string, BookmarkGroup>();
-  for (const bookmark of data.value?.items || []) {
+  const items = Array.isArray(data.value?.items) ? data.value.items : [];
+  for (const bookmark of items) {
     const groupId = bookmark.spec.groupId || "uncategorized";
     if (!result.has(groupId)) {
       result.set(groupId, {

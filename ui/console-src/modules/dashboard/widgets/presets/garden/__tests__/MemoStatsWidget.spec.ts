@@ -39,6 +39,12 @@ async function mountWidget(enableAnimation: boolean) {
     defaultOptions: { queries: { retry: false } },
   });
 
+  // Simulate the old MemosManage cache being present before the widget mounts.
+  queryClient.setQueryData(["garden-memos"], {
+    items: [{}, {}],
+    total: 2,
+  });
+
   const wrapper = mount(MemoStatsWidget, {
     props: {
       config: {
@@ -86,6 +92,11 @@ it("renders the title and an animated memo count", async () => {
     }
   );
   expect(listMemos).toHaveBeenCalledTimes(1);
+  expect(queryClient.getQueryData(["widget-garden-memo-count"])).toBe(42);
+  expect(queryClient.getQueryData(["garden-memos"])).toEqual({
+    items: [{}, {}],
+    total: 2,
+  });
 
   wrapper.unmount();
   queryClient.clear();
