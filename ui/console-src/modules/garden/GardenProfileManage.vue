@@ -355,13 +355,18 @@ function removeNowItem(index: number) {
                         label: $t('core.garden.profile.tools.interactive.none'),
                         value: '',
                       },
-                      { label: 'JSON Formatter', value: 'json-formatter' },
                       {
-                        label: 'Timestamp Converter',
-                        value: 'timestamp-converter',
+                        label: 'JSON 格式化 (JSON Formatter)',
+                        value: 'json-formatter',
                       },
-                      { label: 'Prompt Builder', value: 'prompt-builder' },
-                      { label: 'Base64 Codec', value: 'base64-codec' },
+                      {
+                        label: 'AI 接口测活 (LLM Health Check)',
+                        value: 'llm-health-check',
+                      },
+                      {
+                        label: 'JSON / 文本 Diff 对比 (JSON & Text Diff)',
+                        value: 'text-diff',
+                      },
                     ]"
                   />
                   <FormKit

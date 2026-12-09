@@ -38,6 +38,13 @@ export function ToolboxPage({ tools = MOCK_TOOLS, onShowToast, initialToolId }: 
     [state, tools],
   );
 
+  const visibleCategories = useMemo(() => {
+    const presentCategories = new Set(tools.map((tool) => tool.category));
+    return TOOL_CATEGORIES.filter(
+      (item) => item === "全部" || presentCategories.has(item),
+    );
+  }, [tools]);
+
   const handleToggleStar = useCallback(
     (tool: ToolItem) => {
       const nowStarred = state.toggleStar(tool.id);
@@ -99,7 +106,7 @@ export function ToolboxPage({ tools = MOCK_TOOLS, onShowToast, initialToolId }: 
             aria-label="工具分类"
             className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] lg:pb-0 [&::-webkit-scrollbar]:hidden"
           >
-            {TOOL_CATEGORIES.map((item) => {
+            {visibleCategories.map((item) => {
               const active = state.category === item;
               return (
                 <button

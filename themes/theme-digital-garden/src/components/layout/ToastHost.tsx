@@ -10,7 +10,7 @@ export function ToastHost({ toasts }: ToastHostProps) {
   }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[90] flex justify-center px-4 md:bottom-8">
+    <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[110] flex justify-center px-4 md:bottom-8">
       {toasts.map((toast) => (
         <div
           key={toast.id}

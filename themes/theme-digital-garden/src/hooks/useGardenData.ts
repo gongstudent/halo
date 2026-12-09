@@ -60,9 +60,8 @@ const VALID_TOOL_CATEGORIES = new Set<ToolItem["category"]>([
 
 const VALID_INTERACTIVE_IDS = new Set<NonNullable<ToolItem["interactiveId"]>>([
   "json-formatter",
-  "timestamp-converter",
-  "prompt-builder",
-  "base64-codec",
+  "llm-health-check",
+  "text-diff",
 ]);
 
 function normalizeReactions(raw: unknown): readonly MemoReaction[] {

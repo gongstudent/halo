@@ -2,7 +2,13 @@ package run.halo.app.garden;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationListener;
@@ -21,6 +27,19 @@ import run.halo.app.garden.extension.GardenProfile;
 @Component
 public class GardenDataInitializer implements ApplicationListener<ApplicationReadyEvent> {
 
+    static final String BUILT_IN_TOOLS_VERSION_ANNOTATION = "garden.halo.run/built-in-tools-version";
+    static final String BUILT_IN_TOOLS_VERSION = "4";
+    private static final Set<String> RETIRED_BUILT_IN_TOOL_IDS = Set.of(
+            "timestamp-converter",
+            "prompt-builder",
+            "base64-codec",
+            "markdown-table",
+            "color-palette",
+            "token-estimator",
+            "regex-tester",
+            "jwt-decoder",
+            "uuid-hash-generator");
+
     private final ReactiveExtensionClient client;
 
     public GardenDataInitializer(ReactiveExtensionClient client) {
@@ -29,11 +48,47 @@ public class GardenDataInitializer implements ApplicationListener<ApplicationRea
 
     @Override
     public void onApplicationEvent(ApplicationReadyEvent event) {
-        seedIfEmpty(GardenProfile.class, this::seedProfile)
+        seedGardenProfile()
                 .then(seedIfEmpty(GardenMemo.class, this::seedMemos))
                 .then(seedIfEmpty(GardenBookmark.class, this::seedBookmarks))
                 .doOnError(error -> log.error("Failed to seed Digital Garden default data", error))
                 .subscribe();
+    }
+
+    private Mono<Void> seedGardenProfile() {
+        return client.countBy(GardenProfile.class, new ListOptions())
+                .flatMap(count -> count == 0 ? seedProfile() : upgradeBuiltInTools());
+    }
+
+    private Mono<Void> upgradeBuiltInTools() {
+        return client.fetch(GardenProfile.class, GardenProfile.DEFAULT_NAME)
+                .filter(profile -> !BUILT_IN_TOOLS_VERSION.equals(
+                        profile.getMetadata().getAnnotations() == null
+                                ? null
+                                : profile.getMetadata().getAnnotations().get(BUILT_IN_TOOLS_VERSION_ANNOTATION)))
+                .flatMap(profile -> {
+                    var spec = profile.getSpec();
+                    if (spec.getTools() == null) {
+                        spec.setTools(new ArrayList<>());
+                    }
+                    var existingToolIds = new HashSet<String>();
+                    var upgradedTools = spec.getTools().stream()
+                            .filter(tool -> !RETIRED_BUILT_IN_TOOL_IDS.contains(tool.getId()))
+                            .filter(tool -> tool.getId() == null || existingToolIds.add(tool.getId()))
+                            .collect(Collectors.toCollection(ArrayList::new));
+                    newBuiltInTools().stream()
+                            .filter(tool -> !existingToolIds.contains(tool.getId()))
+                            .forEach(upgradedTools::add);
+                    spec.setTools(upgradedTools);
+                    if (profile.getMetadata().getAnnotations() == null) {
+                        profile.getMetadata().setAnnotations(new HashMap<>());
+                    }
+                    profile.getMetadata()
+                            .getAnnotations()
+                            .put(BUILT_IN_TOOLS_VERSION_ANNOTATION, BUILT_IN_TOOLS_VERSION);
+                    return client.update(profile);
+                })
+                .then();
     }
 
     private <E extends Extension> Mono<Void> seedIfEmpty(Class<E> type, java.util.function.Supplier<Flux<E>> producer) {
@@ -42,8 +97,8 @@ public class GardenDataInitializer implements ApplicationListener<ApplicationRea
                         count == 0 ? producer.get().flatMap(client::create).then() : Mono.empty());
     }
 
-    private Flux<GardenProfile> seedProfile() {
-        return Flux.just(profile());
+    private Mono<Void> seedProfile() {
+        return client.create(profile()).then();
     }
 
     private Flux<GardenMemo> seedMemos() {
@@ -342,6 +397,7 @@ public class GardenDataInitializer implements ApplicationListener<ApplicationRea
     static GardenProfile profile() {
         var metadata = new Metadata();
         metadata.setName(GardenProfile.DEFAULT_NAME);
+        metadata.setAnnotations(Map.of(BUILT_IN_TOOLS_VERSION_ANNOTATION, BUILT_IN_TOOLS_VERSION));
         var spec = new GardenProfile.Spec();
         spec.setAuthorName("林间码农");
         spec.setTagline("把代码、文字和生活种成一座数字花园");
@@ -352,20 +408,7 @@ public class GardenDataInitializer implements ApplicationListener<ApplicationRea
         spec.setEmail("hello@example.com");
         spec.setSiteStartDate("2023-04-18");
 
-        spec.setTools(List.of(
-                tool("json-formatter", "JSON 格式化", "格式化、压缩和校验 JSON 数据。", "开发调试", "Braces", "json-formatter", "常用"),
-                tool("timestamp-converter", "时间戳转换", "在时间戳与本地时间之间快速转换。", "效率换算", "Clock", "timestamp-converter", null),
-                tool(
-                        "prompt-builder",
-                        "提示词构建器",
-                        "按角色、任务和输出格式拼装可复用的 Prompt。",
-                        "AI 辅助",
-                        "Sparkles",
-                        "prompt-builder",
-                        "AI"),
-                tool("base64-codec", "Base64 编解码", "处理文本与 Base64 的相互转换。", "文本处理", "Binary", "base64-codec", null),
-                tool("markdown-table", "Markdown 表格", "把表格数据转换成 Markdown 表格。", "文本处理", "Table", null, null),
-                tool("color-palette", "配色速取", "从截图或色值中整理一组协调配色。", "开发调试", "Palette", null, null)));
+        spec.setTools(newBuiltInTools());
 
         spec.setNowItems(List.of(
                 nowItem("正在读", "《纳瓦尔宝典》", "每天睡前读 20 页", 62),
@@ -414,6 +457,27 @@ public class GardenDataInitializer implements ApplicationListener<ApplicationRea
         profile.setMetadata(metadata);
         profile.setSpec(spec);
         return profile;
+    }
+
+    private static List<GardenProfile.ToolItemDto> newBuiltInTools() {
+        return List.of(
+                tool("json-formatter", "JSON 格式化", "格式化、压缩和校验 JSON 数据。", "开发调试", "Braces", "json-formatter", "常用"),
+                tool(
+                        "llm-health-check",
+                        "AI 接口测活",
+                        "多 Key 分栏批量测试 Chat / Responses / Messages / Models / Gemini 等大模型接口连通性与延迟。",
+                        "AI 辅助",
+                        "Activity",
+                        "llm-health-check",
+                        "AI 测活"),
+                tool(
+                        "text-diff",
+                        "JSON / 文本 Diff 对比",
+                        "支持 JSON 按键排序格式化、逐行与行内差异高亮，并一键复制 Unified Diff。",
+                        "文本处理",
+                        "GitCompareArrows",
+                        "text-diff",
+                        "结构对比"));
     }
 
     private static GardenProfile.ToolItemDto tool(

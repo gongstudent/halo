@@ -66,7 +66,7 @@ export interface ToolItem {
   readonly description: string;
   readonly category: "开发调试" | "文本处理" | "效率换算" | "AI 辅助";
   readonly iconName: string;
-  readonly interactiveId?: "json-formatter" | "timestamp-converter" | "prompt-builder" | "base64-codec";
+  readonly interactiveId?: "json-formatter" | "llm-health-check" | "text-diff";
   readonly badge?: string;
 }
 

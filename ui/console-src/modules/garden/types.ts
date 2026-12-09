@@ -6,11 +6,7 @@ export interface ToolItem {
   description: string;
   category: string;
   iconName: string;
-  interactiveId?:
-    | "json-formatter"
-    | "timestamp-converter"
-    | "prompt-builder"
-    | "base64-codec";
+  interactiveId?: "json-formatter" | "llm-health-check" | "text-diff";
   badge?: string;
 }
 

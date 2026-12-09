@@ -613,111 +613,33 @@ export const MOCK_ARTICLES: readonly ArticleItem[] = [
 export const TOOL_CATEGORIES = ["全部", "开发调试", "文本处理", "效率换算", "AI 辅助"] as const;
 export type ToolCategory = (typeof TOOL_CATEGORIES)[number];
 
-/** Developer prompt presets shared by the Prompt Builder tool and the command palette. */
-export const PROMPT_PRESETS: readonly {
-  readonly id: string;
-  readonly name: string;
-  readonly description: string;
-  readonly role: string;
-  readonly context: string;
-  readonly constraints: string;
-  readonly outputFormat: string;
-}[] = [
-  {
-    id: "code-review",
-    name: "Code Review",
-    description: "针对一段 diff 给出可执行的评审意见",
-    role: "你是一位严谨的高级后端工程师，擅长发现隐藏的正确性与可维护性问题。",
-    context: "下面是一个 Pull Request 的 diff，来自一个使用 Spring WebFlux + R2DBC 的内容管理系统的评论模块。",
-    constraints:
-      "只关注会影响正确性、并发安全或可观测性的问题；每条意见必须指明文件与行号；不要评论代码风格。",
-    outputFormat:
-      "按严重程度分组（阻塞 / 建议 / 可选），每条格式为：`文件:行号 — 问题 — 修复建议`，最多 8 条。",
-  },
-  {
-    id: "architecture-spec",
-    name: "Architecture Spec",
-    description: "把一段需求扩写成可评审的技术方案",
-    role: "你是一位有十年经验的后端架构师，擅长在约束中做取舍。",
-    context: "需求：为个人博客增加一个“按标签聚合的订阅推送”功能，用户可以订阅若干标签，当有新文章命中时收到邮件。",
-    constraints:
-      "技术栈限定为 Halo 2.x 插件 + PostgreSQL；日活用户量级在千级；方案必须包含失败重试与幂等处理。",
-    outputFormat:
-      "输出一份 Markdown 技术方案，包含：背景与目标、整体设计（含一张 Mermaid 时序图）、数据模型、失败处理、上线步骤、风险与待确认项。",
-  },
-  {
-    id: "bug-triage",
-    name: "Bug Triage",
-    description: "从一段日志和现象描述里快速定位可能原因",
-    role: "你是一位擅长排查线上问题的 SRE，习惯用证据说话。",
-    context:
-      "现象：每天凌晨 3 点左右，服务会出现持续约 2 分钟的 5xx 尖峰，其它时间正常。日志里对应时间段有 `Connection prematurely closed BEFORE response`。",
-    constraints: "先列出 3 个最可能的原因并按可能性排序；每个原因给出一个可以在 5 分钟内验证的命令或查询；不要臆测没有证据支撑的结论。",
-    outputFormat: "使用表格：列分别为“可能原因 / 支持证据 / 验证方式 / 若成立的修复方案”。",
-  },
-];
-
 export const MOCK_TOOLS: readonly ToolItem[] = [
   {
     id: "json-formatter",
-    name: "JSON 格式化与校验",
-    description: "格式化、压缩、校验 JSON，精确定位语法错误所在行",
+    name: "JSON 格式化",
+    description: "格式化、压缩和校验 JSON 数据。",
     category: "开发调试",
     iconName: "Braces",
     interactiveId: "json-formatter",
-    badge: "高频使用",
+    badge: "常用",
   },
   {
-    id: "timestamp-converter",
-    name: "时间戳双向转换",
-    description: "Unix 秒 / 毫秒与本地时间、ISO 8601 互转，带实时时钟",
-    category: "效率换算",
-    iconName: "Clock",
-    interactiveId: "timestamp-converter",
-  },
-  {
-    id: "prompt-builder",
-    name: "Prompt 模板拼接器",
-    description: "按角色 / 上下文 / 约束 / 输出格式拼出结构化 Prompt",
+    id: "llm-health-check",
+    name: "AI 接口测活",
+    description: "多 Key 分栏批量测试 Chat / Responses / Messages / Models / Gemini 等大模型接口连通性与延迟。",
     category: "AI 辅助",
-    iconName: "MessageSquareCode",
-    interactiveId: "prompt-builder",
+    iconName: "Activity",
+    interactiveId: "llm-health-check",
+    badge: "AI 测活",
   },
   {
-    id: "base64-codec",
-    name: "Base64 / URL 编解码",
-    description: "UTF-8 安全的 Base64 与 URL 编码解码，支持一键互换",
+    id: "text-diff",
+    name: "JSON / 文本 Diff 对比",
+    description: "支持 JSON 按键排序格式化、逐行与行内差异高亮，并一键复制 Unified Diff。",
     category: "文本处理",
-    iconName: "Binary",
-    interactiveId: "base64-codec",
-  },
-  {
-    id: "uuid-generator",
-    name: "UUID / ULID 生成器",
-    description: "批量生成 UUID v4 与 ULID，可一键复制",
-    category: "开发调试",
-    iconName: "Fingerprint",
-  },
-  {
-    id: "yaml-json-converter",
-    name: "YAML ↔ JSON 互转",
-    description: "在配置文件格式之间来回切换，保留键顺序",
-    category: "文本处理",
-    iconName: "ArrowLeftRight",
-  },
-  {
-    id: "cron-explainer",
-    name: "Cron 表达式解读",
-    description: "把 Cron 表达式翻译成中文，并列出接下来 5 次执行时间",
-    category: "效率换算",
-    iconName: "CalendarClock",
-  },
-  {
-    id: "regex-tester",
-    name: "正则表达式测试",
-    description: "实时高亮匹配结果，显示捕获组与执行耗时",
-    category: "开发调试",
-    iconName: "Regex",
+    iconName: "GitCompareArrows",
+    interactiveId: "text-diff",
+    badge: "结构对比",
   },
 ];
 

@@ -1,10 +1,9 @@
 import { useEffect, useRef } from "react";
 import { ShieldCheck, X } from "lucide-react";
 import type { ToolItem } from "../../types/garden";
-import { Base64CodecTool } from "./Base64CodecTool";
 import { JsonFormatterTool } from "./JsonFormatterTool";
-import { PromptBuilderTool } from "./PromptBuilderTool";
-import { TimestampConverterTool } from "./TimestampConverterTool";
+import { LlmHealthCheckTool } from "./LlmHealthCheckTool";
+import { TextDiffTool } from "./TextDiffTool";
 
 export interface ToolWorkspaceModalProps {
   readonly tool: ToolItem | null;
@@ -23,12 +22,10 @@ function renderTool(tool: ToolItem, onNotify: (message: string) => void) {
   switch (tool.interactiveId) {
     case "json-formatter":
       return <JsonFormatterTool onNotify={onNotify} />;
-    case "timestamp-converter":
-      return <TimestampConverterTool onNotify={onNotify} />;
-    case "prompt-builder":
-      return <PromptBuilderTool onNotify={onNotify} />;
-    case "base64-codec":
-      return <Base64CodecTool onNotify={onNotify} />;
+    case "llm-health-check":
+      return <LlmHealthCheckTool onNotify={onNotify} />;
+    case "text-diff":
+      return <TextDiffTool onNotify={onNotify} />;
     default:
       return (
         <div className="rounded-xl border border-dashed border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-10 text-center">

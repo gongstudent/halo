@@ -1,17 +1,7 @@
 import { memo } from "react";
 import { ExternalLink, Star } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import {
-  ArrowLeftRight,
-  Binary,
-  Braces,
-  CalendarClock,
-  Clock,
-  Fingerprint,
-  MessageSquareCode,
-  Regex,
-  Wrench,
-} from "lucide-react";
+import { Activity, Braces, GitCompareArrows, Wrench } from "lucide-react";
 import type { ToolItem } from "../../types/garden";
 
 export interface ToolCardProps {
@@ -22,14 +12,9 @@ export interface ToolCardProps {
 }
 
 const ICONS: Record<string, LucideIcon> = {
+  Activity,
   Braces,
-  Clock,
-  MessageSquareCode,
-  Binary,
-  Fingerprint,
-  ArrowLeftRight,
-  CalendarClock,
-  Regex,
+  GitCompareArrows,
 };
 
 export function toolIcon(iconName: string): LucideIcon {
