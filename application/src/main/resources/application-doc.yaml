@@ -10,6 +10,9 @@ spring:
     banner-mode: off
   r2dbc:
     url: r2dbc:h2:mem:///halo
+  sql:
+    init:
+      platform: h2
 
 halo:
   extension:

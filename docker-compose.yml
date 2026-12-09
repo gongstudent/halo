@@ -18,7 +18,7 @@ services:
       retries: 12
 
   halo:
-    image: personal-blog:latest
+    image: ${HALO_IMAGE:-gongllh081/personal-blog:latest}
     container_name: personal-blog-preview
     restart: unless-stopped
     depends_on:

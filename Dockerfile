@@ -9,6 +9,7 @@ FROM eclipse-temurin:21-jre
 LABEL maintainer="johnniang <johnniang@foxmail.com>"
 WORKDIR /application
 COPY --from=builder /application/extracted/dependencies/ ./
+RUN rm -f /application/lib/h2-*.jar /application/lib/r2dbc-h2-*.jar
 COPY --from=builder /application/extracted/spring-boot-loader/ ./
 COPY --from=builder /application/extracted/snapshot-dependencies/ ./
 COPY --from=builder /application/extracted/application/ ./
@@ -16,12 +17,15 @@ COPY --from=builder /application/extracted/application/ ./
 ENV JVM_OPTS="" \
     HALO_WORK_DIR="/root/.halo2" \
     SPRING_CONFIG_LOCATION="optional:classpath:/;optional:file:/root/.halo2/" \
+    SPRING_PROFILES_ACTIVE="prod" \
+    SPRING_R2DBC_URL="r2dbc:pool:postgresql://postgres:5432/halo" \
+    SPRING_SQL_INIT_PLATFORM="postgresql" \
     TZ=Asia/Shanghai
 
 RUN ln -sf /usr/share/zoneinfo/$TZ /etc/localtime \
     && echo $TZ > /etc/timezone
 
-RUN java -XX:ArchiveClassesAtExit=application.jsa -Dspring.context.exit=onRefresh -jar application.jar --halo.work-dir=/tmp/halo2 \
+RUN java -XX:ArchiveClassesAtExit=application.jsa -Dspring.context.exit=onRefresh -jar application.jar --halo.work-dir=/tmp/halo2 --spring.main.lazy-initialization=true --spring.sql.init.mode=never --r2dbc.migrate.enable=false \
     && rm -rf /tmp/halo2
 
 EXPOSE 8090
