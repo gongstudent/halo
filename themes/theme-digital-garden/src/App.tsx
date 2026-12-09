@@ -336,6 +336,54 @@ function InitialContextGate({
     [articles, garden.memos],
   );
 
+  useEffect(() => {
+    const siteTitle = effectiveContext.siteTitle;
+    const activeSlug = route.slug ?? effectiveContext.slug ?? "";
+    let pageTitle = "";
+
+    switch (route.view) {
+      case "home":
+        document.title = siteTitle;
+        return;
+      case "article":
+        pageTitle =
+          articles.find((article) => article.slug === activeSlug)?.title ||
+          effectiveContext.activePost?.title ||
+          "文章";
+        break;
+      case "page":
+      case "about":
+        pageTitle =
+          singlePages.find((page) => page.slug === activeSlug)?.title ||
+          effectiveContext.activeSinglePage?.title ||
+          (route.view === "about" ? "关于" : "页面");
+        break;
+      case "articles":
+        pageTitle = "文章";
+        break;
+      case "toolbox":
+        pageTitle = "工具箱";
+        break;
+      case "memos":
+        pageTitle = "碎碎念";
+        break;
+      case "navigation":
+        pageTitle = "导航";
+        break;
+    }
+
+    document.title = `${pageTitle} - ${siteTitle}`;
+  }, [
+    route.view,
+    route.slug,
+    articles,
+    singlePages,
+    effectiveContext.siteTitle,
+    effectiveContext.slug,
+    effectiveContext.activePost,
+    effectiveContext.activeSinglePage,
+  ]);
+
   let page: React.ReactNode;
   if (route.view === "home") {
     page = (
@@ -433,6 +481,7 @@ function InitialContextGate({
       </a>
       <FloatingHeader
         siteTitle={effectiveContext.siteTitle}
+        siteLogo={effectiveContext.siteLogo}
         activeRoute={route.view}
         menuItems={menuItems}
         themeMode={theme.mode}

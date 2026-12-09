@@ -12,6 +12,7 @@ import type { RouteView, ThemeMode } from "../../types/garden";
 
 export interface FloatingHeaderProps {
   readonly siteTitle: string;
+  readonly siteLogo?: string;
   readonly activeRoute: RouteView;
   readonly menuItems: readonly HeaderMenuItem[];
   readonly themeMode: ThemeMode;
@@ -85,6 +86,7 @@ function DropdownItem({ item, activeRoute, nested = false }: DropdownItemProps) 
 
 export function FloatingHeader({
   siteTitle,
+  siteLogo,
   activeRoute,
   menuItems,
   themeMode,
@@ -93,7 +95,14 @@ export function FloatingHeader({
   onCycleTheme,
 }: FloatingHeaderProps) {
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [logoFailed, setLogoFailed] = useState(false);
   const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    setLogoFailed(false);
+  }, [siteLogo]);
+
+  const showLogo = Boolean(siteLogo?.trim()) && !logoFailed;
 
   useEffect(() => {
     const handlePointerDown = (event: PointerEvent) => {
@@ -115,11 +124,20 @@ export function FloatingHeader({
           aria-label={`${siteTitle} 首页`}
         >
           <span className="relative flex h-7 w-7 shrink-0 items-center justify-center" aria-hidden="true">
-            <svg viewBox="0 0 28 28" className="h-7 w-7">
-              <rect x="2.5" y="2.5" width="23" height="23" rx="6" fill="none" stroke="currentColor" strokeWidth="1.4" opacity=".22" />
-              <path d="M8 18.5V9.5h5.2c2.2 0 3.6 1.2 3.6 3 0 1.2-.7 2.1-1.8 2.6 1.5.4 2.4 1.5 2.4 3.4H8Z" fill="currentColor" />
-              <circle cx="19.5" cy="8.5" r="2.1" fill="#10B981" />
-            </svg>
+            {showLogo ? (
+              <img
+                src={siteLogo}
+                alt={siteTitle}
+                onError={() => setLogoFailed(true)}
+                className="h-7 w-7 shrink-0 rounded-lg object-cover"
+              />
+            ) : (
+              <svg viewBox="0 0 28 28" className="h-7 w-7">
+                <rect x="2.5" y="2.5" width="23" height="23" rx="6" fill="none" stroke="currentColor" strokeWidth="1.4" opacity=".22" />
+                <path d="M8 18.5V9.5h5.2c2.2 0 3.6 1.2 3.6 3 0 1.2-.7 2.1-1.8 2.6 1.5.4 2.4 1.5 2.4 3.4H8Z" fill="currentColor" />
+                <circle cx="19.5" cy="8.5" r="2.1" fill="#10B981" />
+              </svg>
+            )}
           </span>
           <span className="truncate text-[13px] font-semibold tracking-tight sm:text-sm">
             {siteTitle}

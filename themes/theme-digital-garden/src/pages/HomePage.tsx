@@ -195,13 +195,13 @@ export function HomePage({
       <header className="flex flex-col gap-5 border-b border-black/[0.08] pb-5 dark:border-white/[0.08] lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
           <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-emerald-600 dark:text-emerald-400">
-            Digital Garden
+            SITE{authorName ? ` · ${authorName}` : ""}
           </p>
           <h1 className="mt-2 truncate text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-[1.65rem]">
             {initialContext.siteTitle || "数字花园"}
           </h1>
           <p className="mt-1 max-w-xl truncate text-sm text-zinc-500 dark:text-zinc-400">
-            {initialContext.tagline}
+            {initialContext.siteSubtitle?.trim() || initialContext.tagline}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <a
