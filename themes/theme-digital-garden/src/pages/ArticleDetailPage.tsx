@@ -55,14 +55,14 @@ export function ArticleDetailPage({
         }
         return response.json() as Promise<{
           readonly content?: { readonly html?: string; readonly raw?: string; readonly content?: string };
+          readonly spec?: { readonly cover?: string };
         }>;
       })
       .then((data) => {
         const contentHtml = data.content?.content ?? data.content?.html ?? "";
         const contentMarkdown = data.content?.raw ?? "";
-        if (contentHtml || contentMarkdown) {
-          setHydratedArticle({ ...baseArticle, contentHtml, contentMarkdown });
-        }
+        const cover = data.spec?.cover?.trim() || baseArticle.cover;
+        setHydratedArticle({ ...baseArticle, contentHtml, contentMarkdown, cover });
       })
       .catch((error: unknown) => {
         if (!(error instanceof DOMException && error.name === "AbortError")) {
@@ -91,6 +91,7 @@ export function ArticleDetailPage({
     <ContentReadingPage
       title={article.title}
       summary={article.summary}
+      cover={article.cover}
       publishedAt={article.publishedAt}
       publishedTime={article.publishedTime}
       readMinutes={article.readMinutes}

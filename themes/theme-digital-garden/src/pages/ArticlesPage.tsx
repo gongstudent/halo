@@ -13,6 +13,31 @@ type ViewMode = "timeline" | "cards";
 
 const ALL = "全部";
 
+function CoverImage({
+  src,
+  className,
+}: {
+  readonly src: string;
+  readonly className: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+  if (failed) {
+    return null;
+  }
+  return (
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className={className}
+    />
+  );
+}
+
 function formatDate(date: string): string {
   const parsed = new Date(`${date}T00:00:00`);
   return Number.isNaN(parsed.getTime())
@@ -190,23 +215,35 @@ export function ArticlesPage({
                     className="group relative block border-b border-black/[0.06] py-4 first:pt-0 last:border-0 dark:border-white/[0.06]"
                   >
                     <span className="absolute -left-[23px] top-[22px] h-1.5 w-1.5 rounded-full bg-zinc-300 transition group-hover:bg-emerald-500 dark:bg-zinc-700 sm:-left-[27px]" />
-                    <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                    <div className="flex items-start gap-4">
                       <div className="min-w-0">
-                        <h3 className="text-[15px] font-medium text-zinc-800 transition group-hover:text-emerald-700 dark:text-zinc-200 dark:group-hover:text-emerald-300">
-                          {article.title}
-                        </h3>
-                        <p className="mt-1 line-clamp-2 text-xs leading-5 text-zinc-500 dark:text-zinc-500">
-                          {article.summary}
-                        </p>
+                        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                          <div className="min-w-0">
+                            <h3 className="text-[15px] font-medium text-zinc-800 transition group-hover:text-emerald-700 dark:text-zinc-200 dark:group-hover:text-emerald-300">
+                              {article.title}
+                            </h3>
+                            <p className="mt-1 line-clamp-2 text-xs leading-5 text-zinc-500 dark:text-zinc-500">
+                              {article.summary}
+                            </p>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2 font-mono text-[10px] tabular-nums text-zinc-400 dark:text-zinc-600">
+                            <span>{formatDate(article.publishedAt)}</span>
+                            <span>·</span>
+                            <span>{article.readMinutes} min</span>
+                            <span className="rounded-full bg-zinc-100 px-1.5 py-0.5 text-[9px] text-zinc-500 dark:bg-zinc-900 dark:text-zinc-500">
+                              {article.category}
+                            </span>
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex shrink-0 items-center gap-2 font-mono text-[10px] tabular-nums text-zinc-400 dark:text-zinc-600">
-                        <span>{formatDate(article.publishedAt)}</span>
-                        <span>·</span>
-                        <span>{article.readMinutes} min</span>
-                        <span className="rounded-full bg-zinc-100 px-1.5 py-0.5 text-[9px] text-zinc-500 dark:bg-zinc-900 dark:text-zinc-500">
-                          {article.category}
+                      {article.cover && (
+                        <span className="hidden h-16 w-24 shrink-0 overflow-hidden rounded-lg sm:block">
+                          <CoverImage
+                            src={article.cover}
+                            className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                          />
                         </span>
-                      </div>
+                      )}
                     </div>
                   </a>
                 ))}
@@ -220,21 +257,31 @@ export function ArticlesPage({
             <a
               key={article.slug}
               href={`#/articles/${encodeURIComponent(article.slug)}`}
-              className="group flex min-h-44 flex-col justify-between rounded-xl border border-black/[0.07] bg-white p-4 transition hover:-translate-y-0.5 hover:border-black/15 dark:border-white/[0.07] dark:bg-zinc-900 dark:hover:border-white/15"
+              className="group flex min-h-44 flex-col overflow-hidden rounded-xl border border-black/[0.07] bg-white transition hover:-translate-y-0.5 hover:border-black/15 dark:border-white/[0.07] dark:bg-zinc-900 dark:hover:border-white/15"
             >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] text-zinc-500 dark:bg-zinc-900 dark:text-zinc-500">{article.category}</span>
-                  <ArrowRight size={14} className="text-zinc-300 transition group-hover:translate-x-0.5 group-hover:text-emerald-500 dark:text-zinc-700" />
+              {article.cover && (
+                <div className="aspect-[16/9] overflow-hidden bg-zinc-100 dark:bg-zinc-900">
+                  <CoverImage
+                    src={article.cover}
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                  />
                 </div>
-                <h3 className="mt-3 line-clamp-2 text-sm font-semibold leading-6 text-zinc-800 group-hover:text-emerald-700 dark:text-zinc-200 dark:group-hover:text-emerald-300">
-                  {article.title}
-                </h3>
-                <p className="mt-2 line-clamp-2 text-xs leading-5 text-zinc-500 dark:text-zinc-500">{article.summary}</p>
-              </div>
-              <div className="mt-4 flex items-center justify-between font-mono text-[10px] tabular-nums text-zinc-400 dark:text-zinc-600">
-                <span>{article.publishedAt}</span>
-                <span>{article.readMinutes} min</span>
+              )}
+              <div className="flex flex-1 flex-col justify-between p-4">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] text-zinc-500 dark:bg-zinc-900 dark:text-zinc-500">{article.category}</span>
+                    <ArrowRight size={14} className="text-zinc-300 transition group-hover:translate-x-0.5 group-hover:text-emerald-500 dark:text-zinc-700" />
+                  </div>
+                  <h3 className="mt-3 line-clamp-2 text-sm font-semibold leading-6 text-zinc-800 group-hover:text-emerald-700 dark:text-zinc-200 dark:group-hover:text-emerald-300">
+                    {article.title}
+                  </h3>
+                  <p className="mt-2 line-clamp-2 text-xs leading-5 text-zinc-500 dark:text-zinc-500">{article.summary}</p>
+                </div>
+                <div className="mt-4 flex items-center justify-between font-mono text-[10px] tabular-nums text-zinc-400 dark:text-zinc-600">
+                  <span>{article.publishedAt}</span>
+                  <span>{article.readMinutes} min</span>
+                </div>
               </div>
             </a>
           ))}

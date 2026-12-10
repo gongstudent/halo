@@ -17,6 +17,7 @@ export interface TocHeading {
 export interface ContentReadingPageProps {
   readonly title: string;
   readonly summary: string;
+  readonly cover?: string;
   readonly publishedAt: string;
   readonly publishedTime?: string;
   readonly readMinutes: number;
@@ -51,6 +52,7 @@ function scrollToHeading(id: string) {
 export function ContentReadingPage({
   title,
   summary,
+  cover,
   publishedAt,
   publishedTime,
   readMinutes,
@@ -71,6 +73,7 @@ export function ContentReadingPage({
   const [headings, setHeadings] = useState<readonly TocHeading[]>([]);
   const [activeHeading, setActiveHeading] = useState("");
   const [copied, setCopied] = useState(false);
+  const [coverError, setCoverError] = useState(false);
 
   const markdown = useMemo(() => {
     if (contentHtml?.trim()) {
@@ -101,6 +104,10 @@ export function ContentReadingPage({
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
   }, [routeKey]);
+
+  useEffect(() => {
+    setCoverError(false);
+  }, [cover]);
 
   const parsedHeadings = useCallback((nextHeadings: readonly TocHeading[]) => {
     setHeadings((current) => {
@@ -185,6 +192,25 @@ export function ContentReadingPage({
               <span>{readMinutes} min read</span>
             </div>
           </header>
+
+          {cover && !coverError && (
+            <figure className="mt-7">
+              <button
+                type="button"
+                onClick={() => onImageClick(cover)}
+                aria-label="查看封面大图"
+                className="group block w-full cursor-zoom-in overflow-hidden rounded-2xl border border-black/[0.08] bg-zinc-100 dark:border-white/[0.08] dark:bg-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40"
+              >
+                <img
+                  src={cover}
+                  alt={title}
+                  loading="lazy"
+                  onError={() => setCoverError(true)}
+                  className="aspect-[16/9] max-h-[420px] w-full object-cover"
+                />
+              </button>
+            </figure>
+          )}
 
           <div className="mt-7">
             <MarkdownRenderer

@@ -32,6 +32,7 @@
           "slug": /*[[${post.spec.slug}]]*/ "",
           "title": /*[[${post.spec.title}]]*/ "",
           "summary": /*[[${post.status?.excerpt ?: ''}]]*/ "",
+          "cover": /*[[${post.spec.cover ?: ''}]]*/ "",
           "category": /*[[${post.categories != null && !#lists.isEmpty(post.categories) ? post.categories[0].spec.displayName : '未分类'}]]*/ "未分类",
           "tags": /*[[${post.tags != null ? post.tags.![spec.displayName] : {}}]]*/ [],
           "publishedAt": /*[[${#dates.format(post.spec.publishTime, 'yyyy-MM-dd')}]]*/ "",

@@ -14,6 +14,7 @@ interface HaloPostResource {
     readonly slug?: string;
     readonly publishTime?: string;
     readonly pinned?: boolean;
+    readonly cover?: string;
     readonly excerpt?: {
       readonly raw?: string;
     };
@@ -86,6 +87,7 @@ function mapHaloPost(resource: HaloPostResource): ArticleItem | null {
     tags: (resource.tags ?? [])
       .map((tag) => tag.spec?.displayName)
       .filter((tag): tag is string => Boolean(tag)),
+    cover: resource.spec?.cover?.trim() || undefined,
     publishedAt: publishTime.slice(0, 10),
     publishedTime: publishTime,
     readMinutes: estimateMinutes(contentMarkdown || contentHtml),
@@ -126,7 +128,10 @@ function mergeArticles(
         bySlug.delete(slug);
       }
     }
-    bySlug.set(activePost.slug, activePost);
+    bySlug.set(activePost.slug, {
+      ...activePost,
+      cover: activePost.cover?.trim() || undefined,
+    });
   }
 
   return [...bySlug.values()].sort(sortArticles);

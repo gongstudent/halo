@@ -35,6 +35,7 @@ export interface ArticleItem {
   readonly slug: string;
   readonly title: string;
   readonly summary: string;
+  readonly cover?: string;
   readonly category: "技术实战" | "架构思考" | "折腾笔记" | string;
   readonly tags: readonly string[];
   readonly publishedAt: string; // YYYY-MM-DD

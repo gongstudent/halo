@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -50,6 +50,27 @@ const MONOGRAM_GRADIENTS = [
   "from-slate-600 to-emerald-700",
   "from-teal-600 to-slate-700",
 ] as const;
+
+function ArticleCoverThumb({ src }: { readonly src: string }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+  if (failed) {
+    return null;
+  }
+  return (
+    <span className="h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-zinc-100 dark:bg-zinc-900">
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        onError={() => setFailed(true)}
+        className="h-full w-full object-cover"
+      />
+    </span>
+  );
+}
 
 function formattedDate(date: string): string {
   if (!date) return "";
@@ -321,6 +342,7 @@ export function HomePage({
                           </span>
                         </div>
                       </div>
+                      {article.cover && <ArticleCoverThumb src={article.cover} />}
                       <ArrowRight
                         size={14}
                         className="mt-1 shrink-0 text-zinc-300 transition-all group-hover:translate-x-1 group-hover:text-emerald-600 dark:text-zinc-700 dark:group-hover:text-emerald-400"
