@@ -6,6 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="generator" content="Halo" />
+    <link
+      th:if="${#strings.isEmpty(site?.favicon)}"
+      rel="icon"
+      type="image/svg+xml"
+      th:href="@{|/themes/theme-digital-garden/assets/favicon.svg?v=${theme.spec.version}|}"
+      href="/themes/theme-digital-garden/assets/favicon.svg"
+    />
     <th:block th:if="${head != null}">
       <th:block th:replace="${head}" />
     </th:block>
