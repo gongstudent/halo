@@ -25,6 +25,7 @@ public class GardenProfile extends AbstractExtension {
     @Data
     public static class Spec {
         private String authorName;
+        private String bio;
         private String tagline;
         private String statusText;
         private String location;

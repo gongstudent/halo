@@ -52,7 +52,8 @@ class GardenDataInitializerTest {
         var profile = profileCaptor.getValue();
         assertThat(profile.getMetadata().getName()).isEqualTo("default");
         assertThat(profile.getMetadata().getAnnotations())
-                .containsEntry(GardenDataInitializer.BUILT_IN_TOOLS_VERSION_ANNOTATION, "4");
+                .containsEntry(GardenDataInitializer.BUILT_IN_TOOLS_VERSION_ANNOTATION, "5");
+        assertThat(profile.getSpec().getBio()).isEqualTo(GardenDataInitializer.DEFAULT_BIO);
         assertThat(profile.getSpec().getTools()).hasSize(3);
         assertThat(profile.getSpec().getTools())
                 .extracting(GardenProfile.ToolItemDto::getId)
@@ -70,7 +71,7 @@ class GardenDataInitializerTest {
     @Test
     void shouldNotSeedNonEmptyGardenCollections() {
         var profile = existingProfile(Map.of());
-        profile.getMetadata().setAnnotations(Map.of(GardenDataInitializer.BUILT_IN_TOOLS_VERSION_ANNOTATION, "4"));
+        profile.getMetadata().setAnnotations(Map.of(GardenDataInitializer.BUILT_IN_TOOLS_VERSION_ANNOTATION, "5"));
         when(client.countBy(eq(GardenProfile.class), any(ListOptions.class))).thenReturn(Mono.just(1L));
         when(client.countBy(eq(GardenMemo.class), any(ListOptions.class))).thenReturn(Mono.just(2L));
         when(client.countBy(eq(GardenBookmark.class), any(ListOptions.class))).thenReturn(Mono.just(3L));
@@ -125,7 +126,7 @@ class GardenDataInitializerTest {
         assertThat(profile.getSpec().getTools().get(1)).isSameAs(jsonTool);
         assertThat(profile.getSpec().getTools().get(2)).isSameAs(llmTool);
         assertThat(profile.getMetadata().getAnnotations())
-                .containsEntry(GardenDataInitializer.BUILT_IN_TOOLS_VERSION_ANNOTATION, "4")
+                .containsEntry(GardenDataInitializer.BUILT_IN_TOOLS_VERSION_ANNOTATION, "5")
                 .containsEntry("example.com/keep", "preserved");
     }
 
@@ -149,12 +150,13 @@ class GardenDataInitializerTest {
                 .extracting(GardenProfile.ToolItemDto::getId)
                 .containsExactly("custom-tool", "json-formatter", "llm-health-check", "text-diff");
         assertThat(profile.getMetadata().getAnnotations())
-                .containsEntry(GardenDataInitializer.BUILT_IN_TOOLS_VERSION_ANNOTATION, "4");
+                .containsEntry(GardenDataInitializer.BUILT_IN_TOOLS_VERSION_ANNOTATION, "5");
     }
 
     @Test
     void shouldNotUpgradeBuiltInToolsWhenAlreadyAtCurrentVersion() {
-        var profile = existingProfile(Map.of(GardenDataInitializer.BUILT_IN_TOOLS_VERSION_ANNOTATION, "4"));
+        var profile = existingProfile(Map.of(GardenDataInitializer.BUILT_IN_TOOLS_VERSION_ANNOTATION, "5"));
+        profile.getSpec().setBio(GardenDataInitializer.DEFAULT_BIO);
         when(client.countBy(eq(GardenProfile.class), any(ListOptions.class))).thenReturn(Mono.just(1L));
         when(client.countBy(eq(GardenMemo.class), any(ListOptions.class))).thenReturn(Mono.just(2L));
         when(client.countBy(eq(GardenBookmark.class), any(ListOptions.class))).thenReturn(Mono.just(3L));
@@ -168,6 +170,80 @@ class GardenDataInitializerTest {
         assertThat(profile.getSpec().getTools())
                 .extracting(GardenProfile.ToolItemDto::getId)
                 .containsExactly("custom-tool");
+    }
+
+    @Test
+    void shouldBackfillBioWhenNullDuringVersionUpgrade() {
+        var profile = existingProfile(Map.of(GardenDataInitializer.BUILT_IN_TOOLS_VERSION_ANNOTATION, "4"));
+        when(client.countBy(eq(GardenProfile.class), any(ListOptions.class))).thenReturn(Mono.just(1L));
+        when(client.countBy(eq(GardenMemo.class), any(ListOptions.class))).thenReturn(Mono.just(2L));
+        when(client.countBy(eq(GardenBookmark.class), any(ListOptions.class))).thenReturn(Mono.just(3L));
+        when(client.fetch(GardenProfile.class, GardenProfile.DEFAULT_NAME)).thenReturn(Mono.just(profile));
+        when(client.update(profile)).thenReturn(Mono.just(profile));
+
+        new GardenDataInitializer(client)
+                .onApplicationEvent(
+                        new ApplicationReadyEvent(new SpringApplication(), new String[0], null, Duration.ZERO));
+
+        verify(client).update(profile);
+        assertThat(profile.getSpec().getBio()).isEqualTo(GardenDataInitializer.DEFAULT_BIO);
+        assertThat(profile.getMetadata().getAnnotations())
+                .containsEntry(GardenDataInitializer.BUILT_IN_TOOLS_VERSION_ANNOTATION, "5");
+    }
+
+    @Test
+    void shouldBackfillBioWhenUnannotated() {
+        var profile = existingProfile(Map.of());
+        when(client.countBy(eq(GardenProfile.class), any(ListOptions.class))).thenReturn(Mono.just(1L));
+        when(client.countBy(eq(GardenMemo.class), any(ListOptions.class))).thenReturn(Mono.just(2L));
+        when(client.countBy(eq(GardenBookmark.class), any(ListOptions.class))).thenReturn(Mono.just(3L));
+        when(client.fetch(GardenProfile.class, GardenProfile.DEFAULT_NAME)).thenReturn(Mono.just(profile));
+        when(client.update(profile)).thenReturn(Mono.just(profile));
+
+        new GardenDataInitializer(client)
+                .onApplicationEvent(
+                        new ApplicationReadyEvent(new SpringApplication(), new String[0], null, Duration.ZERO));
+
+        verify(client).update(profile);
+        assertThat(profile.getSpec().getBio()).isEqualTo(GardenDataInitializer.DEFAULT_BIO);
+    }
+
+    @Test
+    void shouldPreserveExplicitEmptyBioDuringUpgrade() {
+        var profile = existingProfile(Map.of(GardenDataInitializer.BUILT_IN_TOOLS_VERSION_ANNOTATION, "4"));
+        profile.getSpec().setBio("");
+        when(client.countBy(eq(GardenProfile.class), any(ListOptions.class))).thenReturn(Mono.just(1L));
+        when(client.countBy(eq(GardenMemo.class), any(ListOptions.class))).thenReturn(Mono.just(2L));
+        when(client.countBy(eq(GardenBookmark.class), any(ListOptions.class))).thenReturn(Mono.just(3L));
+        when(client.fetch(GardenProfile.class, GardenProfile.DEFAULT_NAME)).thenReturn(Mono.just(profile));
+        when(client.update(profile)).thenReturn(Mono.just(profile));
+
+        new GardenDataInitializer(client)
+                .onApplicationEvent(
+                        new ApplicationReadyEvent(new SpringApplication(), new String[0], null, Duration.ZERO));
+
+        verify(client).update(profile);
+        assertThat(profile.getSpec().getBio()).isEmpty();
+        assertThat(profile.getMetadata().getAnnotations())
+                .containsEntry(GardenDataInitializer.BUILT_IN_TOOLS_VERSION_ANNOTATION, "5");
+    }
+
+    @Test
+    void shouldPreserveCustomBioDuringUpgrade() {
+        var profile = existingProfile(Map.of(GardenDataInitializer.BUILT_IN_TOOLS_VERSION_ANNOTATION, "4"));
+        profile.getSpec().setBio("我的自定义简介");
+        when(client.countBy(eq(GardenProfile.class), any(ListOptions.class))).thenReturn(Mono.just(1L));
+        when(client.countBy(eq(GardenMemo.class), any(ListOptions.class))).thenReturn(Mono.just(2L));
+        when(client.countBy(eq(GardenBookmark.class), any(ListOptions.class))).thenReturn(Mono.just(3L));
+        when(client.fetch(GardenProfile.class, GardenProfile.DEFAULT_NAME)).thenReturn(Mono.just(profile));
+        when(client.update(profile)).thenReturn(Mono.just(profile));
+
+        new GardenDataInitializer(client)
+                .onApplicationEvent(
+                        new ApplicationReadyEvent(new SpringApplication(), new String[0], null, Duration.ZERO));
+
+        verify(client).update(profile);
+        assertThat(profile.getSpec().getBio()).isEqualTo("我的自定义简介");
     }
 
     private static GardenProfile existingProfile(Map<String, String> annotations) {

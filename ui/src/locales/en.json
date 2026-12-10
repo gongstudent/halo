@@ -103,6 +103,8 @@
   "core.garden.profile.basic.title": "Garden profile",
   "core.garden.profile.basic.description": "The identity and contact details shown on the public site.",
   "core.garden.profile.fields.author_name": "Author name",
+  "core.garden.profile.fields.bio": "Bio",
+  "core.garden.profile.fields.bio_placeholder": "Introduce yourself and what this digital garden aims to record.",
   "core.garden.profile.fields.tagline": "Tagline",
   "core.garden.profile.fields.status_text": "Status",
   "core.garden.profile.fields.location": "Location",

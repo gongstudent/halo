@@ -225,6 +225,15 @@ function removeNowItem(index: number) {
                 :label="$t('core.garden.profile.fields.author_name')"
               />
               <FormKit
+                v-model="formState.spec.bio"
+                type="textarea"
+                name="bio"
+                :label="$t('core.garden.profile.fields.bio')"
+                :placeholder="$t('core.garden.profile.fields.bio_placeholder')"
+                rows="4"
+                outer-class="sm:col-span-2"
+              />
+              <FormKit
                 v-model="formState.spec.tagline"
                 type="text"
                 name="tagline"

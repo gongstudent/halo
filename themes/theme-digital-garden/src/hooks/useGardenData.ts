@@ -28,6 +28,7 @@ export interface GardenProfileData {
   readonly authorName?: string;
   readonly tagline?: string;
   readonly statusText?: string;
+  readonly bio?: string;
   readonly location?: string;
   readonly avatar?: string;
   readonly githubUrl?: string;
@@ -264,6 +265,7 @@ export function useGardenData() {
               typeof raw.statusText === "string" && raw.statusText.trim()
                 ? raw.statusText.trim()
                 : DEFAULT_AUTHOR.statusText,
+            bio: typeof raw.bio === "string" ? raw.bio.trim() : undefined,
             location:
               typeof raw.location === "string" && raw.location.trim()
                 ? raw.location.trim()

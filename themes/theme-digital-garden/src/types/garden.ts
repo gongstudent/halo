@@ -19,6 +19,7 @@ export interface HaloInitialContext {
   readonly authorName: string;
   readonly tagline: string;
   readonly statusText: string;
+  readonly bio?: string;
   readonly avatar?: string;
   readonly githubUrl: string;
   readonly email: string;

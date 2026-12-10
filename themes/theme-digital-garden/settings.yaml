@@ -19,6 +19,10 @@ spec:
           name: status_text
           label: 当前状态胶囊文案
           value: "正在南京写代码 · 打磨个人数字花园"
+        - $formkit: textarea
+          name: bio
+          label: 个人简介正文
+          value: ""
         - $formkit: text
           name: avatar
           label: 头像 URL（留空使用内置极简 SVG 头像）

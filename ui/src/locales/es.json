@@ -1162,6 +1162,8 @@
   "core.garden.profile.basic.title": "Perfil del jardín",
   "core.garden.profile.basic.description": "Identidad y datos de contacto mostrados en el sitio público.",
   "core.garden.profile.fields.author_name": "Nombre del autor",
+  "core.garden.profile.fields.bio": "Biografía",
+  "core.garden.profile.fields.bio_placeholder": "Preséntate y cuenta qué pretende registrar este jardín digital.",
   "core.garden.profile.fields.tagline": "Lema",
   "core.garden.profile.fields.status_text": "Estado",
   "core.garden.profile.fields.location": "Ubicación",

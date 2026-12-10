@@ -28,7 +28,9 @@ import run.halo.app.garden.extension.GardenProfile;
 public class GardenDataInitializer implements ApplicationListener<ApplicationReadyEvent> {
 
     static final String BUILT_IN_TOOLS_VERSION_ANNOTATION = "garden.halo.run/built-in-tools-version";
-    static final String BUILT_IN_TOOLS_VERSION = "4";
+    static final String BUILT_IN_TOOLS_VERSION = "5";
+    static final String DEFAULT_BIO =
+            "你好，我是林间码农。白天在南京写 Java 和 TypeScript，晚上在自家阳台上的 k3s 集群里折腾各种自部署服务。我相信好的软件来自对细节的克制：少一层抽象，多一条测试；少一个依赖，多一段文档。这座数字花园用来记录那些值得被反复阅读的思考，以及一些不值得写成文章、但舍不得忘掉的日常。";
     private static final Set<String> RETIRED_BUILT_IN_TOOL_IDS = Set.of(
             "timestamp-converter",
             "prompt-builder",
@@ -80,6 +82,9 @@ public class GardenDataInitializer implements ApplicationListener<ApplicationRea
                             .filter(tool -> !existingToolIds.contains(tool.getId()))
                             .forEach(upgradedTools::add);
                     spec.setTools(upgradedTools);
+                    if (spec.getBio() == null) {
+                        spec.setBio(DEFAULT_BIO);
+                    }
                     if (profile.getMetadata().getAnnotations() == null) {
                         profile.getMetadata().setAnnotations(new HashMap<>());
                     }
@@ -400,6 +405,7 @@ public class GardenDataInitializer implements ApplicationListener<ApplicationRea
         metadata.setAnnotations(Map.of(BUILT_IN_TOOLS_VERSION_ANNOTATION, BUILT_IN_TOOLS_VERSION));
         var spec = new GardenProfile.Spec();
         spec.setAuthorName("林间码农");
+        spec.setBio(DEFAULT_BIO);
         spec.setTagline("把代码、文字和生活种成一座数字花园");
         spec.setStatusText("正在把 Halo 博客改造成可以慢慢生长的样子");
         spec.setLocation("杭州");

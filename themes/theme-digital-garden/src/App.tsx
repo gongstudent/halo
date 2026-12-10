@@ -210,6 +210,10 @@ function InitialContextGate({
       authorName: garden.profile.authorName || initialContext.authorName,
       tagline: garden.profile.tagline || initialContext.tagline,
       statusText: garden.profile.statusText || initialContext.statusText,
+      bio:
+        typeof garden.profile.bio === "string"
+          ? garden.profile.bio
+          : initialContext.bio || undefined,
       avatar: garden.profile.avatar || initialContext.avatar,
       githubUrl: garden.profile.githubUrl || initialContext.githubUrl,
       email: garden.profile.email || initialContext.email,
@@ -457,6 +461,7 @@ function InitialContextGate({
         authorName={effectiveContext.authorName}
         tagline={effectiveContext.tagline}
         statusText={effectiveContext.statusText}
+        bio={effectiveContext.bio}
         location={garden.profile.location}
         avatar={effectiveContext.avatar}
         nowItems={garden.profile.nowItems}

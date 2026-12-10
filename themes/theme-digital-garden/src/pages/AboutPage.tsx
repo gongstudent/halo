@@ -30,6 +30,7 @@ export interface AboutPageProps {
   readonly authorName: string;
   readonly tagline: string;
   readonly statusText: string;
+  readonly bio?: string;
   readonly location?: string;
   readonly avatar?: string;
   readonly nowItems?: readonly NowItem[];
@@ -47,6 +48,14 @@ const STATUS_STYLE: Record<string, string> = {
   刚起步: "border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]",
   持续中: "border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]",
 };
+
+function DEFAULT_ABOUT_BIO(authorName: string): string {
+  return [
+    `你好，我是${authorName.split(" · ")[0]}。白天在南京写 Java 和 TypeScript，晚上在自家阳台上的`,
+    "k3s 集群里折腾各种自部署服务。我相信好的软件来自对细节的克制：少一层抽象，多一条测试；",
+    "少一个依赖，多一段文档。这座数字花园用来记录那些值得被反复阅读的思考，以及一些不值得写成文章、但舍不得忘掉的日常。",
+  ].join(" ");
+}
 
 interface SectionTitleProps {
   readonly children: React.ReactNode;
@@ -82,6 +91,7 @@ export function AboutPage({
   authorName,
   tagline,
   statusText,
+  bio,
   location = "南京 · 中国",
   avatar,
   nowItems = MOCK_NOW_ITEMS,
@@ -93,6 +103,7 @@ export function AboutPage({
   onOpenImage,
   onShowToast,
 }: AboutPageProps) {
+  const resolvedBio = bio !== undefined ? bio : DEFAULT_ABOUT_BIO(authorName);
   const [hydratedCustomPage, setHydratedCustomPage] = useState<SinglePageItem | null>(null);
   const page = hydratedCustomPage?.slug === customPage?.slug
     ? hydratedCustomPage
@@ -177,11 +188,11 @@ export function AboutPage({
                 </span>
               </div>
               <p className="mt-2 text-sm font-medium text-[var(--text-primary)]">{tagline}</p>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-                你好，我是{authorName.split(" · ")[0]}。白天在南京写 Java 和 TypeScript，晚上在自家阳台上的
-                k3s 集群里折腾各种自部署服务。我相信好的软件来自对细节的克制：少一层抽象，多一条测试；
-                少一个依赖，多一段文档。这座数字花园用来记录那些值得被反复阅读的思考，以及一些不值得写成文章、但舍不得忘掉的日常。
-              </p>
+              {resolvedBio.trim() ? (
+                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[var(--text-secondary)]">
+                  {resolvedBio}
+                </p>
+              ) : null}
               <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[var(--text-muted)]">
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="h-3 w-3" aria-hidden="true" />

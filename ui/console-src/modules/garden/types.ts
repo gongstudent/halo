@@ -48,6 +48,7 @@ export interface FriendLink {
 
 export interface GardenProfileSpec {
   authorName: string;
+  bio?: string;
   tagline: string;
   statusText: string;
   location: string;
@@ -164,6 +165,7 @@ export function emptyProfile(): GardenProfile {
     metadata: { name: "default" },
     spec: {
       authorName: "",
+      bio: "",
       tagline: "",
       statusText: "",
       location: "",

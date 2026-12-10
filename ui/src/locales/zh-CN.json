@@ -103,6 +103,8 @@
   "core.garden.profile.basic.title": "花园资料",
   "core.garden.profile.basic.description": "公开展示的身份与联系方式。",
   "core.garden.profile.fields.author_name": "作者名称",
+  "core.garden.profile.fields.bio": "个人简介",
+  "core.garden.profile.fields.bio_placeholder": "介绍一下你自己，以及这座数字花园想记录的内容。",
   "core.garden.profile.fields.tagline": "一句话介绍",
   "core.garden.profile.fields.status_text": "当前状态",
   "core.garden.profile.fields.location": "地点",
