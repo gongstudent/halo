@@ -31,6 +31,7 @@ export interface ContentReadingPageProps {
   readonly header?: React.ReactNode;
   readonly footer?: React.ReactNode;
   readonly afterContent?: React.ReactNode;
+  readonly metaExtra?: React.ReactNode;
   readonly copySuccessMessage?: string;
   readonly routeKey?: string;
 }
@@ -66,6 +67,7 @@ export function ContentReadingPage({
   header,
   footer,
   afterContent,
+  metaExtra,
   copySuccessMessage = "链接已复制",
   routeKey,
 }: ContentReadingPageProps) {
@@ -190,6 +192,12 @@ export function ContentReadingPage({
                 </>
               )}
               <span>{readMinutes} min read</span>
+              {metaExtra && (
+                <>
+                  <span>·</span>
+                  {metaExtra}
+                </>
+              )}
             </div>
           </header>
 

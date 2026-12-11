@@ -51,7 +51,7 @@ data:
     {
       "enable": true,
       "requireReviewForNew": true,
-      "systemUserOnly": true
+      "systemUserOnly": false
     }
   menu: |
     {

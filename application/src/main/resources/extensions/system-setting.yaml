@@ -196,7 +196,7 @@ spec:
           help: 开启之后，新评论需要管理员审核后才会显示
         - $formkit: checkbox
           name: systemUserOnly
-          value: true
+          value: false
           label: "仅允许注册用户评论"
     - group: routeRules
       label: 主题路由设置

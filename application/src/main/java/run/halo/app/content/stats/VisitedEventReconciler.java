@@ -73,8 +73,8 @@ public class VisitedEventReconciler implements Reconciler<VisitedEventReconciler
                         });
     }
 
-    /** Put the merged data into the queue every minute for updating to the database. */
-    @Scheduled(cron = "0 0/1 * * * ?")
+    /** Put the merged data into the queue every 3 seconds for updating to the database. */
+    @Scheduled(fixedDelay = 3000)
     public void queuedVisitBucketTask() {
         Iterator<Map.Entry<String, Integer>> iterator =
                 pooledVisitsMap.entrySet().iterator();

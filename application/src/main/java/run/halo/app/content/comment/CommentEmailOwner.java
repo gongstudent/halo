@@ -6,7 +6,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.util.Assert;
 import run.halo.app.core.extension.content.Comment;
 
 /**
@@ -29,7 +28,17 @@ public record CommentEmailOwner(
         String website) {
 
     public CommentEmailOwner {
-        Assert.hasText(displayName, "The 'displayName' must not be empty.");
+        email = StringUtils.trimToNull(email);
+        displayName = StringUtils.trimToNull(displayName);
+        avatar = StringUtils.trimToNull(avatar);
+        website = StringUtils.trimToNull(website);
+        if (StringUtils.isBlank(displayName) && StringUtils.isBlank(email)) {
+            throw new IllegalArgumentException("Either 'displayName' or 'email' must not be empty.");
+        }
+        if (StringUtils.isBlank(displayName) && StringUtils.isNotBlank(email)) {
+            var atIndex = email.indexOf('@');
+            displayName = atIndex > 0 ? email.substring(0, atIndex) : email;
+        }
     }
 
     /**

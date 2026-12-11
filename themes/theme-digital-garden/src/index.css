@@ -244,3 +244,43 @@ body {
   max-width: 100%;
   height: auto;
 }
+
+.comment-prose p {
+  margin: 0.35rem 0;
+  line-height: inherit;
+}
+
+.comment-prose p:first-child {
+  margin-top: 0;
+}
+
+.comment-prose p:last-child {
+  margin-bottom: 0;
+}
+
+.comment-prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.comment-prose blockquote {
+  margin: 0.5rem 0;
+  border-left: 2px solid var(--border-hairline);
+  padding-left: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.comment-prose ul,
+.comment-prose ol {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+}
+
+.comment-prose code {
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  padding: 0.1rem 0.25rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9em;
+}

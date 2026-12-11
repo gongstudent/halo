@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, CalendarDays, LayoutGrid, ListTree, SlidersHorizontal } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarDays,
+  Eye,
+  LayoutGrid,
+  ListTree,
+  MessageSquare,
+  SlidersHorizontal,
+} from "lucide-react";
 import type { ArticleItem } from "../types/garden";
 
 export interface ArticlesPageProps {
@@ -226,10 +234,24 @@ export function ArticlesPage({
                               {article.summary}
                             </p>
                           </div>
-                          <div className="flex shrink-0 items-center gap-2 font-mono text-[10px] tabular-nums text-zinc-400 dark:text-zinc-600">
+                          <div className="flex shrink-0 flex-wrap items-center justify-end gap-x-2 gap-y-1 font-mono text-[10px] tabular-nums text-zinc-400 dark:text-zinc-600">
                             <span>{formatDate(article.publishedAt)}</span>
                             <span>·</span>
                             <span>{article.readMinutes} min</span>
+                            {(article.visitCount !== undefined ||
+                              article.source === "halo") && (
+                              <span className="inline-flex items-center gap-0.5">
+                                <Eye size={10} aria-hidden="true" />
+                                {article.visitCount ?? 0}
+                              </span>
+                            )}
+                            {(article.commentCount !== undefined ||
+                              article.source === "halo") && (
+                              <span className="inline-flex items-center gap-0.5">
+                                <MessageSquare size={10} aria-hidden="true" />
+                                {article.commentCount ?? 0}
+                              </span>
+                            )}
                             <span className="rounded-full bg-zinc-100 px-1.5 py-0.5 text-[9px] text-zinc-500 dark:bg-zinc-900 dark:text-zinc-500">
                               {article.category}
                             </span>
@@ -278,9 +300,25 @@ export function ArticlesPage({
                   </h3>
                   <p className="mt-2 line-clamp-2 text-xs leading-5 text-zinc-500 dark:text-zinc-500">{article.summary}</p>
                 </div>
-                <div className="mt-4 flex items-center justify-between font-mono text-[10px] tabular-nums text-zinc-400 dark:text-zinc-600">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tabular-nums text-zinc-400 dark:text-zinc-600">
                   <span>{article.publishedAt}</span>
-                  <span>{article.readMinutes} min</span>
+                  <span className="flex items-center gap-2">
+                    {(article.visitCount !== undefined ||
+                      article.source === "halo") && (
+                      <span className="inline-flex items-center gap-0.5">
+                        <Eye size={10} aria-hidden="true" />
+                        {article.visitCount ?? 0}
+                      </span>
+                    )}
+                    {(article.commentCount !== undefined ||
+                      article.source === "halo") && (
+                      <span className="inline-flex items-center gap-0.5">
+                        <MessageSquare size={10} aria-hidden="true" />
+                        {article.commentCount ?? 0}
+                      </span>
+                    )}
+                    <span>{article.readMinutes} min</span>
+                  </span>
                 </div>
               </div>
             </a>

@@ -6,12 +6,16 @@ import static org.springdoc.core.fn.builders.content.Builder.contentBuilder;
 import static org.springdoc.core.fn.builders.requestbody.Builder.requestBodyBuilder;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
+import java.time.Duration;
+import java.util.Map;
+import java.util.UUID;
 import org.apache.commons.lang3.StringUtils;
 import org.springdoc.core.fn.builders.schema.Builder;
 import org.springdoc.webflux.core.fn.SpringdocRouteBuilder;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Component;
 import org.springframework.util.Assert;
 import org.springframework.web.reactive.function.server.RouterFunction;
@@ -23,6 +27,7 @@ import run.halo.app.event.post.DownvotedEvent;
 import run.halo.app.event.post.UpvotedEvent;
 import run.halo.app.event.post.VisitedEvent;
 import run.halo.app.extension.GroupVersion;
+import run.halo.app.infra.utils.IpAddressUtils;
 
 /**
  * Metrics counter endpoint.
@@ -30,11 +35,24 @@ import run.halo.app.extension.GroupVersion;
  * @author guqing
  * @since 2.0.0
  */
-@AllArgsConstructor
 @Component
 public class TrackerEndpoint implements CustomEndpoint {
 
+    public static final String VISITOR_COOKIE_NAME = "HALO_VISITOR_ID";
+
     private final ApplicationEventPublisher eventPublisher;
+    private final VisitDeduplicationService visitDeduplicationService;
+
+    @Autowired
+    public TrackerEndpoint(
+            ApplicationEventPublisher eventPublisher, VisitDeduplicationService visitDeduplicationService) {
+        this.eventPublisher = eventPublisher;
+        this.visitDeduplicationService = visitDeduplicationService;
+    }
+
+    public TrackerEndpoint(ApplicationEventPublisher eventPublisher) {
+        this(eventPublisher, new VisitDeduplicationService());
+    }
 
     @Override
     public RouterFunction<ServerResponse> endpoint() {
@@ -82,11 +100,44 @@ public class TrackerEndpoint implements CustomEndpoint {
     private Mono<ServerResponse> increaseVisit(ServerRequest request) {
         return request.bodyToMono(CounterRequest.class)
                 .switchIfEmpty(Mono.error(new IllegalArgumentException("Counter request body must not be empty")))
-                .doOnNext(counterRequest -> {
-                    eventPublisher.publishEvent(new VisitedEvent(
-                            this, counterRequest.group(), counterRequest.name(), counterRequest.plural()));
-                })
-                .then(ServerResponse.ok().build());
+                .flatMap(counterRequest -> {
+                    var plural = counterRequest.plural();
+                    var name = counterRequest.name();
+                    if (StringUtils.isBlank(plural)) {
+                        return Mono.error(new IllegalArgumentException("The plural must not be blank."));
+                    }
+                    if (StringUtils.isBlank(name)) {
+                        return Mono.error(new IllegalArgumentException("The name must not be blank."));
+                    }
+                    var ip = IpAddressUtils.getIpAddress(request);
+                    var incomingCookie = request.cookies().getFirst(VISITOR_COOKIE_NAME);
+                    var incomingCookieValue = incomingCookie == null ? null : incomingCookie.getValue();
+                    var hasValidIncomingCookie = isValidVisitorCookie(incomingCookieValue);
+                    var newVisitorId =
+                            hasValidIncomingCookie ? null : UUID.randomUUID().toString();
+                    var effectiveVisitorId = hasValidIncomingCookie ? incomingCookieValue : newVisitorId;
+                    var counted = visitDeduplicationService.tryAcquire(
+                            counterRequest.group(), plural, name, ip, effectiveVisitorId);
+                    if (counted) {
+                        eventPublisher.publishEvent(new VisitedEvent(
+                                this, StringUtils.defaultString(counterRequest.group()), name, plural));
+                    }
+                    var responseBuilder = ServerResponse.ok().contentType(MediaType.APPLICATION_JSON);
+                    if (newVisitorId != null) {
+                        var cookie = ResponseCookie.from(VISITOR_COOKIE_NAME, newVisitorId)
+                                .httpOnly(true)
+                                .path("/")
+                                .maxAge(Duration.ofDays(365))
+                                .sameSite("Lax")
+                                .build();
+                        responseBuilder.cookie(cookie);
+                    }
+                    return responseBuilder.bodyValue(Map.of("counted", counted));
+                });
+    }
+
+    private static boolean isValidVisitorCookie(String visitorCookie) {
+        return visitorCookie != null && visitorCookie.matches("[A-Za-z0-9_-]{8,128}");
     }
 
     private Mono<ServerResponse> upvote(ServerRequest request) {

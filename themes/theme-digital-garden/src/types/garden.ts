@@ -47,6 +47,10 @@ export interface ArticleItem {
   readonly contentHtml?: string;
   readonly source: "halo" | "garden";
   readonly permalink?: string;
+  readonly visitCount?: number;
+  readonly upvoteCount?: number;
+  readonly commentCount?: number;
+  readonly allowComment?: boolean;
 }
 
 export interface SinglePageItem {

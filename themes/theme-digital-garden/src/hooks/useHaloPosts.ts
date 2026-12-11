@@ -15,6 +15,7 @@ interface HaloPostResource {
     readonly publishTime?: string;
     readonly pinned?: boolean;
     readonly cover?: string;
+    readonly allowComment?: boolean;
     readonly excerpt?: {
       readonly raw?: string;
     };
@@ -39,6 +40,10 @@ interface HaloPostResource {
   };
   readonly stats?: {
     readonly visit?: number;
+    readonly upvote?: number;
+    readonly comment?: number;
+    readonly totalComment?: number;
+    readonly approvedComment?: number;
   };
 }
 
@@ -96,6 +101,13 @@ function mapHaloPost(resource: HaloPostResource): ArticleItem | null {
     featured: Boolean(resource.spec?.pinned),
     source: "halo",
     permalink: resource.status?.permalink ?? `/archives/${slug}`,
+    visitCount: resource.stats?.visit ?? 0,
+    upvoteCount: resource.stats?.upvote ?? 0,
+    commentCount:
+      resource.stats?.comment ??
+      resource.stats?.approvedComment ??
+      0,
+    allowComment: resource.spec?.allowComment !== false,
   };
 }
 
@@ -123,14 +135,20 @@ function mergeArticles(
   });
 
   if (activePost) {
+    let existingPost: ArticleItem | undefined;
     for (const [slug, article] of bySlug) {
       if (article.slug === activePost.slug || article.id === activePost.id) {
+        existingPost = article;
         bySlug.delete(slug);
       }
     }
     bySlug.set(activePost.slug, {
       ...activePost,
       cover: activePost.cover?.trim() || undefined,
+      visitCount: activePost.visitCount ?? existingPost?.visitCount,
+      upvoteCount: activePost.upvoteCount ?? existingPost?.upvoteCount,
+      commentCount: activePost.commentCount ?? existingPost?.commentCount,
+      allowComment: activePost.allowComment ?? existingPost?.allowComment,
     });
   }
 

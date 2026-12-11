@@ -5,6 +5,7 @@ import {
   BookOpen,
   Clock3,
   Compass,
+  Eye,
   ExternalLink,
   MessageSquare,
   Sparkles,
@@ -340,6 +341,20 @@ export function HomePage({
                             <Clock3 size={10} aria-hidden="true" />
                             {article.readMinutes} 分钟
                           </span>
+                          {(article.visitCount !== undefined ||
+                            article.source === "halo") && (
+                            <span className="inline-flex items-center gap-0.5 tabular-nums">
+                              <Eye size={10} aria-hidden="true" />
+                              {article.visitCount ?? 0}
+                            </span>
+                          )}
+                          {(article.commentCount !== undefined ||
+                            article.source === "halo") && (
+                            <span className="inline-flex items-center gap-0.5 tabular-nums">
+                              <MessageSquare size={10} aria-hidden="true" />
+                              {article.commentCount ?? 0}
+                            </span>
+                          )}
                         </div>
                       </div>
                       {article.cover && <ArticleCoverThumb src={article.cover} />}
