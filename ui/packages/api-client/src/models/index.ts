@@ -270,3 +270,4 @@ export * from './uses-category-dto';
 export * from './uses-item-dto';
 export * from './verify-code-request';
 export * from './vote-request';
+export * from './vote-response';

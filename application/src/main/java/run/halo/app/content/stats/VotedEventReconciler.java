@@ -54,9 +54,10 @@ public class VotedEventReconciler implements Reconciler<VotedEvent>, SmartLifecy
         client.fetch(Counter.class, counterName)
                 .ifPresentOrElse(
                         counter -> {
-                            if (votedEvent instanceof UpvotedEvent) {
+                            if (votedEvent instanceof UpvotedEvent upvotedEvent) {
                                 Integer existingVote = ObjectUtils.defaultIfNull(counter.getUpvote(), 0);
-                                counter.setUpvote(existingVote + 1);
+                                int delta = upvotedEvent.getDelta();
+                                counter.setUpvote(Math.max(0, existingVote + delta));
                             } else if (votedEvent instanceof DownvotedEvent) {
                                 Integer existingVote = ObjectUtils.defaultIfNull(counter.getDownvote(), 0);
                                 counter.setDownvote(existingVote + 1);
@@ -65,8 +66,9 @@ public class VotedEventReconciler implements Reconciler<VotedEvent>, SmartLifecy
                         },
                         () -> {
                             Counter counter = Counter.emptyCounter(counterName);
-                            if (votedEvent instanceof UpvotedEvent) {
-                                counter.setUpvote(1);
+                            if (votedEvent instanceof UpvotedEvent upvotedEvent) {
+                                int delta = upvotedEvent.getDelta();
+                                counter.setUpvote(Math.max(0, delta));
                             } else if (votedEvent instanceof DownvotedEvent) {
                                 counter.setDownvote(1);
                             }

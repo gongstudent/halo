@@ -25,6 +25,8 @@ import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError
 import type { CounterRequest } from '../models';
 // @ts-ignore
 import type { VoteRequest } from '../models';
+// @ts-ignore
+import type { VoteResponse } from '../models';
 /**
  * MetricsV1alpha1PublicApi - axios parameter creator
  */
@@ -142,6 +144,7 @@ export const MetricsV1alpha1PublicApiAxiosParamCreator = function (configuration
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
             localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = '*/*';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -192,7 +195,7 @@ export const MetricsV1alpha1PublicApiFp = function(configuration?: Configuration
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async upvote(voteRequest: VoteRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async upvote(voteRequest: VoteRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<VoteResponse>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.upvote(voteRequest, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['MetricsV1alpha1PublicApi.upvote']?.[localVarOperationServerIndex]?.url;
@@ -231,7 +234,7 @@ export const MetricsV1alpha1PublicApiFactory = function (configuration?: Configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        upvote(requestParameters: MetricsV1alpha1PublicApiUpvoteRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+        upvote(requestParameters: MetricsV1alpha1PublicApiUpvoteRequest, options?: RawAxiosRequestConfig): AxiosPromise<VoteResponse> {
             return localVarFp.upvote(requestParameters.voteRequest, options).then((request) => request(axios, basePath));
         },
     };

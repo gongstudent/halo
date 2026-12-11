@@ -21,6 +21,7 @@ import org.springframework.util.Assert;
 import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
+import org.springframework.web.server.ServerWebInputException;
 import reactor.core.publisher.Mono;
 import run.halo.app.core.extension.endpoint.CustomEndpoint;
 import run.halo.app.event.post.DownvotedEvent;
@@ -42,16 +43,25 @@ public class TrackerEndpoint implements CustomEndpoint {
 
     private final ApplicationEventPublisher eventPublisher;
     private final VisitDeduplicationService visitDeduplicationService;
+    private final VoteDeduplicationService voteDeduplicationService;
 
     @Autowired
     public TrackerEndpoint(
-            ApplicationEventPublisher eventPublisher, VisitDeduplicationService visitDeduplicationService) {
+            ApplicationEventPublisher eventPublisher,
+            VisitDeduplicationService visitDeduplicationService,
+            VoteDeduplicationService voteDeduplicationService) {
         this.eventPublisher = eventPublisher;
         this.visitDeduplicationService = visitDeduplicationService;
+        this.voteDeduplicationService = voteDeduplicationService;
+    }
+
+    public TrackerEndpoint(
+            ApplicationEventPublisher eventPublisher, VisitDeduplicationService visitDeduplicationService) {
+        this(eventPublisher, visitDeduplicationService, new VoteDeduplicationService());
     }
 
     public TrackerEndpoint(ApplicationEventPublisher eventPublisher) {
-        this(eventPublisher, new VisitDeduplicationService());
+        this(eventPublisher, new VisitDeduplicationService(), new VoteDeduplicationService());
     }
 
     @Override
@@ -81,7 +91,7 @@ public class TrackerEndpoint implements CustomEndpoint {
                                         .content(contentBuilder()
                                                 .mediaType(MediaType.APPLICATION_JSON_VALUE)
                                                 .schema(Builder.schemaBuilder().implementation(VoteRequest.class))))
-                                .response(responseBuilder().implementation(Void.class)))
+                                .response(responseBuilder().implementation(VoteResponse.class)))
                 .POST(
                         "trackers/downvote",
                         this::downvote,
@@ -143,11 +153,44 @@ public class TrackerEndpoint implements CustomEndpoint {
     private Mono<ServerResponse> upvote(ServerRequest request) {
         return request.bodyToMono(VoteRequest.class)
                 .switchIfEmpty(Mono.error(new IllegalArgumentException("Upvote request body must not be empty")))
-                .doOnNext(voteRequest -> {
-                    eventPublisher.publishEvent(
-                            new UpvotedEvent(this, voteRequest.group(), voteRequest.name(), voteRequest.plural()));
-                })
-                .then(ServerResponse.ok().build());
+                .flatMap(voteRequest -> {
+                    var plural = voteRequest.plural();
+                    var name = voteRequest.name();
+                    if (StringUtils.isBlank(plural)) {
+                        return Mono.error(new ServerWebInputException("The plural must not be blank."));
+                    }
+                    if (StringUtils.isBlank(name)) {
+                        return Mono.error(new ServerWebInputException("The name must not be blank."));
+                    }
+                    int resolvedDelta = voteRequest.delta() == null ? 1 : voteRequest.delta();
+                    if (resolvedDelta != 1 && resolvedDelta != -1) {
+                        return Mono.error(new ServerWebInputException("Vote delta must be 1 or -1."));
+                    }
+                    var group = StringUtils.defaultString(voteRequest.group());
+                    var ip = IpAddressUtils.getIpAddress(request);
+                    var incomingCookie = request.cookies().getFirst(VISITOR_COOKIE_NAME);
+                    var incomingCookieValue = incomingCookie == null ? null : incomingCookie.getValue();
+                    var hasValidIncomingCookie = isValidVisitorCookie(incomingCookieValue);
+                    var newVisitorId =
+                            hasValidIncomingCookie ? null : UUID.randomUUID().toString();
+                    var effectiveVisitorId = hasValidIncomingCookie ? incomingCookieValue : newVisitorId;
+                    var changed = voteDeduplicationService.tryVote(
+                            group, plural, name, ip, effectiveVisitorId, resolvedDelta);
+                    if (changed) {
+                        eventPublisher.publishEvent(new UpvotedEvent(this, group, name, plural, resolvedDelta));
+                    }
+                    var responseBuilder = ServerResponse.ok().contentType(MediaType.APPLICATION_JSON);
+                    if (newVisitorId != null) {
+                        var cookie = ResponseCookie.from(VISITOR_COOKIE_NAME, newVisitorId)
+                                .httpOnly(true)
+                                .path("/")
+                                .maxAge(Duration.ofDays(365))
+                                .sameSite("Lax")
+                                .build();
+                        responseBuilder.cookie(cookie);
+                    }
+                    return responseBuilder.bodyValue(new VoteResponse(changed, resolvedDelta));
+                });
     }
 
     private Mono<ServerResponse> downvote(ServerRequest request) {
@@ -164,15 +207,32 @@ public class TrackerEndpoint implements CustomEndpoint {
      * Payload for voting on an extension resource.
      *
      * @param group API group of the extension resource
-     * @param plural plural name of the extension resource
      * @param name extension resource {@code metadata.name}
+     * @param plural plural name of the extension resource
+     * @param delta vote delta: {@code 1} to upvote, {@code -1} to cancel upvote
      */
     public record VoteRequest(
             @Schema(requiredMode = REQUIRED) String group,
 
+            @Schema(requiredMode = REQUIRED) String name,
+
             @Schema(requiredMode = REQUIRED) String plural,
 
-            @Schema(requiredMode = REQUIRED) String name) {}
+            @Schema(description = "Vote delta: 1 to upvote, -1 to cancel upvote.", defaultValue = "1")
+            Integer delta) {
+        /** Convenience constructor defaulting the vote delta to {@code 1}. */
+        public VoteRequest(String group, String name, String plural) {
+            this(group, name, plural, 1);
+        }
+    }
+
+    /**
+     * Result of an upvote request.
+     *
+     * @param changed whether the vote actually changed the visitor's state
+     * @param delta the resolved vote delta
+     */
+    public record VoteResponse(boolean changed, int delta) {}
 
     /**
      * Payload for counting a visit to an extension resource.

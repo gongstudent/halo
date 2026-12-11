@@ -950,16 +950,23 @@ export function ArticleComments({ article, onShowToast }: ArticleCommentsProps) 
 
   const vote = useCallback(
     async (group: "comments" | "replies", name: string, currentUpvote: number) => {
-      if (votedItems.includes(name) || votingItem === name) {
+      if (votingItem === name) {
         return;
       }
+      const wasVoted = votedItems.includes(name);
+      const delta = wasVoted ? -1 : 1;
       setVotingItem(name);
       setVotedItems((current) => {
-        const next = [...current, name];
+        const next = wasVoted
+          ? current.filter((id) => id !== name)
+          : [...current, name];
         writeVotedItems(next);
         return next;
       });
-      setVoteCounts((current) => ({ ...current, [name]: currentUpvote + 1 }));
+      setVoteCounts((current) => ({
+        ...current,
+        [name]: Math.max(0, currentUpvote + delta),
+      }));
       try {
         const response = await fetch("/apis/api.halo.run/v1alpha1/trackers/upvote", {
           method: "POST",
@@ -969,6 +976,7 @@ export function ArticleComments({ article, onShowToast }: ArticleCommentsProps) 
             group: "content.halo.run",
             plural: group,
             name,
+            delta,
           }),
         });
         if (!response.ok) {
@@ -976,11 +984,16 @@ export function ArticleComments({ article, onShowToast }: ArticleCommentsProps) 
         }
       } catch {
         setVotedItems((current) => {
-          const next = current.filter((id) => id !== name);
+          const next = wasVoted
+            ? [...current, name]
+            : current.filter((id) => id !== name);
           writeVotedItems(next);
           return next;
         });
-        setVoteCounts((current) => ({ ...current, [name]: currentUpvote }));
+        setVoteCounts((current) => ({
+          ...current,
+          [name]: Math.max(0, currentUpvote),
+        }));
       } finally {
         setVotingItem("");
       }
@@ -1201,7 +1214,7 @@ export function ArticleComments({ article, onShowToast }: ArticleCommentsProps) 
                       <button
                         type="button"
                         onClick={() => void vote("comments", commentName, upvote)}
-                        disabled={votedItems.includes(commentName) || votingItem === commentName}
+                        disabled={votingItem === commentName}
                         aria-pressed={votedItems.includes(commentName)}
                         className={`inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[10px] tabular-nums transition disabled:cursor-default ${
                           votedItems.includes(commentName)
@@ -1275,7 +1288,6 @@ export function ArticleComments({ article, onShowToast }: ArticleCommentsProps) 
                                       void vote("replies", replyName, replyUpvote)
                                     }
                                     disabled={
-                                      votedItems.includes(replyName) ||
                                       votingItem === replyName
                                     }
                                     aria-pressed={votedItems.includes(replyName)}

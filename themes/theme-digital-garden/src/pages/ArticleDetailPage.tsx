@@ -20,6 +20,11 @@ export interface ArticleDetailPageProps {
   readonly onImageClick: (src: string) => void;
 }
 
+interface LikedArticleState {
+  readonly id: string;
+  readonly liked: boolean;
+}
+
 interface HaloPostDetailResponse {
   readonly content?: {
     readonly html?: string;
@@ -87,18 +92,29 @@ export function ArticleDetailPage({
   onShowToast,
   onImageClick,
 }: ArticleDetailPageProps) {
-  const [liked, setLiked] = useState(false);
+  const [likedArticle, setLikedArticle] = useState<LikedArticleState | null>(
+    null,
+  );
   const [likePending, setLikePending] = useState(false);
   const [upvoteDelta, setUpvoteDelta] = useState(0);
   const [displayVisitCount, setDisplayVisitCount] = useState(0);
   const [hydratedArticle, setHydratedArticle] = useState<ArticleItem | null>(null);
   const mountedRef = useRef(true);
   const syncTimerRef = useRef<number | null>(null);
+  const voteSyncTimerRef = useRef<number | null>(null);
+  const voteRequestRef = useRef(0);
   const trackedViewKeysRef = useRef(new Set<string>());
 
   const articleIndex = articles.findIndex((article) => article.slug === slug);
   const baseArticle = articleIndex >= 0 ? articles[articleIndex] : undefined;
   const article = hydratedArticle?.slug === slug ? hydratedArticle : baseArticle;
+  const currentArticleId = article?.id ?? "";
+  const liked =
+    likedArticle?.id === currentArticleId
+      ? likedArticle.liked
+      : currentArticleId
+        ? readLikedPosts().includes(currentArticleId)
+        : false;
   const previous = articleIndex > 0 ? articles[articleIndex - 1] : undefined;
   const next =
     articleIndex >= 0 && articleIndex < articles.length - 1
@@ -118,17 +134,26 @@ export function ArticleDetailPage({
         window.clearTimeout(syncTimerRef.current);
         syncTimerRef.current = null;
       }
+      if (voteSyncTimerRef.current !== null) {
+        window.clearTimeout(voteSyncTimerRef.current);
+        voteSyncTimerRef.current = null;
+      }
     };
   }, []);
 
   useEffect(() => {
+    voteRequestRef.current += 1;
     setDisplayVisitCount(countValue(article?.visitCount));
     setUpvoteDelta(0);
-    if (!article?.id) {
-      setLiked(false);
-      return;
+    setLikedArticle(null);
+  }, [slug, article?.id]);
+
+  useEffect(() => {
+    voteRequestRef.current += 1;
+    if (voteSyncTimerRef.current !== null) {
+      window.clearTimeout(voteSyncTimerRef.current);
+      voteSyncTimerRef.current = null;
     }
-    setLiked(readLikedPosts().includes(article.id));
   }, [slug, article?.id]);
 
   useEffect(() => {
@@ -329,26 +354,28 @@ export function ArticleDetailPage({
           onClick={() => {
             const nextLiked = !liked;
             const delta = nextLiked ? 1 : -1;
-            setLiked(nextLiked);
+            const articleId = article.id;
+            const likedPosts = readLikedPosts();
+            const nextLikedPosts = nextLiked
+              ? [...likedPosts, articleId]
+              : likedPosts.filter((id) => id !== articleId);
+            const voteRequestId = voteRequestRef.current + 1;
+            voteRequestRef.current = voteRequestId;
+            setLikedArticle({ id: articleId, liked: nextLiked });
             setUpvoteDelta((current) => current + delta);
             onShowToast(nextLiked ? "感谢你的喜欢" : "已取消喜欢");
 
-            if (article.id) {
-              const likedPosts = readLikedPosts();
-              writeLikedPosts(
-                nextLiked
-                  ? [...likedPosts, article.id]
-                  : likedPosts.filter((id) => id !== article.id),
-              );
+            if (articleId) {
+              writeLikedPosts(nextLikedPosts);
             }
 
-            if (article.source !== "halo" || !article.id) {
+            if (article.source !== "halo" || !articleId) {
               return;
             }
 
             setLikePending(true);
             void fetch(
-              `/apis/api.halo.run/v1alpha1/trackers/${nextLiked ? "upvote" : "downvote"}`,
+              "/apis/api.halo.run/v1alpha1/trackers/upvote",
               {
                 method: "POST",
                 credentials: "same-origin",
@@ -356,27 +383,73 @@ export function ArticleDetailPage({
                 body: JSON.stringify({
                   group: "content.halo.run",
                   plural: "posts",
-                  name: article.id,
+                  name: articleId,
+                  delta,
                 }),
               },
             )
-              .then((response) => {
+              .then(async (response) => {
                 if (!response.ok) {
                   throw new Error(`Vote request failed with ${response.status}`);
                 }
-              })
-              .catch(() => {
-                if (!mountedRef.current) {
+                await response.text();
+                if (
+                  !mountedRef.current ||
+                  voteRequestRef.current !== voteRequestId
+                ) {
                   return;
                 }
-                setLiked(!nextLiked);
+                if (voteSyncTimerRef.current !== null) {
+                  window.clearTimeout(voteSyncTimerRef.current);
+                }
+                voteSyncTimerRef.current = window.setTimeout(() => {
+                  voteSyncTimerRef.current = null;
+                  void fetch(
+                    `/apis/api.content.halo.run/v1alpha1/posts/${encodeURIComponent(articleId)}`,
+                    {
+                      credentials: "same-origin",
+                      headers: { Accept: "application/json" },
+                    },
+                  )
+                    .then((syncResponse) =>
+                      syncResponse.ok
+                        ? (syncResponse.json() as Promise<HaloPostDetailResponse>)
+                        : undefined,
+                    )
+                    .then((data) => {
+                      if (
+                        !mountedRef.current ||
+                        voteRequestRef.current !== voteRequestId
+                      ) {
+                        return;
+                      }
+                      const nextUpvote = data?.stats?.upvote;
+                      if (typeof nextUpvote !== "number") {
+                        return;
+                      }
+                      setHydratedArticle((current) => {
+                        if (current && current.slug === slug) {
+                          return { ...current, upvoteCount: nextUpvote };
+                        }
+                        return baseArticle && baseArticle.slug === slug
+                          ? { ...baseArticle, upvoteCount: nextUpvote }
+                          : current;
+                      });
+                      setUpvoteDelta(0);
+                    })
+                    .catch(() => undefined);
+                }, 600);
+              })
+              .catch(() => {
+                if (
+                  !mountedRef.current ||
+                  voteRequestRef.current !== voteRequestId
+                ) {
+                  return;
+                }
+                setLikedArticle({ id: articleId, liked: !nextLiked });
                 setUpvoteDelta((current) => current - delta);
-                const currentPosts = readLikedPosts();
-                writeLikedPosts(
-                  !nextLiked
-                    ? [...currentPosts, article.id]
-                    : currentPosts.filter((id) => id !== article.id),
-                );
+                writeLikedPosts(likedPosts);
                 onShowToast("操作失败，请稍后再试");
               })
               .finally(() => {

@@ -19,6 +19,10 @@
  */
 export interface VoteRequest {
     /**
+     * Vote delta: 1 to upvote, -1 to cancel upvote.
+     */
+    'delta'?: number;
+    /**
      * API group of the extension resource
      */
     'group': string;
