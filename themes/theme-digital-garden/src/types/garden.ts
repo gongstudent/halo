@@ -31,6 +31,11 @@ export interface HaloInitialContext {
   readonly activeSinglePage?: SinglePageItem;
 }
 
+/** Optional server-provided appearance/policy switches for the garden UI. */
+export interface GardenProfile {
+  readonly enableLlmProxy?: boolean;
+}
+
 export interface ArticleItem {
   readonly id: string;
   readonly slug: string;

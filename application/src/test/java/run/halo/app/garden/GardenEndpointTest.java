@@ -134,6 +134,39 @@ class GardenEndpointTest {
     }
 
     @Test
+    void shouldNotCountSameVisitorPositiveReactionTwice() {
+        var memo = memo("hello", Instant.parse("2026-01-02T08:00:00Z"));
+        when(client.fetch(GardenMemo.class, "hello")).thenReturn(Mono.just(memo));
+        when(client.update(memo)).thenReturn(Mono.just(memo));
+
+        webClient
+                .post()
+                .uri("/memos/hello/reactions")
+                .cookie("HALO_VISITOR_ID", "visitor-one")
+                .bodyValue(new ReactionRequest("👍"))
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody()
+                .jsonPath("$.reactions[0].count")
+                .isEqualTo(1);
+
+        webClient
+                .post()
+                .uri("/memos/hello/reactions")
+                .cookie("HALO_VISITOR_ID", "visitor-one")
+                .bodyValue(new ReactionRequest("👍"))
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody()
+                .jsonPath("$.reactions[0].count")
+                .isEqualTo(1);
+
+        verify(client, org.mockito.Mockito.times(1)).update(memo);
+    }
+
+    @Test
     void shouldCancelReactionWithNegativeDelta() {
         var memo = memo("hello", Instant.parse("2026-01-02T08:00:00Z"));
         memo.getSpec().setThumbsUp(3);
@@ -244,6 +277,7 @@ class GardenEndpointTest {
         profile.setMetadata(metadata(GardenProfile.DEFAULT_NAME));
         var spec = new GardenProfile.Spec();
         spec.setAuthorName("Garden Author");
+        spec.setCommentWebhookUrl("https://hooks.example.com/secret");
         profile.setSpec(spec);
         when(client.fetch(GardenProfile.class, GardenProfile.DEFAULT_NAME)).thenReturn(Mono.just(profile));
 
@@ -257,7 +291,11 @@ class GardenEndpointTest {
                 .jsonPath("$.authorName")
                 .isEqualTo("Garden Author")
                 .jsonPath("$.metadata")
-                .doesNotExist();
+                .doesNotExist()
+                .jsonPath("$.commentWebhookUrl")
+                .doesNotExist()
+                .jsonPath("$.enableLlmProxy")
+                .isEqualTo(true);
     }
 
     private static GardenMemo memo(String name, Instant publishedAt) {

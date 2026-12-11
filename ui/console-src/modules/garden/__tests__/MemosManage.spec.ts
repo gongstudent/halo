@@ -1,3 +1,4 @@
+import type { AttachmentLike } from "@halo-dev/ui-shared";
 /* eslint-disable vue/one-component-per-file -- Test-local stubs keep this integration test isolated. */
 import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 import { flushPromises, mount } from "@vue/test-utils";
@@ -168,6 +169,7 @@ async function mountManage(seedType?: "number" | "object") {
         }),
       ],
       stubs: {
+        AttachmentSelectorModal: true,
         FormKit: true,
         SubmitButton: true,
       },
@@ -224,5 +226,37 @@ describe("MemosManage", () => {
 
     expect(wrapper.findAll("article")).toHaveLength(1);
     expect(wrapper.text()).toContain("First memo");
+  });
+
+  it("appends selected attachment images without duplicating existing URLs", async () => {
+    const { wrapper } = await mountManage();
+
+    const vm = wrapper.vm as unknown as {
+      attachmentSelectorVisible: boolean;
+      imagesText: string;
+      onImagesSelect: (attachments: AttachmentLike[]) => void;
+    };
+
+    vm.imagesText = "https://cdn.example.com/a.png";
+    vm.attachmentSelectorVisible = true;
+    vm.onImagesSelect([
+      "https://cdn.example.com/a.png",
+      "https://cdn.example.com/b.png",
+      { url: "https://cdn.example.com/b.png" },
+      {
+        metadata: { name: "attachment-c" },
+        spec: { displayName: "c", mediaType: "image/png" },
+        status: { permalink: "https://cdn.example.com/c.png" },
+      } as unknown as AttachmentLike,
+    ]);
+
+    expect(vm.imagesText).toBe(
+      [
+        "https://cdn.example.com/a.png",
+        "https://cdn.example.com/b.png",
+        "https://cdn.example.com/c.png",
+      ].join("\n")
+    );
+    expect(vm.attachmentSelectorVisible).toBe(false);
   });
 });

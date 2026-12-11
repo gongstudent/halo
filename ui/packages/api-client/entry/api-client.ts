@@ -17,7 +17,6 @@ import {
   CommentV1alpha1PublicApi,
   ConfigMapV1alpha1Api,
   CounterV1alpha1Api,
-  DeviceV1alpha1UcApi,
   ExtensionDefinitionV1alpha1Api,
   ExtensionPointDefinitionV1alpha1Api,
   GroupV1alpha1Api,
@@ -33,7 +32,6 @@ import {
   NotificationTemplateV1alpha1Api,
   NotificationV1alpha1Api,
   NotificationV1alpha1PublicApi,
-  NotificationV1alpha1UcApi,
   NotifierDescriptorV1alpha1Api,
   NotifierV1alpha1ConsoleApi,
   PersonalAccessTokenV1alpha1Api,
@@ -70,7 +68,6 @@ import {
   TagV1alpha1PublicApi,
   ThemeV1alpha1Api,
   ThemeV1alpha1ConsoleApi,
-  TwoFactorAuthV1alpha1UcApi,
   UiPluginV1alpha1ConsoleApi,
   UserConnectionV1alpha1Api,
   UserPreferenceV1alpha1UcApi,
@@ -388,20 +385,7 @@ function createUcApiClient(axiosInstance: AxiosInstance) {
       snapshot: new SnapshotV1alpha1UcApi(undefined, baseURL, axiosInstance),
     },
     security: {
-      twoFactor: new TwoFactorAuthV1alpha1UcApi(
-        undefined,
-        baseURL,
-        axiosInstance
-      ),
       personalAccessToken: new PersonalAccessTokenV1alpha1UcApi(
-        undefined,
-        baseURL,
-        axiosInstance
-      ),
-      device: new DeviceV1alpha1UcApi(undefined, baseURL, axiosInstance),
-    },
-    notification: {
-      notification: new NotificationV1alpha1UcApi(
         undefined,
         baseURL,
         axiosInstance

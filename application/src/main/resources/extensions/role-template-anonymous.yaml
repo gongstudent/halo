@@ -27,6 +27,8 @@ rules:
   - apiGroups: ["api.garden.halo.run"]
     resources: ["memos/reactions"]
     verbs: ["create"]
+  - nonResourceURLs: ["/apis/api.garden.halo.run/v1alpha1/tools/llm-probe"]
+    verbs: ["create"]
   - nonResourceURLs:
       [
         "/actuator/globalinfo",

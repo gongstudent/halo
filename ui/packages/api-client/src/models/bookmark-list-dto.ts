@@ -13,14 +13,11 @@
  */
 
 
+// May contain unused imports in some cases
+// @ts-ignore
+import type { BookmarkGroupDto } from './bookmark-group-dto';
 
-/**
- * Payload for marking multiple notifications as read.
- */
-export interface MarkSpecifiedRequest {
-    /**
-     * notification <code>metadata.name</code> values to mark as read
-     */
-    'names': Array<string>;
+export interface BookmarkListDto {
+    'groups'?: Array<BookmarkGroupDto>;
 }
 

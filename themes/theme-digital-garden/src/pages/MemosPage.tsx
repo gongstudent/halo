@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MessageSquareDashed } from "lucide-react";
+import { MessageSquareDashed, Search, X } from "lucide-react";
 import { MOCK_ARTICLES, MOCK_MEMOS, generateHeatmapDays } from "../data/mockData";
 import { MemoCard } from "../components/memos/MemoCard";
 import { MemosSidebar } from "../components/memos/MemosSidebar";
@@ -29,6 +29,8 @@ const REACTION_LABEL: Record<ReactionEmoji, string> = {
   "🔥": "太赞了",
 };
 
+const PAGE_STEP = 15;
+
 export function MemosPage({
   memos = MOCK_MEMOS,
   articles = MOCK_ARTICLES,
@@ -38,6 +40,8 @@ export function MemosPage({
   initialTag,
 }: MemosPageProps) {
   const [activeTag, setActiveTag] = useState<string | null>(initialTag ?? null);
+  const [query, setQuery] = useState("");
+  const [visibleCount, setVisibleCount] = useState(PAGE_STEP);
   const reactions = useMemoReactions();
   const pop = usePopScale();
   // Guards each `${memo.id}:${emoji}` pair while its request is in flight so
@@ -60,10 +64,36 @@ export function MemosPage({
     [memos],
   );
 
+  const filtered = useMemo(() => {
+    const keyword = query.trim().toLowerCase();
+    return sorted.filter((memo) => {
+      if (activeTag && !memo.tags.includes(activeTag)) {
+        return false;
+      }
+      if (!keyword) {
+        return true;
+      }
+      const haystack = [
+        memo.content,
+        memo.tags.join(" "),
+        memo.location,
+        memo.device,
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(keyword);
+    });
+  }, [activeTag, query, sorted]);
+
   const visible = useMemo(
-    () => (activeTag ? sorted.filter((memo) => memo.tags.includes(activeTag)) : sorted),
-    [activeTag, sorted],
+    () => filtered.slice(0, visibleCount),
+    [filtered, visibleCount],
   );
+
+  // A new filter or search always starts at the first page of results.
+  useEffect(() => {
+    setVisibleCount(PAGE_STEP);
+  }, [activeTag, query]);
 
   const handleTagClick = useCallback(
     (tag: string) => {
@@ -79,6 +109,12 @@ export function MemosPage({
   );
 
   const clearTag = useCallback(() => setActiveTag(null), []);
+  const clearFilters = useCallback(() => {
+    setActiveTag(null);
+    setQuery("");
+  }, []);
+  const hasActiveFilter = Boolean(activeTag) || Boolean(query.trim());
+  const remaining = filtered.length - visible.length;
 
   const handleReact = useCallback(
     (memo: MemoItem, emoji: ReactionEmoji) => {
@@ -141,25 +177,63 @@ export function MemosPage({
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
         <section className="min-w-0" aria-label="碎碎念时间轴">
-          {activeTag && (
-            <div className="mb-4 flex items-center justify-between rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/5 px-4 py-2.5 text-xs text-[var(--text-secondary)]">
-              <span>
-                正在筛选 <span className="font-medium text-[var(--accent)]">#{activeTag}</span>
-                <span className="ml-2 font-mono tabular-nums text-[var(--text-muted)]">
-                  {visible.length} 条
-                </span>
+          <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <label className="relative block w-full sm:max-w-xs">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="搜索内容、标签、地点或设备"
+                aria-label="搜索碎碎念"
+                className="h-9 w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] pr-8 pl-9 text-xs text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] [&::-webkit-search-cancel-button]:hidden"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="清除搜索"
+                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
+                >
+                  <X className="h-3 w-3" aria-hidden="true" />
+                </button>
+              )}
+            </label>
+            <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)] sm:ml-auto">
+              {filtered.length} 条
+              {hasActiveFilter ? "（已筛选）" : ""}
+            </span>
+          </div>
+
+          {hasActiveFilter && (
+            <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/5 px-4 py-2.5 text-xs text-[var(--text-secondary)]">
+              <span className="min-w-0 truncate">
+                {activeTag && (
+                  <>
+                    标签 <span className="font-medium text-[var(--accent)]">#{activeTag}</span>
+                  </>
+                )}
+                {activeTag && query.trim() && <span className="mx-1.5">·</span>}
+                {query.trim() && (
+                  <>
+                    关键词 <span className="font-medium text-[var(--text-primary)]">“{query.trim()}”</span>
+                  </>
+                )}
               </span>
               <button
                 type="button"
-                onClick={clearTag}
-                className="rounded-md px-2 py-1 text-[var(--accent)] transition-colors hover:bg-[var(--accent)]/10"
+                onClick={clearFilters}
+                className="shrink-0 rounded-md px-2 py-1 text-[var(--accent)] transition-colors hover:bg-[var(--accent)]/10"
               >
                 显示全部
               </button>
             </div>
           )}
 
-          {visible.length > 0 ? (
+          {filtered.length > 0 ? (
             <div className="flex flex-col gap-4">
               {visible.map((memo) => (
                 <MemoCard
@@ -174,6 +248,18 @@ export function MemosPage({
                   onOpenImage={onOpenImage}
                 />
               ))}
+              {remaining > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((current) => current + PAGE_STEP)}
+                  className="mx-auto mt-1 inline-flex h-9 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-4 text-xs font-medium text-[var(--text-primary)] transition-all hover:border-[var(--border-hover)] active:scale-95"
+                >
+                  显示更多碎碎念
+                  <span className="ml-2 font-mono tabular-nums text-[var(--text-muted)]">
+                    +{Math.min(PAGE_STEP, remaining)}
+                  </span>
+                </button>
+              )}
             </div>
           ) : (
             <div className="flex flex-col items-center rounded-2xl border border-dashed border-[var(--border-hairline)] bg-[var(--bg-card)] px-6 py-16 text-center">
@@ -181,15 +267,17 @@ export function MemosPage({
                 <MessageSquareDashed className="h-6 w-6" aria-hidden="true" />
               </span>
               <h2 className="mt-4 text-sm font-semibold text-[var(--text-primary)]">
-                这个标签下还没有碎碎念
+                {hasActiveFilter ? "没有匹配的碎碎念" : "还没有碎碎念"}
               </h2>
-              <p className="mt-1.5 text-xs text-[var(--text-secondary)]">换个标签看看，或者清除筛选。</p>
+              <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
+                {hasActiveFilter ? "换个关键词或标签看看，或者清除筛选。" : "新的碎片会出现在这里。"}
+              </p>
               <button
                 type="button"
-                onClick={clearTag}
+                onClick={clearFilters}
                 className="mt-5 inline-flex h-9 items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3.5 text-xs font-medium text-[var(--text-primary)] transition-all hover:border-[var(--border-hover)] active:scale-95"
               >
-                清除筛选
+                {hasActiveFilter ? "清除筛选" : "刷新看看"}
               </button>
             </div>
           )}

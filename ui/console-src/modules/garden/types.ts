@@ -53,6 +53,8 @@ export interface GardenProfileSpec {
   statusText: string;
   location: string;
   avatar: string;
+  enableLlmProxy?: boolean;
+  commentWebhookUrl?: string;
   githubUrl: string;
   email: string;
   siteStartDate: string;
@@ -170,6 +172,8 @@ export function emptyProfile(): GardenProfile {
       statusText: "",
       location: "",
       avatar: "",
+      enableLlmProxy: true,
+      commentWebhookUrl: "",
       githubUrl: "",
       email: "",
       siteStartDate: "",

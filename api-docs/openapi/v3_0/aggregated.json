@@ -2687,6 +2687,281 @@
         ]
       }
     },
+    "/apis/api.console.halo.run/v1alpha1/garden/bookmarks": {
+      "get": {
+        "operationId": "listGardenBookmarksForConsole",
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookmarkResourceListDto"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Console"
+        ]
+      },
+      "post": {
+        "operationId": "createGardenBookmark_1",
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/GardenBookmark"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenBookmark"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Console"
+        ]
+      }
+    },
+    "/apis/api.console.halo.run/v1alpha1/garden/bookmarks/{name}": {
+      "delete": {
+        "operationId": "deleteGardenBookmark_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenBookmark"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Console"
+        ]
+      },
+      "put": {
+        "operationId": "updateGardenBookmark_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/GardenBookmark"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenBookmark"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Console"
+        ]
+      }
+    },
+    "/apis/api.console.halo.run/v1alpha1/garden/memos": {
+      "get": {
+        "operationId": "listGardenMemosForConsole",
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemoResourceListDto"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Console"
+        ]
+      },
+      "post": {
+        "operationId": "createGardenMemo_1",
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/GardenMemo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenMemo"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Console"
+        ]
+      }
+    },
+    "/apis/api.console.halo.run/v1alpha1/garden/memos/{name}": {
+      "delete": {
+        "operationId": "deleteGardenMemo_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenMemo"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Console"
+        ]
+      },
+      "put": {
+        "operationId": "updateGardenMemo_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/GardenMemo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenMemo"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Console"
+        ]
+      }
+    },
+    "/apis/api.console.halo.run/v1alpha1/garden/profile": {
+      "get": {
+        "operationId": "getGardenProfileForConsole",
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenProfile"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Console"
+        ]
+      },
+      "put": {
+        "operationId": "saveGardenProfile",
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/GardenProfile"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenProfile"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Console"
+        ]
+      }
+    },
     "/apis/api.console.halo.run/v1alpha1/indices/-/rebuild": {
       "post": {
         "description": "Submit a request to rebuild all search indices.",
@@ -6297,6 +6572,139 @@
         ]
       }
     },
+    "/apis/api.garden.halo.run/v1alpha1/bookmarks": {
+      "get": {
+        "description": "List public garden bookmarks grouped by category.",
+        "operationId": "listGardenBookmarks",
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookmarkListDto"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Public"
+        ]
+      }
+    },
+    "/apis/api.garden.halo.run/v1alpha1/memos": {
+      "get": {
+        "description": "List public garden memos ordered by newest first.",
+        "operationId": "listGardenMemos",
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemoListDto"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Public"
+        ]
+      }
+    },
+    "/apis/api.garden.halo.run/v1alpha1/memos/{name}/reactions": {
+      "post": {
+        "description": "Increment one reaction counter of a garden memo.",
+        "operationId": "addGardenMemoReaction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/ReactionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemoDto"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Public"
+        ]
+      }
+    },
+    "/apis/api.garden.halo.run/v1alpha1/profile": {
+      "get": {
+        "description": "Get the public Digital Garden profile.",
+        "operationId": "getGardenProfile_1",
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Spec"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Public"
+        ]
+      }
+    },
+    "/apis/api.garden.halo.run/v1alpha1/tools/llm-probe": {
+      "post": {
+        "description": "Probe a public LLM API endpoint without exposing the browser to SSRF risks.",
+        "operationId": "probeGardenLlmEndpoint",
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/LlmProbeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/LlmProbeResponse"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Public"
+        ]
+      }
+    },
     "/apis/api.halo.run/v1alpha1/comments": {
       "get": {
         "description": "List comments.",
@@ -6774,72 +7182,6 @@
         ]
       }
     },
-    "/apis/api.notification.halo.run/v1alpha1/notifiers/{name}/receiver-config": {
-      "get": {
-        "description": "Fetch receiver config of notifier",
-        "operationId": "FetchReceiverConfig",
-        "parameters": [
-          {
-            "description": "Notifier metadata.name",
-            "in": "path",
-            "name": "name",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "default": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            },
-            "description": "default response"
-          }
-        },
-        "tags": [
-          "NotifierV1alpha1Uc"
-        ]
-      },
-      "post": {
-        "description": "Save receiver config of notifier",
-        "operationId": "SaveReceiverConfig",
-        "parameters": [
-          {
-            "description": "Notifier metadata.name",
-            "in": "path",
-            "name": "name",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "content": {},
-            "description": "default response"
-          }
-        },
-        "tags": [
-          "NotifierV1alpha1Uc"
-        ]
-      }
-    },
     "/apis/api.notification.halo.run/v1alpha1/subscriptions/{name}/unsubscribe": {
       "get": {
         "description": "Unsubscribe a subscription",
@@ -6878,395 +7220,6 @@
         },
         "tags": [
           "NotificationV1alpha1Public"
-        ]
-      }
-    },
-    "/apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notification-preferences": {
-      "get": {
-        "description": "List notification preferences for the authenticated user.",
-        "operationId": "ListUserNotificationPreferences",
-        "parameters": [
-          {
-            "description": "User metadata.name",
-            "in": "path",
-            "name": "username",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "default": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReasonTypeNotifierMatrix"
-                }
-              }
-            },
-            "description": "default response"
-          }
-        },
-        "tags": [
-          "NotificationV1alpha1Uc"
-        ]
-      },
-      "post": {
-        "description": "Save notification preferences for the authenticated user.",
-        "operationId": "SaveUserNotificationPreferences",
-        "parameters": [
-          {
-            "description": "User metadata.name",
-            "in": "path",
-            "name": "username",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "*/*": {
-              "schema": {
-                "$ref": "#/components/schemas/ReasonTypeNotifierCollectionRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "default": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReasonTypeNotifierMatrix"
-                }
-              }
-            },
-            "description": "default response"
-          }
-        },
-        "tags": [
-          "NotificationV1alpha1Uc"
-        ]
-      }
-    },
-    "/apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications": {
-      "delete": {
-        "description": "Delete all notifications matching the given field selector.",
-        "operationId": "DeleteAllNotifications",
-        "parameters": [
-          {
-            "description": "User metadata.name",
-            "in": "path",
-            "name": "username",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Field selector for filtering. e.g.: spec.unread\u003dtrue",
-            "in": "query",
-            "name": "fieldSelector",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Notifications deleted successfully."
-          }
-        },
-        "tags": [
-          "NotificationV1alpha1Uc"
-        ]
-      },
-      "get": {
-        "description": "List notifications for the authenticated user.",
-        "operationId": "ListUserNotifications",
-        "parameters": [
-          {
-            "description": "User metadata.name",
-            "in": "path",
-            "name": "username",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Page number. Default is 0.",
-            "in": "query",
-            "name": "page",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "description": "Size number. Default is 0.",
-            "in": "query",
-            "name": "size",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "description": "Label selector. e.g.: hidden!\u003dtrue",
-            "in": "query",
-            "name": "labelSelector",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "description": "Field selector. e.g.: metadata.name\u003d\u003dhalo",
-            "in": "query",
-            "name": "fieldSelector",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
-            "in": "query",
-            "name": "sort",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "default": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/NotificationList"
-                }
-              }
-            },
-            "description": "default response"
-          }
-        },
-        "tags": [
-          "NotificationV1alpha1Uc"
-        ]
-      }
-    },
-    "/apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications/-/mark-all-as-read": {
-      "put": {
-        "description": "Mark all notifications as read.",
-        "operationId": "MarkAllNotificationsAsRead",
-        "parameters": [
-          {
-            "description": "User metadata.name",
-            "in": "path",
-            "name": "username",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "default": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                }
-              }
-            },
-            "description": "default response"
-          }
-        },
-        "tags": [
-          "NotificationV1alpha1Uc"
-        ]
-      }
-    },
-    "/apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications/-/mark-specified-as-read": {
-      "put": {
-        "description": "Mark the specified notifications as read.",
-        "operationId": "MarkNotificationsAsRead",
-        "parameters": [
-          {
-            "description": "User metadata.name",
-            "in": "path",
-            "name": "username",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MarkSpecifiedRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                }
-              }
-            },
-            "description": "default response"
-          }
-        },
-        "tags": [
-          "NotificationV1alpha1Uc"
-        ]
-      }
-    },
-    "/apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications/{name}": {
-      "delete": {
-        "description": "Delete the specified notification.",
-        "operationId": "DeleteSpecifiedNotification",
-        "parameters": [
-          {
-            "description": "User metadata.name",
-            "in": "path",
-            "name": "username",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Notification metadata.name",
-            "in": "path",
-            "name": "name",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "default": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/Notification"
-                }
-              }
-            },
-            "description": "default response"
-          }
-        },
-        "tags": [
-          "NotificationV1alpha1Uc"
-        ]
-      },
-      "get": {
-        "description": "Get the specified notification.",
-        "operationId": "GetSpecifiedNotification",
-        "parameters": [
-          {
-            "description": "User metadata.name",
-            "in": "path",
-            "name": "username",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Notification metadata.name",
-            "in": "path",
-            "name": "name",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "default": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/Notification"
-                }
-              }
-            },
-            "description": "default response"
-          }
-        },
-        "tags": [
-          "NotificationV1alpha1Uc"
-        ]
-      }
-    },
-    "/apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications/{name}/mark-as-read": {
-      "put": {
-        "description": "Mark the specified notification as read.",
-        "operationId": "MarkNotificationAsRead",
-        "parameters": [
-          {
-            "description": "User metadata.name",
-            "in": "path",
-            "name": "username",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Notification metadata.name",
-            "in": "path",
-            "name": "name",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "default": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/Notification"
-                }
-              }
-            },
-            "description": "default response"
-          }
-        },
-        "tags": [
-          "NotificationV1alpha1Uc"
         ]
       }
     },
@@ -9885,6 +9838,717 @@
         },
         "tags": [
           "TagV1alpha1"
+        ]
+      }
+    },
+    "/apis/garden.halo.run/v1alpha1/gardenbookmarks": {
+      "get": {
+        "description": "List GardenBookmark",
+        "operationId": "listGardenBookmark",
+        "parameters": [
+          {
+            "description": "Page number. Default is 0.",
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "description": "Size number. Default is 0.",
+            "in": "query",
+            "name": "size",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "description": "Label selector. e.g.: hidden!\u003dtrue",
+            "in": "query",
+            "name": "labelSelector",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Field selector. e.g.: metadata.name\u003d\u003dhalo",
+            "in": "query",
+            "name": "fieldSelector",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenBookmarkList"
+                }
+              }
+            },
+            "description": "Response gardenbookmarks"
+          }
+        },
+        "tags": [
+          "GardenBookmarkV1alpha1"
+        ]
+      },
+      "post": {
+        "description": "Create GardenBookmark",
+        "operationId": "createGardenBookmark",
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/GardenBookmark"
+              }
+            }
+          },
+          "description": "Fresh gardenbookmark"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenBookmark"
+                }
+              }
+            },
+            "description": "Response gardenbookmarks created just now"
+          }
+        },
+        "tags": [
+          "GardenBookmarkV1alpha1"
+        ]
+      }
+    },
+    "/apis/garden.halo.run/v1alpha1/gardenbookmarks/{name}": {
+      "delete": {
+        "description": "Delete GardenBookmark",
+        "operationId": "deleteGardenBookmark",
+        "parameters": [
+          {
+            "description": "Name of gardenbookmark",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response gardenbookmark deleted just now"
+          }
+        },
+        "tags": [
+          "GardenBookmarkV1alpha1"
+        ]
+      },
+      "get": {
+        "description": "Get GardenBookmark",
+        "operationId": "getGardenBookmark",
+        "parameters": [
+          {
+            "description": "Name of gardenbookmark",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenBookmark"
+                }
+              }
+            },
+            "description": "Response single gardenbookmark"
+          }
+        },
+        "tags": [
+          "GardenBookmarkV1alpha1"
+        ]
+      },
+      "patch": {
+        "description": "Patch GardenBookmark",
+        "operationId": "patchGardenBookmark",
+        "parameters": [
+          {
+            "description": "Name of gardenbookmark",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenBookmark"
+                }
+              }
+            },
+            "description": "Response gardenbookmark patched just now"
+          }
+        },
+        "tags": [
+          "GardenBookmarkV1alpha1"
+        ]
+      },
+      "put": {
+        "description": "Update GardenBookmark",
+        "operationId": "updateGardenBookmark",
+        "parameters": [
+          {
+            "description": "Name of gardenbookmark",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/GardenBookmark"
+              }
+            }
+          },
+          "description": "Updated gardenbookmark"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenBookmark"
+                }
+              }
+            },
+            "description": "Response gardenbookmarks updated just now"
+          }
+        },
+        "tags": [
+          "GardenBookmarkV1alpha1"
+        ]
+      }
+    },
+    "/apis/garden.halo.run/v1alpha1/gardenmemos": {
+      "get": {
+        "description": "List GardenMemo",
+        "operationId": "listGardenMemo",
+        "parameters": [
+          {
+            "description": "Page number. Default is 0.",
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "description": "Size number. Default is 0.",
+            "in": "query",
+            "name": "size",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "description": "Label selector. e.g.: hidden!\u003dtrue",
+            "in": "query",
+            "name": "labelSelector",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Field selector. e.g.: metadata.name\u003d\u003dhalo",
+            "in": "query",
+            "name": "fieldSelector",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenMemoList"
+                }
+              }
+            },
+            "description": "Response gardenmemos"
+          }
+        },
+        "tags": [
+          "GardenMemoV1alpha1"
+        ]
+      },
+      "post": {
+        "description": "Create GardenMemo",
+        "operationId": "createGardenMemo",
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/GardenMemo"
+              }
+            }
+          },
+          "description": "Fresh gardenmemo"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenMemo"
+                }
+              }
+            },
+            "description": "Response gardenmemos created just now"
+          }
+        },
+        "tags": [
+          "GardenMemoV1alpha1"
+        ]
+      }
+    },
+    "/apis/garden.halo.run/v1alpha1/gardenmemos/{name}": {
+      "delete": {
+        "description": "Delete GardenMemo",
+        "operationId": "deleteGardenMemo",
+        "parameters": [
+          {
+            "description": "Name of gardenmemo",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response gardenmemo deleted just now"
+          }
+        },
+        "tags": [
+          "GardenMemoV1alpha1"
+        ]
+      },
+      "get": {
+        "description": "Get GardenMemo",
+        "operationId": "getGardenMemo",
+        "parameters": [
+          {
+            "description": "Name of gardenmemo",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenMemo"
+                }
+              }
+            },
+            "description": "Response single gardenmemo"
+          }
+        },
+        "tags": [
+          "GardenMemoV1alpha1"
+        ]
+      },
+      "patch": {
+        "description": "Patch GardenMemo",
+        "operationId": "patchGardenMemo",
+        "parameters": [
+          {
+            "description": "Name of gardenmemo",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenMemo"
+                }
+              }
+            },
+            "description": "Response gardenmemo patched just now"
+          }
+        },
+        "tags": [
+          "GardenMemoV1alpha1"
+        ]
+      },
+      "put": {
+        "description": "Update GardenMemo",
+        "operationId": "updateGardenMemo",
+        "parameters": [
+          {
+            "description": "Name of gardenmemo",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/GardenMemo"
+              }
+            }
+          },
+          "description": "Updated gardenmemo"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenMemo"
+                }
+              }
+            },
+            "description": "Response gardenmemos updated just now"
+          }
+        },
+        "tags": [
+          "GardenMemoV1alpha1"
+        ]
+      }
+    },
+    "/apis/garden.halo.run/v1alpha1/gardenprofiles": {
+      "get": {
+        "description": "List GardenProfile",
+        "operationId": "listGardenProfile",
+        "parameters": [
+          {
+            "description": "Page number. Default is 0.",
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "description": "Size number. Default is 0.",
+            "in": "query",
+            "name": "size",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "description": "Label selector. e.g.: hidden!\u003dtrue",
+            "in": "query",
+            "name": "labelSelector",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Field selector. e.g.: metadata.name\u003d\u003dhalo",
+            "in": "query",
+            "name": "fieldSelector",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenProfileList"
+                }
+              }
+            },
+            "description": "Response gardenprofiles"
+          }
+        },
+        "tags": [
+          "GardenProfileV1alpha1"
+        ]
+      },
+      "post": {
+        "description": "Create GardenProfile",
+        "operationId": "createGardenProfile",
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/GardenProfile"
+              }
+            }
+          },
+          "description": "Fresh gardenprofile"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenProfile"
+                }
+              }
+            },
+            "description": "Response gardenprofiles created just now"
+          }
+        },
+        "tags": [
+          "GardenProfileV1alpha1"
+        ]
+      }
+    },
+    "/apis/garden.halo.run/v1alpha1/gardenprofiles/{name}": {
+      "delete": {
+        "description": "Delete GardenProfile",
+        "operationId": "deleteGardenProfile",
+        "parameters": [
+          {
+            "description": "Name of gardenprofile",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response gardenprofile deleted just now"
+          }
+        },
+        "tags": [
+          "GardenProfileV1alpha1"
+        ]
+      },
+      "get": {
+        "description": "Get GardenProfile",
+        "operationId": "getGardenProfile",
+        "parameters": [
+          {
+            "description": "Name of gardenprofile",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenProfile"
+                }
+              }
+            },
+            "description": "Response single gardenprofile"
+          }
+        },
+        "tags": [
+          "GardenProfileV1alpha1"
+        ]
+      },
+      "patch": {
+        "description": "Patch GardenProfile",
+        "operationId": "patchGardenProfile",
+        "parameters": [
+          {
+            "description": "Name of gardenprofile",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenProfile"
+                }
+              }
+            },
+            "description": "Response gardenprofile patched just now"
+          }
+        },
+        "tags": [
+          "GardenProfileV1alpha1"
+        ]
+      },
+      "put": {
+        "description": "Update GardenProfile",
+        "operationId": "updateGardenProfile",
+        "parameters": [
+          {
+            "description": "Name of gardenprofile",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/GardenProfile"
+              }
+            }
+          },
+          "description": "Updated gardenprofile"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenProfile"
+                }
+              }
+            },
+            "description": "Response gardenprofiles updated just now"
+          }
+        },
+        "tags": [
+          "GardenProfileV1alpha1"
         ]
       }
     },
@@ -15398,217 +16062,6 @@
         ]
       }
     },
-    "/apis/uc.api.security.halo.run/v1alpha1/authentications/two-factor/settings": {
-      "get": {
-        "description": "Get Two-factor authentication settings.",
-        "operationId": "GetTwoFactorAuthenticationSettings",
-        "responses": {
-          "default": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/TwoFactorAuthSettings"
-                }
-              }
-            },
-            "description": "default response"
-          }
-        },
-        "tags": [
-          "TwoFactorAuthV1alpha1Uc"
-        ]
-      }
-    },
-    "/apis/uc.api.security.halo.run/v1alpha1/authentications/two-factor/settings/disabled": {
-      "put": {
-        "description": "Disable Two-factor authentication",
-        "operationId": "DisableTwoFactor",
-        "requestBody": {
-          "content": {
-            "*/*": {
-              "schema": {
-                "$ref": "#/components/schemas/PasswordRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "default": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/TwoFactorAuthSettings"
-                }
-              }
-            },
-            "description": "default response"
-          }
-        },
-        "tags": [
-          "TwoFactorAuthV1alpha1Uc"
-        ]
-      }
-    },
-    "/apis/uc.api.security.halo.run/v1alpha1/authentications/two-factor/settings/enabled": {
-      "put": {
-        "description": "Enable Two-factor authentication",
-        "operationId": "EnableTwoFactor",
-        "requestBody": {
-          "content": {
-            "*/*": {
-              "schema": {
-                "$ref": "#/components/schemas/PasswordRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "default": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/TwoFactorAuthSettings"
-                }
-              }
-            },
-            "description": "default response"
-          }
-        },
-        "tags": [
-          "TwoFactorAuthV1alpha1Uc"
-        ]
-      }
-    },
-    "/apis/uc.api.security.halo.run/v1alpha1/authentications/two-factor/totp": {
-      "post": {
-        "description": "Configure a TOTP",
-        "operationId": "ConfigurerTotp",
-        "requestBody": {
-          "content": {
-            "*/*": {
-              "schema": {
-                "$ref": "#/components/schemas/TotpRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "default": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/TwoFactorAuthSettings"
-                }
-              }
-            },
-            "description": "default response"
-          }
-        },
-        "tags": [
-          "TwoFactorAuthV1alpha1Uc"
-        ]
-      }
-    },
-    "/apis/uc.api.security.halo.run/v1alpha1/authentications/two-factor/totp/-": {
-      "delete": {
-        "description": "Delete the current user\u0027s configured TOTP authenticator after password verification.",
-        "operationId": "DeleteTotp",
-        "requestBody": {
-          "content": {
-            "*/*": {
-              "schema": {
-                "$ref": "#/components/schemas/PasswordRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "default": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/TwoFactorAuthSettings"
-                }
-              }
-            },
-            "description": "default response"
-          }
-        },
-        "tags": [
-          "TwoFactorAuthV1alpha1Uc"
-        ]
-      }
-    },
-    "/apis/uc.api.security.halo.run/v1alpha1/authentications/two-factor/totp/auth-link": {
-      "get": {
-        "description": "Get TOTP auth link, including secret",
-        "operationId": "GetTotpAuthLink",
-        "responses": {
-          "default": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/TotpAuthLinkResponse"
-                }
-              }
-            },
-            "description": "default response"
-          }
-        },
-        "tags": [
-          "TwoFactorAuthV1alpha1Uc"
-        ]
-      }
-    },
-    "/apis/uc.api.security.halo.run/v1alpha1/devices": {
-      "get": {
-        "description": "List all user devices",
-        "operationId": "ListDevices",
-        "responses": {
-          "default": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/UserDevice"
-                  }
-                }
-              }
-            },
-            "description": "default response"
-          }
-        },
-        "tags": [
-          "DeviceV1alpha1Uc"
-        ]
-      }
-    },
-    "/apis/uc.api.security.halo.run/v1alpha1/devices/{deviceId}": {
-      "delete": {
-        "description": "Revoke a own device",
-        "operationId": "RevokeDevice",
-        "parameters": [
-          {
-            "description": "Device ID",
-            "in": "path",
-            "name": "deviceId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204 NO_CONTENT": {
-            "description": "default response"
-          }
-        },
-        "tags": [
-          "DeviceV1alpha1Uc"
-        ]
-      }
-    },
     "/apis/uc.api.security.halo.run/v1alpha1/personalaccesstokens": {
       "get": {
         "description": "Obtain PAT list.",
@@ -16719,6 +17172,78 @@
           }
         }
       },
+      "BookmarkDto": {
+        "type": "object",
+        "properties": {
+          "comment": {
+            "type": "string"
+          },
+          "faviconUrl": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "BookmarkGroupDto": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookmarkDto"
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "BookmarkListDto": {
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookmarkGroupDto"
+            }
+          }
+        }
+      },
+      "BookmarkResourceListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GardenBookmark"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "Category": {
         "type": "object",
         "description": "Category extension for grouping posts and building category archives.",
@@ -17242,6 +17767,10 @@
             "type": "boolean",
             "default": false,
             "description": "Whether the comment should be hidden from normal display."
+          },
+          "honeypot": {
+            "type": "string",
+            "writeOnly": true
           },
           "owner": {
             "$ref": "#/components/schemas/CommentEmailOwner"
@@ -18590,6 +19119,263 @@
           }
         }
       },
+      "FriendLinkDto": {
+        "type": "object",
+        "properties": {
+          "bio": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "GardenBookmark": {
+        "type": "object",
+        "properties": {
+          "apiVersion": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/Metadata"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/Spec"
+          }
+        },
+        "required": [
+          "apiVersion",
+          "kind",
+          "metadata"
+        ]
+      },
+      "GardenBookmarkList": {
+        "type": "object",
+        "properties": {
+          "first": {
+            "type": "boolean",
+            "description": "Indicates whether current page is the first page."
+          },
+          "hasNext": {
+            "type": "boolean",
+            "description": "Indicates whether current page has next page."
+          },
+          "hasPrevious": {
+            "type": "boolean",
+            "description": "Indicates whether current page has previous page."
+          },
+          "items": {
+            "type": "array",
+            "description": "A chunk of items.",
+            "items": {
+              "$ref": "#/components/schemas/GardenBookmark"
+            }
+          },
+          "last": {
+            "type": "boolean",
+            "description": "Indicates whether current page is the last page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Page number, starts from 1. If not set or equal to 0, it means no pagination."
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Size of each page. If not set or equal to 0, it means no pagination."
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total elements."
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Indicates total pages."
+          }
+        },
+        "required": [
+          "first",
+          "hasNext",
+          "hasPrevious",
+          "items",
+          "last",
+          "page",
+          "size",
+          "total",
+          "totalPages"
+        ]
+      },
+      "GardenMemo": {
+        "type": "object",
+        "properties": {
+          "apiVersion": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/Metadata"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/Spec"
+          }
+        },
+        "required": [
+          "apiVersion",
+          "kind",
+          "metadata"
+        ]
+      },
+      "GardenMemoList": {
+        "type": "object",
+        "properties": {
+          "first": {
+            "type": "boolean",
+            "description": "Indicates whether current page is the first page."
+          },
+          "hasNext": {
+            "type": "boolean",
+            "description": "Indicates whether current page has next page."
+          },
+          "hasPrevious": {
+            "type": "boolean",
+            "description": "Indicates whether current page has previous page."
+          },
+          "items": {
+            "type": "array",
+            "description": "A chunk of items.",
+            "items": {
+              "$ref": "#/components/schemas/GardenMemo"
+            }
+          },
+          "last": {
+            "type": "boolean",
+            "description": "Indicates whether current page is the last page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Page number, starts from 1. If not set or equal to 0, it means no pagination."
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Size of each page. If not set or equal to 0, it means no pagination."
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total elements."
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Indicates total pages."
+          }
+        },
+        "required": [
+          "first",
+          "hasNext",
+          "hasPrevious",
+          "items",
+          "last",
+          "page",
+          "size",
+          "total",
+          "totalPages"
+        ]
+      },
+      "GardenProfile": {
+        "type": "object",
+        "properties": {
+          "apiVersion": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/Metadata"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/Spec"
+          }
+        },
+        "required": [
+          "apiVersion",
+          "kind",
+          "metadata"
+        ]
+      },
+      "GardenProfileList": {
+        "type": "object",
+        "properties": {
+          "first": {
+            "type": "boolean",
+            "description": "Indicates whether current page is the first page."
+          },
+          "hasNext": {
+            "type": "boolean",
+            "description": "Indicates whether current page has next page."
+          },
+          "hasPrevious": {
+            "type": "boolean",
+            "description": "Indicates whether current page has previous page."
+          },
+          "items": {
+            "type": "array",
+            "description": "A chunk of items.",
+            "items": {
+              "$ref": "#/components/schemas/GardenProfile"
+            }
+          },
+          "last": {
+            "type": "boolean",
+            "description": "Indicates whether current page is the last page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Page number, starts from 1. If not set or equal to 0, it means no pagination."
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Size of each page. If not set or equal to 0, it means no pagination."
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total elements."
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Indicates total pages."
+          }
+        },
+        "required": [
+          "first",
+          "hasNext",
+          "hasPrevious",
+          "items",
+          "last",
+          "page",
+          "size",
+          "total",
+          "totalPages"
+        ]
+      },
       "GrantRequest": {
         "type": "object",
         "description": "Payload for granting roles to a user.",
@@ -19691,21 +20477,111 @@
           "user"
         ]
       },
-      "MarkSpecifiedRequest": {
+      "LlmProbeRequest": {
         "type": "object",
-        "description": "Payload for marking multiple notifications as read.",
         "properties": {
-          "names": {
+          "body": {
+            "type": "string"
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "method": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "LlmProbeResponse": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "latencyMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "MemoDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          },
+          "displayId": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "images": {
             "type": "array",
-            "description": "notification \u003ccode\u003emetadata.name\u003c/code\u003e values to mark as read",
+            "items": {
+              "type": "string"
+            }
+          },
+          "location": {
+            "type": "string"
+          },
+          "reactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReactionDto"
+            }
+          },
+          "tags": {
+            "type": "array",
             "items": {
               "type": "string"
             }
           }
-        },
-        "required": [
-          "names"
-        ]
+        }
+      },
+      "MemoListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemoDto"
+            }
+          }
+        }
+      },
+      "MemoResourceListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GardenMemo"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
       },
       "Menu": {
         "type": "object",
@@ -20497,27 +21373,6 @@
           "notifierExtName"
         ]
       },
-      "NotifierInfo": {
-        "type": "object",
-        "description": "Notifier metadata used by notification preference UI.",
-        "properties": {
-          "description": {
-            "type": "string",
-            "description": "description of the notifier"
-          },
-          "displayName": {
-            "type": "string",
-            "description": "display name of the notifier"
-          },
-          "name": {
-            "type": "string",
-            "description": "notifier \u003ccode\u003emetadata.name\u003c/code\u003e"
-          }
-        },
-        "required": [
-          "name"
-        ]
-      },
       "NotifierSettingRef": {
         "type": "object",
         "description": "Reference to a notifier setting form group.",
@@ -20535,6 +21390,24 @@
           "group",
           "name"
         ]
+      },
+      "NowItemDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "progress": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
       },
       "OwnerInfo": {
         "type": "object",
@@ -20588,24 +21461,6 @@
             "description": "Contract template path relative to the theme root."
           }
         }
-      },
-      "PasswordRequest": {
-        "type": "object",
-        "description": "Password verification payload for changing two-factor authentication settings.",
-        "properties": {
-          "password": {
-            "type": "string",
-            "description": "Current password of the authenticated user.",
-            "minLength": 1
-          },
-          "totpCode": {
-            "type": "string",
-            "description": "Current TOTP code, required when TOTP has already been configured."
-          }
-        },
-        "required": [
-          "password"
-        ]
       },
       "PatSpec": {
         "type": "object",
@@ -21627,6 +22482,30 @@
           "metadata"
         ]
       },
+      "ReactionDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "emoji": {
+            "type": "string"
+          }
+        }
+      },
+      "ReactionRequest": {
+        "type": "object",
+        "properties": {
+          "delta": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "emoji": {
+            "type": "string"
+          }
+        }
+      },
       "Reason": {
         "type": "object",
         "description": "Reason extension that represents one notification event instance of a {@link ReasonType ReasonType}.\n\n \u003cp\u003eIt can be understood as an event that triggers a notification.",
@@ -21848,35 +22727,6 @@
           "metadata"
         ]
       },
-      "ReasonTypeInfo": {
-        "type": "object",
-        "description": "Reason type metadata used by notification preference UI.",
-        "properties": {
-          "description": {
-            "type": "string",
-            "description": "description of the reason type"
-          },
-          "displayName": {
-            "type": "string",
-            "description": "display name of the reason type"
-          },
-          "name": {
-            "type": "string",
-            "description": "reason type \u003ccode\u003emetadata.name\u003c/code\u003e"
-          },
-          "uiPermissions": {
-            "type": "array",
-            "description": "UI permissions required to manage this reason type",
-            "items": {
-              "type": "string"
-            },
-            "uniqueItems": true
-          }
-        },
-        "required": [
-          "name"
-        ]
-      },
       "ReasonTypeList": {
         "type": "object",
         "properties": {
@@ -21934,78 +22784,6 @@
           "size",
           "total",
           "totalPages"
-        ]
-      },
-      "ReasonTypeNotifierCollectionRequest": {
-        "type": "object",
-        "description": "Payload for saving notifier selections by reason type.",
-        "properties": {
-          "reasonTypeNotifiers": {
-            "type": "array",
-            "description": "notifier selections grouped by reason type",
-            "items": {
-              "$ref": "#/components/schemas/ReasonTypeNotifierRequest"
-            }
-          }
-        },
-        "required": [
-          "reasonTypeNotifiers"
-        ]
-      },
-      "ReasonTypeNotifierMatrix": {
-        "type": "object",
-        "description": "Matrix describing which notifiers are enabled for each reason type.",
-        "properties": {
-          "notifiers": {
-            "type": "array",
-            "description": "Notification notifiers available to the user.",
-            "items": {
-              "$ref": "#/components/schemas/NotifierInfo"
-            }
-          },
-          "reasonTypes": {
-            "type": "array",
-            "description": "Reason types available to the user.",
-            "items": {
-              "$ref": "#/components/schemas/ReasonTypeInfo"
-            }
-          },
-          "stateMatrix": {
-            "type": "array",
-            "description": "Enabled-state matrix indexed by reason type and notifier.",
-            "items": {
-              "type": "array",
-              "items": {
-                "type": "boolean"
-              }
-            }
-          }
-        },
-        "required": [
-          "notifiers",
-          "reasonTypes",
-          "stateMatrix"
-        ]
-      },
-      "ReasonTypeNotifierRequest": {
-        "type": "object",
-        "description": "Notifier selection for one reason type.",
-        "properties": {
-          "notifiers": {
-            "type": "array",
-            "description": "\u003ccode\u003emetadata.name\u003c/code\u003e values of enabled notifiers.",
-            "items": {
-              "type": "string"
-            }
-          },
-          "reasonType": {
-            "type": "string",
-            "description": "\u003ccode\u003emetadata.name\u003c/code\u003e of the reason type."
-          }
-        },
-        "required": [
-          "notifiers",
-          "reasonType"
         ]
       },
       "ReasonTypeSpec": {
@@ -22331,6 +23109,10 @@
             "type": "boolean",
             "default": false,
             "description": "Whether the reply should be hidden from normal display."
+          },
+          "honeypot": {
+            "type": "string",
+            "writeOnly": true
           },
           "owner": {
             "$ref": "#/components/schemas/CommentEmailOwner"
@@ -23721,6 +24503,80 @@
           "totalPages"
         ]
       },
+      "Spec": {
+        "type": "object",
+        "properties": {
+          "authorName": {
+            "type": "string"
+          },
+          "avatar": {
+            "type": "string"
+          },
+          "bio": {
+            "type": "string"
+          },
+          "commentWebhookUrl": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "enableLlmProxy": {
+            "type": "boolean"
+          },
+          "friendLinks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FriendLinkDto"
+            }
+          },
+          "githubUrl": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "nowItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NowItemDto"
+            }
+          },
+          "siteStartDate": {
+            "type": "string"
+          },
+          "statusText": {
+            "type": "string"
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "techStack": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TechStackGroupDto"
+            }
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineEventDto"
+            }
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ToolItemDto"
+            }
+          },
+          "uses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsesCategoryDto"
+            }
+          }
+        }
+      },
       "Stats": {
         "type": "object",
         "description": "Aggregated visit, upvote, and comment counters for a content resource.",
@@ -24129,6 +24985,31 @@
           "totalPages"
         ]
       },
+      "TechStackGroupDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TechStackItemDto"
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "TechStackItemDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
       "TemplateContent": {
         "type": "object",
         "description": "Notification template content.",
@@ -24408,81 +25289,45 @@
           }
         }
       },
-      "TotpAuthLinkResponse": {
+      "TimelineEventDto": {
         "type": "object",
-        "description": "TOTP provisioning data for configuring an authenticator app.",
         "properties": {
-          "authLink": {
-            "type": "string",
-            "format": "uri",
-            "description": "otpauth URI that can be encoded as a QR code."
+          "description": {
+            "type": "string"
           },
-          "rawSecret": {
-            "type": "string",
-            "description": "Raw TOTP secret for manual authenticator setup."
+          "title": {
+            "type": "string"
+          },
+          "year": {
+            "type": "string"
           }
-        },
-        "required": [
-          "authLink",
-          "rawSecret"
-        ]
+        }
       },
-      "TotpRequest": {
+      "ToolItemDto": {
         "type": "object",
-        "description": "TOTP configuration payload.",
         "properties": {
-          "code": {
-            "type": "string",
-            "description": "TOTP code generated from the new secret."
+          "badge": {
+            "type": "string"
           },
-          "currentTotpCode": {
-            "type": "string",
-            "description": "Current TOTP code, required when replacing an existing TOTP authenticator."
+          "category": {
+            "type": "string"
           },
-          "password": {
-            "type": "string",
-            "description": "Current password of the authenticated user.",
-            "minLength": 1
+          "description": {
+            "type": "string"
           },
-          "secret": {
-            "type": "string",
-            "description": "Raw TOTP secret returned by the auth-link endpoint.",
-            "minLength": 1
+          "iconName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "interactiveId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
           }
-        },
-        "required": [
-          "code",
-          "password",
-          "secret"
-        ]
-      },
-      "TwoFactorAuthSettings": {
-        "type": "object",
-        "description": "Two-factor authentication settings for the current user.",
-        "properties": {
-          "available": {
-            "type": "boolean",
-            "description": "Check if 2FA is available."
-          },
-          "emailVerified": {
-            "type": "boolean",
-            "description": "Whether the user\u0027s email address has been verified."
-          },
-          "enabled": {
-            "type": "boolean",
-            "description": "Whether two-factor authentication is enabled for the user."
-          },
-          "totpConfigured": {
-            "type": "boolean",
-            "description": "Whether a TOTP authenticator has been configured."
-          }
-        },
-        "required": [
-          "available",
-          "emailVerified",
-          "enabled",
-          "totpConfigured"
-        ]
+        }
       },
       "UcUploadFromUrlRequest": {
         "type": "object",
@@ -24851,28 +25696,6 @@
           "username"
         ]
       },
-      "UserDevice": {
-        "type": "object",
-        "description": "User device entry with session state.",
-        "properties": {
-          "active": {
-            "type": "boolean",
-            "description": "Whether the device session is still active."
-          },
-          "currentDevice": {
-            "type": "boolean",
-            "description": "Whether this device matches the current session."
-          },
-          "device": {
-            "$ref": "#/components/schemas/Device"
-          }
-        },
-        "required": [
-          "active",
-          "currentDevice",
-          "device"
-        ]
-      },
       "UserEndpoint.ListedUserList": {
         "type": "object",
         "properties": {
@@ -25089,6 +25912,34 @@
           "permalink": {
             "type": "string",
             "description": "Public permalink of the user\u0027s profile or author page."
+          }
+        }
+      },
+      "UsesCategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsesItemDto"
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "UsesItemDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "spec": {
+            "type": "string"
           }
         }
       },

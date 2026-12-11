@@ -116,11 +116,13 @@ interface ReplyTarget {
 interface CommentFormProps {
   readonly author: CommentAuthor;
   readonly content: string;
+  readonly honeypot: string;
   readonly disabled: boolean;
   readonly error: string;
   readonly formId: string;
   readonly onAuthorChange: (field: keyof CommentAuthor, value: string) => void;
   readonly onContentChange: (value: string) => void;
+  readonly onHoneypotChange: (value: string) => void;
   readonly onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   readonly submitLabel: string;
   readonly submitting: boolean;
@@ -130,6 +132,7 @@ interface CommentFormProps {
 const COMMENT_AUTHOR_KEY = "dg:comment-author";
 const COMMENT_VOTE_KEY = "dg:comment-votes";
 const COMMENT_PAGE_SIZE = 20;
+const COMMENT_MAX_LENGTH = 4000;
 const COMMENT_BADGE = "作者";
 
 function readStoredAuthor(): CommentAuthor {
@@ -454,11 +457,13 @@ function AuthorBadge() {
 function CommentForm({
   author,
   content,
+  honeypot,
   disabled,
   error,
   formId,
   onAuthorChange,
   onContentChange,
+  onHoneypotChange,
   onSubmit,
   submitLabel,
   submitting,
@@ -517,14 +522,39 @@ function CommentForm({
           disabled={disabled || submitting}
           rows={subtle ? 3 : 4}
           required
+          maxLength={COMMENT_MAX_LENGTH}
           placeholder="留下你的想法…"
           className={`${fieldClass} resize-y leading-6`}
         />
+        {/* Honeypot: hidden from people and assistive tech, tempting to bots. */}
+        <input
+          type="text"
+          name="honeypot"
+          value={honeypot}
+          onChange={(event) => onHoneypotChange(event.target.value)}
+          aria-hidden="true"
+          tabIndex={-1}
+          autoComplete="off"
+          className="sr-only"
+        />
       </label>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[10px] leading-4 text-zinc-400 dark:text-zinc-600">
-          无需登录，填写昵称或邮箱即可发表；评论经博主审核后展示
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-[10px] leading-4 text-zinc-400 dark:text-zinc-600">
+            无需登录，填写昵称或邮箱即可发表；评论经博主审核后展示
+          </p>
+          {content.length >= COMMENT_MAX_LENGTH - 200 && (
+            <span
+              className={`font-mono text-[10px] tabular-nums ${
+                content.length >= COMMENT_MAX_LENGTH
+                  ? "text-rose-600 dark:text-rose-400"
+                  : "text-zinc-400 dark:text-zinc-600"
+              }`}
+            >
+              {content.length} / {COMMENT_MAX_LENGTH}
+            </span>
+          )}
+        </div>
         <button
           type="submit"
           disabled={disabled || submitting}
@@ -548,6 +578,7 @@ export function ArticleComments({ article, onShowToast }: ArticleCommentsProps) 
   const canComment = enabled && article.allowComment !== false;
   const [author, setAuthor] = useState<CommentAuthor>(readStoredAuthor);
   const [content, setContent] = useState("");
+  const [honeypot, setHoneypot] = useState("");
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [comments, setComments] = useState<readonly HaloComment[]>([]);
@@ -559,6 +590,7 @@ export function ArticleComments({ article, onShowToast }: ArticleCommentsProps) 
   const [pendingPreviews, setPendingPreviews] = useState<PendingPreview[]>([]);
   const [replyTarget, setReplyTarget] = useState<ReplyTarget | null>(null);
   const [replyContent, setReplyContent] = useState("");
+  const [replyHoneypot, setReplyHoneypot] = useState("");
   const [replyError, setReplyError] = useState("");
   const [replySubmitting, setReplySubmitting] = useState(false);
   const [expandedReplies, setExpandedReplies] = useState<readonly string[]>([]);
@@ -728,6 +760,10 @@ export function ArticleComments({ article, onShowToast }: ArticleCommentsProps) 
         setFormError("请填写评论内容");
         return;
       }
+      if (raw.length > COMMENT_MAX_LENGTH) {
+        setFormError(`评论内容不能超过 ${COMMENT_MAX_LENGTH} 字`);
+        return;
+      }
       const validation = validateAuthor(author);
       if (validation.error) {
         setFormError(validation.error);
@@ -769,6 +805,7 @@ export function ArticleComments({ article, onShowToast }: ArticleCommentsProps) 
             raw,
             content: textToSafeHtml(raw),
             allowNotification: true,
+            honeypot,
           }),
         });
         if (!response.ok) {
@@ -781,6 +818,7 @@ export function ArticleComments({ article, onShowToast }: ArticleCommentsProps) 
         persistAuthor(normalizedAuthor);
         setAuthor(normalizedAuthor);
         setContent("");
+        setHoneypot("");
 
         if (payload.spec?.approved === false) {
           setPendingNotice("评论已提交，审核通过后将在页面展示");
@@ -811,7 +849,7 @@ export function ArticleComments({ article, onShowToast }: ArticleCommentsProps) 
         setSubmitting(false);
       }
     },
-    [article.id, author, canComment, content, loadComments, onShowToast, persistAuthor, submitting, updatePendingPreviews],
+    [article.id, author, canComment, content, honeypot, loadComments, onShowToast, persistAuthor, submitting, updatePendingPreviews],
   );
 
   const submitReply = useCallback(
@@ -823,6 +861,10 @@ export function ArticleComments({ article, onShowToast }: ArticleCommentsProps) 
       const raw = replyContent.trim();
       if (!raw) {
         setReplyError("请填写回复内容");
+        return;
+      }
+      if (raw.length > COMMENT_MAX_LENGTH) {
+        setReplyError(`回复内容不能超过 ${COMMENT_MAX_LENGTH} 字`);
         return;
       }
       const validation = validateAuthor(author);
@@ -852,6 +894,7 @@ export function ArticleComments({ article, onShowToast }: ArticleCommentsProps) 
               raw,
               content: textToSafeHtml(raw),
               allowNotification: true,
+              honeypot: replyHoneypot,
               ...(replyTarget.quoteReply
                 ? { quoteReply: replyTarget.quoteReply }
                 : {}),
@@ -873,6 +916,7 @@ export function ArticleComments({ article, onShowToast }: ArticleCommentsProps) 
         persistAuthor(normalizedAuthor);
         setAuthor(normalizedAuthor);
         setReplyContent("");
+        setReplyHoneypot("");
 
         if (payload.spec?.approved === false) {
           setPendingNotice("回复已提交，审核通过后将在页面展示");
@@ -901,7 +945,7 @@ export function ArticleComments({ article, onShowToast }: ArticleCommentsProps) 
         setReplySubmitting(false);
       }
     },
-    [author, canComment, loadComments, onShowToast, persistAuthor, replyContent, replySubmitting, replyTarget, updatePendingPreviews],
+    [author, canComment, loadComments, onShowToast, persistAuthor, replyContent, replyHoneypot, replySubmitting, replyTarget, updatePendingPreviews],
   );
 
   const vote = useCallback(
@@ -1047,6 +1091,7 @@ export function ArticleComments({ article, onShowToast }: ArticleCommentsProps) 
           <CommentForm
             author={author}
             content={content}
+            honeypot={honeypot}
             disabled={false}
             error={formError}
             formId="comment-form"
@@ -1055,6 +1100,7 @@ export function ArticleComments({ article, onShowToast }: ArticleCommentsProps) 
               setContent(value);
               setFormError("");
             }}
+            onHoneypotChange={setHoneypot}
             onSubmit={(event) => void submitComment(event)}
             submitLabel="发表评论"
             submitting={submitting}
@@ -1307,6 +1353,7 @@ export function ArticleComments({ article, onShowToast }: ArticleCommentsProps) 
                         <CommentForm
                           author={author}
                           content={replyContent}
+                          honeypot={replyHoneypot}
                           disabled={false}
                           error={replyError}
                           formId={`reply-form-${commentName}`}
@@ -1315,6 +1362,7 @@ export function ArticleComments({ article, onShowToast }: ArticleCommentsProps) 
                             setReplyContent(value);
                             setReplyError("");
                           }}
+                          onHoneypotChange={setReplyHoneypot}
                           onSubmit={(event) => void submitReply(event)}
                           submitLabel="发送回复"
                           submitting={replySubmitting}

@@ -38,3 +38,18 @@ logging:
   level:
     run.halo.app: debug
     org.springframework.r2dbc: DEBUG
+
+resilience4j.ratelimiter:
+  configs:
+    comment-creation:
+      limitForPeriod: 1000
+      limitRefreshPeriod: 1m
+      timeoutDuration: 0s
+    garden-reaction:
+      limitForPeriod: 1000
+      limitRefreshPeriod: 1m
+      timeoutDuration: 0s
+    llm-probe:
+      limitForPeriod: 1000
+      limitRefreshPeriod: 1m
+      timeoutDuration: 0s

@@ -554,6 +554,281 @@
         ]
       }
     },
+    "/apis/api.console.halo.run/v1alpha1/garden/bookmarks": {
+      "get": {
+        "operationId": "listGardenBookmarksForConsole",
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookmarkResourceListDto"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Console"
+        ]
+      },
+      "post": {
+        "operationId": "createGardenBookmark",
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/GardenBookmark"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenBookmark"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Console"
+        ]
+      }
+    },
+    "/apis/api.console.halo.run/v1alpha1/garden/bookmarks/{name}": {
+      "delete": {
+        "operationId": "deleteGardenBookmark",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenBookmark"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Console"
+        ]
+      },
+      "put": {
+        "operationId": "updateGardenBookmark",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/GardenBookmark"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenBookmark"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Console"
+        ]
+      }
+    },
+    "/apis/api.console.halo.run/v1alpha1/garden/memos": {
+      "get": {
+        "operationId": "listGardenMemosForConsole",
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemoResourceListDto"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Console"
+        ]
+      },
+      "post": {
+        "operationId": "createGardenMemo",
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/GardenMemo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenMemo"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Console"
+        ]
+      }
+    },
+    "/apis/api.console.halo.run/v1alpha1/garden/memos/{name}": {
+      "delete": {
+        "operationId": "deleteGardenMemo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenMemo"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Console"
+        ]
+      },
+      "put": {
+        "operationId": "updateGardenMemo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/GardenMemo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenMemo"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Console"
+        ]
+      }
+    },
+    "/apis/api.console.halo.run/v1alpha1/garden/profile": {
+      "get": {
+        "operationId": "getGardenProfileForConsole",
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenProfile"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Console"
+        ]
+      },
+      "put": {
+        "operationId": "saveGardenProfile",
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/GardenProfile"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenProfile"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Console"
+        ]
+      }
+    },
     "/apis/api.console.halo.run/v1alpha1/indices/-/rebuild": {
       "post": {
         "description": "Submit a request to rebuild all search indices.",
@@ -4259,6 +4534,21 @@
           }
         }
       },
+      "BookmarkResourceListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GardenBookmark"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "Category": {
         "type": "object",
         "description": "Category extension for grouping posts and building category archives.",
@@ -4564,6 +4854,10 @@
             "type": "boolean",
             "default": false,
             "description": "Whether the comment should be hidden from normal display."
+          },
+          "honeypot": {
+            "type": "string",
+            "writeOnly": true
           },
           "owner": {
             "$ref": "#/components/schemas/CommentEmailOwner"
@@ -5140,6 +5434,86 @@
           },
           "metadata": {
             "$ref": "#/components/schemas/Metadata"
+          }
+        },
+        "required": [
+          "apiVersion",
+          "kind",
+          "metadata"
+        ]
+      },
+      "FriendLinkDto": {
+        "type": "object",
+        "properties": {
+          "bio": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "GardenBookmark": {
+        "type": "object",
+        "properties": {
+          "apiVersion": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/Metadata"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/Spec"
+          }
+        },
+        "required": [
+          "apiVersion",
+          "kind",
+          "metadata"
+        ]
+      },
+      "GardenMemo": {
+        "type": "object",
+        "properties": {
+          "apiVersion": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/Metadata"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/Spec"
+          }
+        },
+        "required": [
+          "apiVersion",
+          "kind",
+          "metadata"
+        ]
+      },
+      "GardenProfile": {
+        "type": "object",
+        "properties": {
+          "apiVersion": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/Metadata"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/Spec"
           }
         },
         "required": [
@@ -5728,6 +6102,21 @@
           "user"
         ]
       },
+      "MemoResourceListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GardenMemo"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "Menu": {
         "type": "object",
         "description": "Menu extension that groups ordered menu items for theme navigation.",
@@ -6002,6 +6391,24 @@
           "op",
           "path"
         ]
+      },
+      "NowItemDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "progress": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
       },
       "OwnerInfo": {
         "type": "object",
@@ -6724,6 +7131,10 @@
             "default": false,
             "description": "Whether the reply should be hidden from normal display."
           },
+          "honeypot": {
+            "type": "string",
+            "writeOnly": true
+          },
           "owner": {
             "$ref": "#/components/schemas/CommentEmailOwner"
           },
@@ -7213,6 +7624,80 @@
           }
         }
       },
+      "Spec": {
+        "type": "object",
+        "properties": {
+          "authorName": {
+            "type": "string"
+          },
+          "avatar": {
+            "type": "string"
+          },
+          "bio": {
+            "type": "string"
+          },
+          "commentWebhookUrl": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "enableLlmProxy": {
+            "type": "boolean"
+          },
+          "friendLinks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FriendLinkDto"
+            }
+          },
+          "githubUrl": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "nowItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NowItemDto"
+            }
+          },
+          "siteStartDate": {
+            "type": "string"
+          },
+          "statusText": {
+            "type": "string"
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "techStack": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TechStackGroupDto"
+            }
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineEventDto"
+            }
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ToolItemDto"
+            }
+          },
+          "uses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsesCategoryDto"
+            }
+          }
+        }
+      },
       "Stats": {
         "type": "object",
         "description": "Aggregated visit, upvote, and comment counters for a content resource.",
@@ -7380,6 +7865,31 @@
             "type": "integer",
             "format": "int32",
             "description": "Total number of published and public posts associated with the tag."
+          }
+        }
+      },
+      "TechStackGroupDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TechStackItemDto"
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "TechStackItemDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
           }
         }
       },
@@ -7637,6 +8147,46 @@
           "stylesheet": {
             "type": "string",
             "description": "Resolved Console/User Center UI stylesheet URL served from the theme root."
+          }
+        }
+      },
+      "TimelineEventDto": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "year": {
+            "type": "string"
+          }
+        }
+      },
+      "ToolItemDto": {
+        "type": "object",
+        "properties": {
+          "badge": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "iconName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "interactiveId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
           }
         }
       },
@@ -8009,6 +8559,34 @@
           "permalink": {
             "type": "string",
             "description": "Public permalink of the user\u0027s profile or author page."
+          }
+        }
+      },
+      "UsesCategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsesItemDto"
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "UsesItemDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "spec": {
+            "type": "string"
           }
         }
       },

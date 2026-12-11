@@ -5,10 +5,28 @@
 >
   <head>
     <title th:text="|${singlePage.spec.title} - ${site.title}|"></title>
+    <th:block
+      th:with="
+        pageDescription=${singlePage.status?.excerpt ?: singlePage.spec.title},
+        pageUrl=${!#strings.isEmpty(site.url) ? (#strings.isEmpty(singlePage.status?.permalink) ? site.url : site.url + singlePage.status.permalink) : singlePage.status?.permalink ?: ''},
+        ogImage=${site.logo ?: ''}
+      "
+    >
     <meta
       name="description"
       th:content="${singlePage.status?.excerpt ?: singlePage.spec.title}"
     />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" th:content="${singlePage.spec.title}" />
+    <meta property="og:description" th:content="${pageDescription}" />
+    <meta property="og:image" th:if="${!#strings.isEmpty(ogImage)}" th:content="${ogImage}" />
+    <meta property="og:url" th:if="${!#strings.isEmpty(pageUrl)}" th:content="${pageUrl}" />
+    <meta name="twitter:card" th:content="'summary'" />
+    <meta name="twitter:title" th:content="${singlePage.spec.title}" />
+    <meta name="twitter:description" th:content="${pageDescription}" />
+    <meta name="twitter:image" th:if="${!#strings.isEmpty(ogImage)}" th:content="${ogImage}" />
+    <link rel="canonical" th:if="${!#strings.isEmpty(pageUrl)}" th:href="${pageUrl}" />
+    </th:block>
   </head>
   <body>
     <div id="root"></div>
@@ -35,7 +53,7 @@
           "summary": /*[[${singlePage.status?.excerpt ?: ''}]]*/ "",
           "publishedAt": /*[[${singlePage.spec.publishTime != null ? #dates.format(singlePage.spec.publishTime, 'yyyy-MM-dd') : ''}]]*/ "",
           "publishedTime": /*[[${singlePage.spec.publishTime ?: ''}]]*/ "",
-          "readMinutes": 6,
+          "readMinutes": /*[[${singlePage.content?.raw != null and #strings.length(singlePage.content.raw) > 0 ? ((#strings.length(singlePage.content.raw) + 449) / 450) : (singlePage.content?.content != null and #strings.length(singlePage.content.content) > 0 ? ((#strings.length(singlePage.content.content) + 449) / 450) : (singlePage.status?.excerpt != null and #strings.length(singlePage.status.excerpt) > 0 ? ((#strings.length(singlePage.status.excerpt) + 449) / 450) : 1))}]]*/ 6,
           "contentMarkdown": /*[[${singlePage.content?.raw != null && singlePage.content.raw.equals(singlePage.content?.content) ? '' : singlePage.content?.raw ?: ''}]]*/ "",
           "contentHtml": /*[[${singlePage.content?.content ?: ''}]]*/ "",
           "permalink": /*[[${singlePage.status?.permalink ?: ''}]]*/ ""

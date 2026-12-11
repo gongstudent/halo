@@ -413,6 +413,7 @@ public class GardenDataInitializer implements ApplicationListener<ApplicationRea
         spec.setGithubUrl("https://github.com/halo-dev");
         spec.setEmail("hello@example.com");
         spec.setSiteStartDate("2023-04-18");
+        spec.setEnableLlmProxy(true);
 
         spec.setTools(newBuiltInTools());
 

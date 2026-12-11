@@ -9,6 +9,16 @@
       name="description"
       th:content="${site.seo?.description ?: site.subtitle ?: site.title}"
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" th:content="${site.title}" />
+    <meta property="og:description" th:content="${site.seo?.description ?: site.subtitle ?: site.title}" />
+    <meta property="og:image" th:if="${!#strings.isEmpty(site.logo)}" th:content="${site.logo}" />
+    <meta property="og:url" th:if="${!#strings.isEmpty(site.url)}" th:content="${site.url}" />
+    <meta name="twitter:card" th:content="${!#strings.isEmpty(site.logo) ? 'summary_large_image' : 'summary'}" />
+    <meta name="twitter:title" th:content="${site.title}" />
+    <meta name="twitter:description" th:content="${site.seo?.description ?: site.subtitle ?: site.title}" />
+    <meta name="twitter:image" th:if="${!#strings.isEmpty(site.logo)}" th:content="${site.logo}" />
+    <link rel="canonical" th:if="${!#strings.isEmpty(site.url)}" th:href="${site.url}" />
   </head>
   <body>
     <div id="root"></div>

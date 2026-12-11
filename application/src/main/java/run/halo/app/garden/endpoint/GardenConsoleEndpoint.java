@@ -1,8 +1,10 @@
 package run.halo.app.garden.endpoint;
 
 import static org.springdoc.core.fn.builders.apiresponse.Builder.responseBuilder;
+import static org.springdoc.core.fn.builders.parameter.Builder.parameterBuilder;
 import static org.springdoc.core.fn.builders.requestbody.Builder.requestBodyBuilder;
 
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import org.springdoc.webflux.core.fn.SpringdocRouteBuilder;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
@@ -53,6 +55,11 @@ public class GardenConsoleEndpoint implements CustomEndpoint {
                         this::updateMemo,
                         builder -> builder.operationId("updateGardenMemo")
                                 .tag(tag)
+                                .parameter(parameterBuilder()
+                                        .name("name")
+                                        .in(ParameterIn.PATH)
+                                        .required(true)
+                                        .implementation(String.class))
                                 .requestBody(requestBodyBuilder().implementation(GardenMemo.class))
                                 .response(responseBuilder().implementation(GardenMemo.class)))
                 .DELETE(
@@ -60,6 +67,11 @@ public class GardenConsoleEndpoint implements CustomEndpoint {
                         this::deleteMemo,
                         builder -> builder.operationId("deleteGardenMemo")
                                 .tag(tag)
+                                .parameter(parameterBuilder()
+                                        .name("name")
+                                        .in(ParameterIn.PATH)
+                                        .required(true)
+                                        .implementation(String.class))
                                 .response(responseBuilder().implementation(GardenMemo.class)))
                 .GET(
                         "/garden/bookmarks",
@@ -79,6 +91,11 @@ public class GardenConsoleEndpoint implements CustomEndpoint {
                         this::updateBookmark,
                         builder -> builder.operationId("updateGardenBookmark")
                                 .tag(tag)
+                                .parameter(parameterBuilder()
+                                        .name("name")
+                                        .in(ParameterIn.PATH)
+                                        .required(true)
+                                        .implementation(String.class))
                                 .requestBody(requestBodyBuilder().implementation(GardenBookmark.class))
                                 .response(responseBuilder().implementation(GardenBookmark.class)))
                 .DELETE(
@@ -86,6 +103,11 @@ public class GardenConsoleEndpoint implements CustomEndpoint {
                         this::deleteBookmark,
                         builder -> builder.operationId("deleteGardenBookmark")
                                 .tag(tag)
+                                .parameter(parameterBuilder()
+                                        .name("name")
+                                        .in(ParameterIn.PATH)
+                                        .required(true)
+                                        .implementation(String.class))
                                 .response(responseBuilder().implementation(GardenBookmark.class)))
                 .GET(
                         "/garden/profile",

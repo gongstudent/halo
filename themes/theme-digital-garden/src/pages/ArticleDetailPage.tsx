@@ -7,7 +7,10 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { ArticleComments } from "../components/comments/ArticleComments";
-import { ContentReadingPage } from "../components/common/ContentReadingPage";
+import {
+  ContentReadingPage,
+  resolveShareUrl,
+} from "../components/common/ContentReadingPage";
 import type { ArticleItem } from "../types/garden";
 
 export interface ArticleDetailPageProps {
@@ -59,6 +62,23 @@ function writeLikedPosts(ids: readonly string[]) {
 
 function countValue(value: number | undefined): number {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
+}
+
+/** Recompute a realistic read time from the hydrated content, if available. */
+function estimateReadMinutes(
+  contentMarkdown: string | undefined,
+  contentHtml: string | undefined,
+  fallback: number,
+): number {
+  const source = (contentMarkdown?.trim() || contentHtml?.trim() || "").replace(
+    /<[^>]+>/g,
+    " ",
+  );
+  const characters = source.replace(/\s+/g, "").length;
+  if (characters === 0) {
+    return fallback;
+  }
+  return Math.max(1, Math.ceil(characters / 450));
 }
 
 export function ArticleDetailPage({
@@ -244,6 +264,12 @@ export function ArticleDetailPage({
   }
 
   const showStats = article.source === "halo" || article.visitCount !== undefined;
+  const readMinutes = estimateReadMinutes(
+    article.contentMarkdown,
+    article.contentHtml,
+    article.readMinutes,
+  );
+  const shareUrl = resolveShareUrl(article.permalink);
 
   return (
     <ContentReadingPage
@@ -252,7 +278,7 @@ export function ArticleDetailPage({
       cover={article.cover}
       publishedAt={article.publishedAt}
       publishedTime={article.publishedTime}
-      readMinutes={article.readMinutes}
+      readMinutes={readMinutes}
       contentMarkdown={article.contentMarkdown}
       contentHtml={article.contentHtml}
       backHref="#/articles"
@@ -268,6 +294,7 @@ export function ArticleDetailPage({
       onImageClick={onImageClick}
       routeKey={slug}
       copySuccessMessage="文章链接已复制"
+      shareUrl={shareUrl}
       metaExtra={
         showStats ? (
           <>

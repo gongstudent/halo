@@ -1,8 +1,10 @@
 <script lang="ts" setup>
 import { submitForm } from "@formkit/core";
 import {
+  Dialog,
   IconAddCircle,
   IconDeleteBin,
+  IconImageAddLine,
   IconRefreshLine,
   IconToolsFill,
   Toast,
@@ -13,11 +15,22 @@ import {
   VPageHeader,
   VPageShell,
   VSpace,
+  VSwitch,
 } from "@halo-dev/components";
+import { utils, type AttachmentLike } from "@halo-dev/ui-shared";
 import { useQuery } from "@tanstack/vue-query";
-import { cloneDeep } from "es-toolkit";
-import { computed, ref, watch } from "vue";
+import { cloneDeep, isEqual } from "es-toolkit";
+import {
+  computed,
+  onMounted,
+  onUnmounted,
+  ref,
+  shallowRef,
+  watch,
+  watchEffect,
+} from "vue";
 import { useI18n } from "vue-i18n";
+import { onBeforeRouteLeave } from "vue-router";
 import SubmitButton from "@/components/button/SubmitButton.vue";
 import { gardenApi } from "./api";
 import {
@@ -34,8 +47,23 @@ import {
 
 const { t } = useI18n();
 const formState = ref<GardenProfile>(emptyProfile());
+const lastSavedSnapshot = shallowRef<GardenProfile>();
 const saving = ref(false);
 const nowProgressText = ref<string[]>([]);
+// Seed with the empty profile so the form is guarded immediately on mount.
+const isDirty = ref(true);
+
+const attachmentSelectorVisible = ref(false);
+
+function onAvatarSelect(attachments: AttachmentLike[]) {
+  const url = attachments
+    .map((attachment) => utils.attachment.getUrl(attachment))
+    .find(Boolean);
+  if (url) {
+    formState.value.spec.avatar = url;
+  }
+  attachmentSelectorVisible.value = false;
+}
 
 const { data, isLoading, isFetching, refetch } = useQuery({
   queryKey: ["garden-profile"],
@@ -50,12 +78,60 @@ watch(
     }
     formState.value = cloneDeep(profile);
     normalizeProfile(formState.value.spec);
+    lastSavedSnapshot.value = cloneDeep(formState.value);
+    isDirty.value = false;
     nowProgressText.value = formState.value.spec.nowItems.map((item) =>
       String(item.progress ?? 0)
     );
   },
   { immediate: true }
 );
+
+watchEffect(() => {
+  isDirty.value =
+    !lastSavedSnapshot.value ||
+    !isEqual(formState.value, lastSavedSnapshot.value);
+});
+
+function showLeaveDialog(next: (valid?: boolean) => void) {
+  Dialog.warning({
+    title: t("core.garden.profile.unsaved_guard.title"),
+    description: t("core.garden.profile.unsaved_guard.description"),
+    confirmText: t("core.garden.profile.unsaved_guard.confirm_text"),
+    cancelText: t("core.garden.profile.unsaved_guard.cancel_text"),
+    confirmType: "danger",
+    onConfirm: () => {
+      next();
+    },
+    onCancel: () => {
+      next(false);
+    },
+  });
+}
+
+onBeforeRouteLeave((_, __, next) => {
+  if (!isDirty.value) {
+    next();
+    return;
+  }
+  showLeaveDialog(next);
+});
+
+function handleBeforeUnload(event: BeforeUnloadEvent) {
+  if (!isDirty.value) {
+    return;
+  }
+  event.preventDefault();
+  event.returnValue = "";
+}
+
+onMounted(() => {
+  window.addEventListener("beforeunload", handleBeforeUnload);
+});
+
+onUnmounted(() => {
+  window.removeEventListener("beforeunload", handleBeforeUnload);
+});
 
 const toolCategories = computed(() =>
   Array.from(
@@ -78,6 +154,8 @@ function normalizeProfile(spec: GardenProfileSpec) {
   spec.uses ||= [];
   spec.timeline ||= [];
   spec.friendLinks ||= [];
+  spec.enableLlmProxy ??= true;
+  spec.commentWebhookUrl ??= "";
 }
 
 async function saveProfile() {
@@ -90,6 +168,8 @@ async function saveProfile() {
     const { data: saved } = await gardenApi.saveProfile(formState.value);
     formState.value = cloneDeep(saved);
     normalizeProfile(formState.value.spec);
+    lastSavedSnapshot.value = cloneDeep(formState.value);
+    isDirty.value = false;
     Toast.success(t("core.common.toast.save_success"));
   } catch (error) {
     console.error("Failed to save garden profile", error);
@@ -251,12 +331,30 @@ function removeNowItem(index: number) {
                 name="location"
                 :label="$t('core.garden.profile.fields.location')"
               />
-              <FormKit
-                v-model="formState.spec.avatar"
-                type="url"
-                name="avatar"
-                :label="$t('core.garden.profile.fields.avatar')"
-              />
+              <div class="flex flex-col gap-2">
+                <FormKit
+                  v-model="formState.spec.avatar"
+                  type="url"
+                  name="avatar"
+                  :label="$t('core.garden.profile.fields.avatar')"
+                  :help="$t('core.garden.profile.fields.avatar_help')"
+                  :placeholder="
+                    $t('core.garden.profile.fields.avatar_placeholder')
+                  "
+                />
+                <VButton
+                  size="sm"
+                  class="self-start"
+                  @click="attachmentSelectorVisible = true"
+                >
+                  <template #icon><IconImageAddLine /></template>
+                  {{
+                    $t(
+                      "core.garden.profile.operations.select_avatar_attachment"
+                    )
+                  }}
+                </VButton>
+              </div>
               <FormKit
                 v-model="formState.spec.siteStartDate"
                 type="text"
@@ -277,6 +375,39 @@ function removeNowItem(index: number) {
                 type="email"
                 name="email"
                 :label="$t('core.garden.profile.fields.email')"
+              />
+              <div
+                class="flex items-center justify-between gap-4 rounded-md border border-gray-200 px-4 py-3 sm:col-span-2 dark:border-gray-800"
+              >
+                <div>
+                  <div
+                    class="text-sm font-medium text-gray-900 dark:text-gray-100"
+                  >
+                    {{ $t("core.garden.profile.fields.enable_llm_proxy") }}
+                  </div>
+                  <div class="mt-1 text-xs text-gray-500">
+                    {{ $t("core.garden.profile.fields.enable_llm_proxy_help") }}
+                  </div>
+                </div>
+                <VSwitch
+                  id="garden-enable-llm-proxy"
+                  v-model="formState.spec.enableLlmProxy"
+                />
+              </div>
+              <FormKit
+                v-model="formState.spec.commentWebhookUrl"
+                type="url"
+                name="commentWebhookUrl"
+                :label="$t('core.garden.profile.fields.comment_webhook_url')"
+                :help="
+                  $t('core.garden.profile.fields.comment_webhook_url_help')
+                "
+                :placeholder="
+                  $t(
+                    'core.garden.profile.fields.comment_webhook_url_placeholder'
+                  )
+                "
+                outer-class="sm:col-span-2"
               />
             </div>
           </section>
@@ -770,6 +901,13 @@ function removeNowItem(index: number) {
       </FormKit>
     </VCard>
   </VPageShell>
+
+  <AttachmentSelectorModal
+    v-if="attachmentSelectorVisible"
+    :accepts="['image/*']"
+    @select="onAvatarSelect"
+    @close="attachmentSelectorVisible = false"
+  />
 </template>
 
 <style scoped>

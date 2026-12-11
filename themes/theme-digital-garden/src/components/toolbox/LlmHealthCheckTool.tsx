@@ -28,10 +28,14 @@ import {
   classifyHttpStatus,
   effectiveAuthMode,
   extractErrorSummary,
+  isLocalEndpoint,
   parseLlmResponse,
+  probeThroughLlmProxy,
   resolveTargetUrl,
   splitApiKeys,
   statusLabel,
+  type BuiltLlmRequest,
+  type LlmConnectionMode,
   type LlmApiType,
   type LlmAuthMode,
   type LlmStatusKind,
@@ -39,6 +43,7 @@ import {
 
 export interface LlmHealthCheckToolProps {
   readonly onNotify: (message: string) => void;
+  readonly enableLlmProxy?: boolean;
 }
 
 interface KeyRow {
@@ -131,7 +136,56 @@ function rowDisplayName(row: KeyRow, index: number): string {
   return label ? `#${index + 1} · ${label}` : `#${index + 1}`;
 }
 
-export function LlmHealthCheckTool({ onNotify }: LlmHealthCheckToolProps) {
+interface ProbeOutcome {
+  readonly status: number;
+  readonly body: string;
+  readonly elapsedMs: number;
+  readonly viaProxy: boolean;
+}
+
+function isCorsOrNetworkError(error: unknown): boolean {
+  return error instanceof TypeError;
+}
+
+/**
+ * Execute one upstream request either directly from the browser or through the
+ * SSRF-safe Halo proxy. Both paths produce the same probe shape.
+ */
+async function executeProbe(
+  request: BuiltLlmRequest,
+  mode: Exclude<LlmConnectionMode, "auto">,
+  signal: AbortSignal,
+): Promise<ProbeOutcome> {
+  if (mode === "proxy") {
+    const startedAt = performance.now();
+    const proxied = await probeThroughLlmProxy(request, signal);
+    return {
+      status: proxied.status,
+      body: proxied.body,
+      elapsedMs: proxied.latencyMs || Math.round(performance.now() - startedAt),
+      viaProxy: true,
+    };
+  }
+  const startedAt = performance.now();
+  const response = await fetch(request.url, {
+    method: request.method,
+    headers: request.headers,
+    body: request.body,
+    signal,
+  });
+  const body = await response.text();
+  return {
+    status: response.status,
+    body,
+    elapsedMs: Math.round(performance.now() - startedAt),
+    viaProxy: false,
+  };
+}
+
+export function LlmHealthCheckTool({
+  onNotify,
+  enableLlmProxy = true,
+}: LlmHealthCheckToolProps) {
   const [apiType, setApiType] = useState<LlmApiType>("chat");
   const [urlInput, setUrlInput] = useState("https://api.openai.com");
   const [fullPath, setFullPath] = useState(false);
@@ -147,6 +201,8 @@ export function LlmHealthCheckTool({ onNotify }: LlmHealthCheckToolProps) {
   const [customHeaders, setCustomHeaders] = useState("");
   const [concurrency, setConcurrency] = useState<Concurrency>(3);
   const [timeoutSeconds, setTimeoutSeconds] = useState<TimeoutSeconds>(10);
+  const [connectionMode, setConnectionMode] =
+    useState<LlmConnectionMode>("auto");
   const [runningIds, setRunningIds] = useState<readonly string[]>([]);
   const [fetchedModels, setFetchedModels] = useState<readonly string[]>([]);
   const [fetchingModels, setFetchingModels] = useState(false);
@@ -164,6 +220,7 @@ export function LlmHealthCheckTool({ onNotify }: LlmHealthCheckToolProps) {
     () => resolveTargetUrl(urlInput, fullPath, apiType, model.trim()),
     [urlInput, fullPath, apiType, model],
   );
+  const localTarget = useMemo(() => isLocalEndpoint(targetUrl), [targetUrl]);
   const autoAuth = effectiveAuthMode(apiType, "auto");
 
   useEffect(
@@ -298,23 +355,35 @@ export function LlmHealthCheckTool({ onNotify }: LlmHealthCheckToolProps) {
       timedOut = true;
       controller.abort();
     }, timeoutSeconds * 1000);
-    const startedAt = performance.now();
+    const localTarget = isLocalEndpoint(request.url);
+    const preferredMode: Exclude<LlmConnectionMode, "auto"> =
+      connectionMode === "proxy" && enableLlmProxy ? "proxy" : "direct";
+    // Auto mode must not proxy localhost presets: the server cannot reach the
+    // visitor's own machine, so those are always attempted as a browser call.
+    const autoProxyEligible = connectionMode === "auto" && enableLlmProxy && !localTarget;
     try {
-      const response = await fetch(request.url, {
-        method: request.method,
-        headers: request.headers,
-        body: request.body,
-        signal: controller.signal,
-      });
-      const elapsedMs = Math.round(performance.now() - startedAt);
-      const rawText = await response.text();
+      let outcome: ProbeOutcome;
+      try {
+        outcome = await executeProbe(request, preferredMode, controller.signal);
+      } catch (error) {
+        if (
+          autoProxyEligible &&
+          isCorsOrNetworkError(error) &&
+          !controller.signal.aborted
+        ) {
+          outcome = await executeProbe(request, "proxy", controller.signal);
+        } else {
+          throw error;
+        }
+      }
+      const rawText = outcome.body;
       let payload: unknown = null;
       try {
         payload = rawText ? JSON.parse(rawText) : null;
       } catch {
         payload = null;
       }
-      let kind = classifyHttpStatus(response.status);
+      let kind = classifyHttpStatus(outcome.status);
       const parsed = payload !== null ? parseLlmResponse(apiType, payload) : { summary: "", models: [] };
       if (
         kind === "alive" &&
@@ -331,16 +400,17 @@ export function LlmHealthCheckTool({ onNotify }: LlmHealthCheckToolProps) {
         row,
         result: {
           kind,
-          httpStatus: response.status,
-          elapsedMs,
+          httpStatus: outcome.status,
+          elapsedMs: outcome.elapsedMs,
           summary,
-          detail: rawText.slice(0, 1200),
+          detail:
+            rawText.slice(0, 1200) +
+            (outcome.viaProxy ? "\n\n（经由服务端代理）" : ""),
           models: parsed.models,
           curl: buildCurlCommand(request, timeoutSeconds),
         },
       };
     } catch (error) {
-      const elapsedMs = Math.round(performance.now() - startedAt);
       const isAbort = controller.signal.aborted;
       const kind: LlmStatusKind = timedOut ? "timeout" : isAbort ? "error" : "network";
       const message = isAbort
@@ -356,7 +426,6 @@ export function LlmHealthCheckTool({ onNotify }: LlmHealthCheckToolProps) {
         row,
         result: {
           kind,
-          elapsedMs,
           summary: message,
           detail: error instanceof Error ? error.stack ?? error.message : String(error),
           models: [],
@@ -490,13 +559,26 @@ export function LlmHealthCheckTool({ onNotify }: LlmHealthCheckToolProps) {
     const timeoutHandle = window.setTimeout(() => controller.abort(), timeoutSeconds * 1000);
     setFetchingModels(true);
     setModelsNotice(null);
+    const localTarget = isLocalEndpoint(built.request.url);
+    const preferredMode: Exclude<LlmConnectionMode, "auto"> =
+      connectionMode === "proxy" && enableLlmProxy ? "proxy" : "direct";
+    const autoProxyEligible = connectionMode === "auto" && enableLlmProxy && !localTarget;
     try {
-      const response = await fetch(built.request.url, {
-        method: built.request.method,
-        headers: built.request.headers,
-        signal: controller.signal,
-      });
-      const rawText = await response.text();
+      let outcome: ProbeOutcome;
+      try {
+        outcome = await executeProbe(built.request, preferredMode, controller.signal);
+      } catch (error) {
+        if (
+          autoProxyEligible &&
+          isCorsOrNetworkError(error) &&
+          !controller.signal.aborted
+        ) {
+          outcome = await executeProbe(built.request, "proxy", controller.signal);
+        } else {
+          throw error;
+        }
+      }
+      const rawText = outcome.body;
       let payload: unknown = null;
       if (rawText.trim()) {
         try {
@@ -506,7 +588,7 @@ export function LlmHealthCheckTool({ onNotify }: LlmHealthCheckToolProps) {
         }
       }
       const parsed = parseLlmResponse("models", payload);
-      if (response.ok && parsed.models.length > 0) {
+      if (outcome.status >= 200 && outcome.status < 300 && parsed.models.length > 0) {
         setFetchedModels(parsed.models);
         if (!model.trim()) {
           setModel(parsed.models[0]);
@@ -514,14 +596,14 @@ export function LlmHealthCheckTool({ onNotify }: LlmHealthCheckToolProps) {
         const okMsg = `已拉取 ${parsed.models.length} 个模型，点击下方或从列表选择`;
         setModelsNotice({ ok: true, text: okMsg });
         onNotify(`已拉取 ${parsed.models.length} 个模型`);
-      } else if (response.ok) {
+      } else if (outcome.status >= 200 && outcome.status < 300) {
         const detail = parsed.summary || extractErrorSummary(rawText) || "接口未返回可用模型列表";
         setModelsNotice({ ok: false, text: detail, curl });
         onNotify(detail);
       } else {
-        const errMsg = `HTTP ${response.status} · ${extractErrorSummary(rawText)}`;
+        const errMsg = `HTTP ${outcome.status} · ${extractErrorSummary(rawText)}`;
         setModelsNotice({ ok: false, text: errMsg, curl });
-        onNotify(`拉取模型失败：HTTP ${response.status}`);
+        onNotify(`拉取模型失败：HTTP ${outcome.status}`);
       }
     } catch (error) {
       const aborted = error instanceof DOMException && error.name === "AbortError";
@@ -662,7 +744,7 @@ export function LlmHealthCheckTool({ onNotify }: LlmHealthCheckToolProps) {
           <div>
             <p className="text-xs font-semibold text-[var(--text-primary)]">请求地址</p>
             <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-              浏览器直连模型服务，Key 只保存在当前页面内存中。
+              Key 只保存在当前页面内存中；跨域时可由服务端安全代理转发。
             </p>
           </div>
           <span className="inline-flex items-center gap-1 rounded-full border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-2 py-0.5 text-[10px] font-medium text-[var(--accent)]">
@@ -712,6 +794,68 @@ export function LlmHealthCheckTool({ onNotify }: LlmHealthCheckToolProps) {
           <code className="min-w-0 break-all font-mono text-[11px] leading-relaxed text-[var(--text-primary)]">
             {targetUrl || "填写 URL 后这里会实时预览"}
           </code>
+        </div>
+        <div className="mt-2.5">
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1.5">
+            <span className="text-[11px] font-medium text-[var(--text-secondary)]">连接方式</span>
+            {connectionMode === "auto" && localTarget && (
+              <span className="text-[10px] text-[var(--text-muted)]">
+                localhost 预设仅在浏览器本机可达，自动模式下不会走服务端代理
+              </span>
+            )}
+            {!enableLlmProxy && (
+              <span className="text-[10px] text-amber-600 dark:text-amber-400">
+                站点未启用服务端代理
+              </span>
+            )}
+          </div>
+          <div
+            role="radiogroup"
+            aria-label="连接方式"
+            className="flex flex-wrap gap-1"
+          >
+            <button
+              type="button"
+              role="radio"
+              aria-checked={connectionMode === "auto"}
+              onClick={() => setConnectionMode("auto")}
+              className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
+                connectionMode === "auto"
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                  : "border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              自动（跨域时走服务端代理）
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={connectionMode === "proxy"}
+              disabled={!enableLlmProxy}
+              title={enableLlmProxy ? "经 Halo 后端 SSRF 安全代理请求" : "站点已关闭服务端代理"}
+              onClick={() => setConnectionMode("proxy")}
+              className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                connectionMode === "proxy"
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                  : "border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              服务端代理
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={connectionMode === "direct"}
+              onClick={() => setConnectionMode("direct")}
+              className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
+                connectionMode === "direct"
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                  : "border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              浏览器直连
+            </button>
+          </div>
         </div>
       </section>
 

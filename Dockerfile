@@ -7,6 +7,8 @@ RUN java -Djarmode=tools -jar application.jar extract --layers --destination ext
 
 FROM eclipse-temurin:21-jre
 LABEL maintainer="johnniang <johnniang@foxmail.com>"
+LABEL org.opencontainers.image.title="Halo" \
+      org.opencontainers.image.description="Halo, a powerful and easy-to-use open-source publishing platform."
 WORKDIR /application
 COPY --from=builder /application/extracted/dependencies/ ./
 RUN rm -f /application/lib/h2-*.jar /application/lib/r2dbc-h2-*.jar
@@ -29,5 +31,8 @@ RUN java -XX:ArchiveClassesAtExit=application.jsa -Dspring.context.exit=onRefres
     && rm -rf /tmp/halo2
 
 EXPOSE 8090
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+    CMD curl --silent --show-error --fail --max-time 4 http://127.0.0.1:8090/actuator/health/readiness >/dev/null || exit 1
 
 ENTRYPOINT ["sh", "-c", "exec java ${JVM_OPTS} -XX:SharedArchiveFile=application.jsa -jar application.jar \"$@\"", "--"]

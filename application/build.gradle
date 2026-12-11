@@ -118,9 +118,46 @@ tasks.register('copyUiDist', Sync) {
     into layout.buildDirectory.dir('resources/main/ui')
 }
 
+def digitalGardenThemeDir = layout.projectDirectory.dir('../themes/theme-digital-garden')
+def digitalGardenThemeOutputDir = layout.buildDirectory.dir('generated-themes/themes')
+def hasBuiltDigitalGardenTheme = digitalGardenThemeDir.file('templates/assets/main.js').asFile.exists()
+def packageDigitalGardenTheme = tasks.register('packageDigitalGardenTheme', Zip) {
+    description = 'Package the built Digital Garden theme for embedding in the Halo application.'
+    group = 'build'
+    from(digitalGardenThemeDir) {
+        include 'theme.yaml'
+        include 'settings.yaml'
+        include 'templates/**'
+    }
+    archiveFileName = 'theme-digital-garden.zip'
+    destinationDirectory = digitalGardenThemeOutputDir
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    onlyIf {
+        hasBuiltDigitalGardenTheme
+    }
+}
+
+if (hasBuiltDigitalGardenTheme) {
+    sourceSets.main.resources.exclude 'themes/theme-digital-garden.zip'
+}
+
+tasks.named('processResources', ProcessResources) {
+    dependsOn packageDigitalGardenTheme
+    from(digitalGardenThemeOutputDir) {
+        include 'theme-digital-garden.zip'
+        into 'themes'
+    }
+}
+
 tasks.named('classes') {
     dependsOn tasks.named('copyUiDist')
+    dependsOn packageDigitalGardenTheme
     mustRunAfter tasks.named('downloadPluginPresets')
+}
+
+tasks.named('bootJar', BootJar) {
+    dependsOn packageDigitalGardenTheme
 }
 
 tasks.named('build') {

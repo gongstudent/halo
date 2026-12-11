@@ -43,6 +43,15 @@ spec:
       label: 视觉与主题
       formSchema:
         - $formkit: select
+          name: use_external_fonts
+          label: 外部字体加载
+          value: "false"
+          options:
+            - label: 优先使用本地系统字体（推荐，国内访问零阻塞）；开启则加载 Google Fonts
+              value: "false"
+            - label: 加载 Google Fonts（Inter / JetBrains Mono）
+              value: "true"
+        - $formkit: select
           name: default_theme
           label: 默认色彩模式
           value: "system"

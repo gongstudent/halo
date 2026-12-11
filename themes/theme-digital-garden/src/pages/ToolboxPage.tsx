@@ -10,9 +10,15 @@ export interface ToolboxPageProps {
   readonly tools?: readonly ToolItem[];
   readonly onShowToast: (msg: string) => void;
   readonly initialToolId?: string;
+  readonly enableLlmProxy?: boolean;
 }
 
-export function ToolboxPage({ tools = MOCK_TOOLS, onShowToast, initialToolId }: ToolboxPageProps) {
+export function ToolboxPage({
+  tools = MOCK_TOOLS,
+  onShowToast,
+  initialToolId,
+  enableLlmProxy = true,
+}: ToolboxPageProps) {
   const state = useToolboxState(tools);
   // Deep link: `#/toolbox?t=json-formatter` (or the initialToolId prop) opens a tool
   // directly on the first render instead of mounting the page twice.
@@ -171,7 +177,12 @@ export function ToolboxPage({ tools = MOCK_TOOLS, onShowToast, initialToolId }: 
         </div>
       )}
 
-      <ToolWorkspaceModal tool={activeTool} onClose={closeModal} onNotify={onShowToast} />
+      <ToolWorkspaceModal
+        tool={activeTool}
+        onClose={closeModal}
+        onNotify={onShowToast}
+        enableLlmProxy={enableLlmProxy}
+      />
     </div>
   );
 }

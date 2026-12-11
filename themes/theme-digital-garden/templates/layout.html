@@ -16,14 +16,16 @@
     <th:block th:if="${head != null}">
       <th:block th:replace="${head}" />
     </th:block>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-      media="print"
-      onload="this.media='all'"
-    />
+    <th:block th:if="${theme.config?.appearance?.use_external_fonts == true || theme.config?.appearance?.use_external_fonts == 'true'}">
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        media="print"
+        onload="this.media='all'"
+      />
+    </th:block>
     <link rel="stylesheet" th:href="@{|/themes/theme-digital-garden/assets/main.css?v=${theme.spec.version}|}" href="/themes/theme-digital-garden/assets/main.css" />
     <script th:inline="javascript">
       (function () {

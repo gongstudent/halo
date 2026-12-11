@@ -25,6 +25,7 @@ import type {
 import type { ReactionEmoji } from "../components/memos/useMemoReactions";
 
 export interface GardenProfileData {
+  readonly enableLlmProxy: boolean;
   readonly authorName?: string;
   readonly tagline?: string;
   readonly statusText?: string;
@@ -43,6 +44,7 @@ export interface GardenProfileData {
 }
 
 const DEFAULT_PROFILE_DATA: GardenProfileData = {
+  enableLlmProxy: true,
   location: "南京 · 中国",
   tools: MOCK_TOOLS,
   nowItems: MOCK_NOW_ITEMS,
@@ -253,6 +255,7 @@ export function useGardenData() {
           const raw = (await profileRes.value.json()) as Record<string, unknown>;
           const parsedTools = normalizeTools(raw.tools);
           setProfile({
+            enableLlmProxy: raw.enableLlmProxy !== false,
             authorName:
               typeof raw.authorName === "string" && raw.authorName.trim()
                 ? raw.authorName.trim()

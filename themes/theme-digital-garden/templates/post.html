@@ -5,10 +5,28 @@
 >
   <head>
     <title th:text="|${post.spec.title} - ${site.title}|"></title>
+    <th:block
+      th:with="
+        pageDescription=${post.status?.excerpt ?: post.spec.title},
+        pageUrl=${!#strings.isEmpty(site.url) ? (#strings.isEmpty(post.status?.permalink) ? site.url : site.url + post.status.permalink) : post.status?.permalink ?: ''},
+        ogImage=${!#strings.isEmpty(post.spec.cover) ? post.spec.cover : (site.logo ?: '')}
+      "
+    >
     <meta
       name="description"
       th:content="${post.status?.excerpt ?: post.spec.title}"
     />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" th:content="${post.spec.title}" />
+    <meta property="og:description" th:content="${pageDescription}" />
+    <meta property="og:image" th:if="${!#strings.isEmpty(ogImage)}" th:content="${ogImage}" />
+    <meta property="og:url" th:if="${!#strings.isEmpty(pageUrl)}" th:content="${pageUrl}" />
+    <meta name="twitter:card" th:content="${!#strings.isEmpty(post.spec.cover) ? 'summary_large_image' : 'summary'}" />
+    <meta name="twitter:title" th:content="${post.spec.title}" />
+    <meta name="twitter:description" th:content="${pageDescription}" />
+    <meta name="twitter:image" th:if="${!#strings.isEmpty(ogImage)}" th:content="${ogImage}" />
+    <link rel="canonical" th:if="${!#strings.isEmpty(pageUrl)}" th:href="${pageUrl}" />
+    </th:block>
   </head>
   <body>
     <div id="root"></div>
@@ -38,7 +56,7 @@
           "tags": /*[[${post.tags != null ? post.tags.![spec.displayName] : {}}]]*/ [],
           "publishedAt": /*[[${#dates.format(post.spec.publishTime, 'yyyy-MM-dd')}]]*/ "",
           "publishedTime": /*[[${post.spec.publishTime ?: ''}]]*/ "",
-          "readMinutes": 6,
+          "readMinutes": /*[[${post.content?.raw != null and #strings.length(post.content.raw) > 0 ? ((#strings.length(post.content.raw) + 449) / 450) : (post.content?.content != null and #strings.length(post.content.content) > 0 ? ((#strings.length(post.content.content) + 449) / 450) : 1)}]]*/ 6,
           "featured": /*[[${post.spec.pinned ?: false}]]*/ false,
           "allowComment": /*[[${post.spec?.allowComment != null ? post.spec.allowComment : true}]]*/ true,
           "visitCount": /*[[${post.stats?.visit ?: 0}]]*/ 0,

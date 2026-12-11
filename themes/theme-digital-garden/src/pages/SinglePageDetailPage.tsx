@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, FileText } from "lucide-react";
-import { ContentReadingPage } from "../components/common/ContentReadingPage";
+import {
+  ContentReadingPage,
+  resolveShareUrl,
+} from "../components/common/ContentReadingPage";
 import type { SinglePageItem } from "../types/garden";
 
 export interface SinglePageDetailPageProps {
@@ -96,6 +99,7 @@ export function SinglePageDetailPage({
       onImageClick={onImageClick}
       routeKey={slug}
       copySuccessMessage="页面链接已复制"
+      shareUrl={resolveShareUrl(page.permalink)}
       header={(
         <span className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.07] px-2.5 py-1 text-[10px] text-zinc-500 dark:border-white/[0.07] dark:text-zinc-400">
           <FileText size={11} /> 页面

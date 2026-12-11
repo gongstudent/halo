@@ -68,6 +68,18 @@ class CommentFinderEndpointTest {
     @BeforeEach
     void setUp() {
         lenient().when(environmentFetcher.fetchComment()).thenReturn(Mono.empty());
+        lenient()
+                .when(rateLimiterRegistry.rateLimiter(anyString(), anyString()))
+                .thenAnswer(invocation -> {
+                    var name = invocation.<String>getArgument(0);
+                    var configName = invocation.<String>getArgument(1);
+                    var config = RateLimiterConfig.custom()
+                            .limitForPeriod(1000)
+                            .limitRefreshPeriod(Duration.ofMinutes(1))
+                            .timeoutDuration(Duration.ZERO)
+                            .build();
+                    return RateLimiter.of(configName + "-" + name, config);
+                });
         webTestClient = WebTestClient.bindToRouterFunction(commentFinderEndpoint.endpoint())
                 .build();
     }
@@ -212,14 +224,6 @@ class CommentFinderEndpointTest {
     void createComment() {
         when(commentService.create(any())).thenReturn(Mono.empty());
 
-        RateLimiterConfig config = RateLimiterConfig.custom()
-                .limitForPeriod(10)
-                .limitRefreshPeriod(Duration.ofSeconds(1))
-                .timeoutDuration(Duration.ofSeconds(10))
-                .build();
-        RateLimiter rateLimiter = RateLimiter.of("comment-creation-from-ip-" + "0:0:0:0:0:0:0:0", config);
-        when(rateLimiterRegistry.rateLimiter(anyString(), anyString())).thenReturn(rateLimiter);
-
         final CommentRequest commentRequest = new CommentRequest();
         Ref ref = new Ref();
         ref.setGroup("content.halo.run");
@@ -255,9 +259,6 @@ class CommentFinderEndpointTest {
         replyRequest.setContent("content");
         replyRequest.setAllowNotification(true);
 
-        when(rateLimiterRegistry.rateLimiter("comment-creation-from-ip-127.0.0.1", "comment-creation"))
-                .thenReturn(RateLimiter.ofDefaults("comment-creation"));
-
         webTestClient
                 .post()
                 .uri("/comments/test-comment/reply")
@@ -275,5 +276,68 @@ class CommentFinderEndpointTest {
         assertThat(value.getSpec().getQuoteReply()).isNull();
 
         verify(rateLimiterRegistry).rateLimiter("comment-creation-from-ip-127.0.0.1", "comment-creation");
+    }
+
+    @Test
+    void rejectHoneypotOnCommentAndReply() {
+        webTestClient
+                .post()
+                .uri("/comments")
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .bodyValue("""
+                        {"raw":"raw","content":"content","honeypot":"bot"}
+                        """)
+                .exchange()
+                .expectStatus()
+                .isBadRequest();
+
+        webTestClient
+                .post()
+                .uri("/comments/test-comment/reply")
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .bodyValue("""
+                        {"raw":"raw","content":"content","honeypot":"bot"}
+                        """)
+                .exchange()
+                .expectStatus()
+                .isBadRequest();
+
+        verify(commentService, never()).create(any());
+        verify(replyService, never()).create(any(), any());
+    }
+
+    @Test
+    void rejectRawContentLongerThanFourThousandCharacters() {
+        var request = new CommentRequest();
+        request.setRaw("a".repeat(4001));
+        request.setContent("content");
+
+        webTestClient
+                .post()
+                .uri("/comments")
+                .bodyValue(request)
+                .exchange()
+                .expectStatus()
+                .isBadRequest();
+
+        verifyNoInteractions(commentService);
+    }
+
+    @Test
+    void rejectMoreThanFiveExternalLinks() {
+        var request = new ReplyRequest();
+        request.setRaw(
+                "https://a.example https://b.example https://c.example https://d.example https://e.example https://f.example");
+        request.setContent("content");
+
+        webTestClient
+                .post()
+                .uri("/comments/test-comment/reply")
+                .bodyValue(request)
+                .exchange()
+                .expectStatus()
+                .isBadRequest();
+
+        verifyNoInteractions(replyService);
     }
 }

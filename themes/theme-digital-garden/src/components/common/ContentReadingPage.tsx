@@ -34,6 +34,24 @@ export interface ContentReadingPageProps {
   readonly metaExtra?: React.ReactNode;
   readonly copySuccessMessage?: string;
   readonly routeKey?: string;
+  /** SEO-friendly canonical URL; falls back to the current browser URL. */
+  readonly shareUrl?: string;
+}
+
+/** Resolve a possibly relative Halo permalink against the current origin. */
+export function resolveShareUrl(permalink?: string): string {
+  if (typeof window === "undefined") {
+    return permalink?.trim() ?? "";
+  }
+  const value = permalink?.trim();
+  if (!value) {
+    return window.location.href;
+  }
+  try {
+    return new URL(value, window.location.origin).toString();
+  } catch {
+    return window.location.href;
+  }
 }
 
 function formattedDate(date: string): string {
@@ -70,12 +88,14 @@ export function ContentReadingPage({
   metaExtra,
   copySuccessMessage = "链接已复制",
   routeKey,
+  shareUrl,
 }: ContentReadingPageProps) {
   const [progress, setProgress] = useState(0);
   const [headings, setHeadings] = useState<readonly TocHeading[]>([]);
   const [activeHeading, setActiveHeading] = useState("");
   const [copied, setCopied] = useState(false);
   const [coverError, setCoverError] = useState(false);
+  const resolvedShareUrl = shareUrl?.trim() || window.location.href;
 
   const markdown = useMemo(() => {
     if (contentHtml?.trim()) {
@@ -150,7 +170,7 @@ export function ContentReadingPage({
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(resolvedShareUrl);
       setCopied(true);
       onShowToast(copySuccessMessage);
       window.setTimeout(() => setCopied(false), 1800);
@@ -272,7 +292,7 @@ export function ContentReadingPage({
               <p className="mt-3 pl-3 text-[11px] text-zinc-400 dark:text-zinc-600">暂无标题</p>
             )}
             <a
-              href={window.location.href}
+              href={resolvedShareUrl}
               onClick={(event) => {
                 event.preventDefault();
                 void copyLink();

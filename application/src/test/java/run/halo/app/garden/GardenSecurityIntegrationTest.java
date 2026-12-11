@@ -124,6 +124,21 @@ class GardenSecurityIntegrationTest {
     }
 
     @Test
+    void anonymousCanPostLlmProbe() {
+        stubAnonymousRole(publicRules());
+
+        webClient
+                .post()
+                .uri(PUBLIC_API + "/tools/llm-probe")
+                .bodyValue(java.util.Map.of(
+                        "url", "http://127.0.0.1/v1/models",
+                        "method", "GET"))
+                .exchange()
+                .expectStatus()
+                .isBadRequest();
+    }
+
+    @Test
     @WithMockUser(roles = "garden-admin")
     void adminCanAccessConsoleGardenEndpoints() {
         var role = new Role();
@@ -179,6 +194,10 @@ class GardenSecurityIntegrationTest {
                 new Role.PolicyRule.Builder()
                         .apiGroups("api.garden.halo.run")
                         .resources("memos/reactions")
+                        .verbs("create")
+                        .build(),
+                new Role.PolicyRule.Builder()
+                        .nonResourceURLs("/apis/api.garden.halo.run/v1alpha1/tools/llm-probe")
                         .verbs("create")
                         .build());
     }

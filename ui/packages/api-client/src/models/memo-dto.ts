@@ -13,18 +13,19 @@
  */
 
 
+// May contain unused imports in some cases
+// @ts-ignore
+import type { ReactionDto } from './reaction-dto';
 
-/**
- * Notifier selection for one reason type.
- */
-export interface ReasonTypeNotifierRequest {
-    /**
-     * <code>metadata.name</code> values of enabled notifiers.
-     */
-    'notifiers': Array<string>;
-    /**
-     * <code>metadata.name</code> of the reason type.
-     */
-    'reasonType': string;
+export interface MemoDto {
+    'content'?: string;
+    'createdAt'?: string;
+    'device'?: string;
+    'displayId'?: string;
+    'id'?: string;
+    'images'?: Array<string>;
+    'location'?: string;
+    'reactions'?: Array<ReactionDto>;
+    'tags'?: Array<string>;
 }
 

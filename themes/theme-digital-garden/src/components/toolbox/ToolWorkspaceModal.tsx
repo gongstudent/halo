@@ -1,14 +1,17 @@
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { ShieldCheck, X } from "lucide-react";
 import type { ToolItem } from "../../types/garden";
-import { JsonFormatterTool } from "./JsonFormatterTool";
-import { LlmHealthCheckTool } from "./LlmHealthCheckTool";
-import { TextDiffTool } from "./TextDiffTool";
+import { ViewLoadingFallback } from "../common/ViewLoadingFallback";
+
+const JsonFormatterTool = lazy(() => import("./JsonFormatterTool"));
+const LlmHealthCheckTool = lazy(() => import("./LlmHealthCheckTool"));
+const TextDiffTool = lazy(() => import("./TextDiffTool"));
 
 export interface ToolWorkspaceModalProps {
   readonly tool: ToolItem | null;
   readonly onClose: () => void;
   readonly onNotify: (message: string) => void;
+  readonly enableLlmProxy: boolean;
 }
 
 const CATEGORY_LABEL: Record<ToolItem["category"], string> = {
@@ -18,12 +21,16 @@ const CATEGORY_LABEL: Record<ToolItem["category"], string> = {
   "AI 辅助": "AI 辅助",
 };
 
-function renderTool(tool: ToolItem, onNotify: (message: string) => void) {
+function renderTool(
+  tool: ToolItem,
+  onNotify: (message: string) => void,
+  enableLlmProxy: boolean,
+) {
   switch (tool.interactiveId) {
     case "json-formatter":
       return <JsonFormatterTool onNotify={onNotify} />;
     case "llm-health-check":
-      return <LlmHealthCheckTool onNotify={onNotify} />;
+      return <LlmHealthCheckTool onNotify={onNotify} enableLlmProxy={enableLlmProxy} />;
     case "text-diff":
       return <TextDiffTool onNotify={onNotify} />;
     default:
@@ -38,7 +45,12 @@ function renderTool(tool: ToolItem, onNotify: (message: string) => void) {
   }
 }
 
-export function ToolWorkspaceModal({ tool, onClose, onNotify }: ToolWorkspaceModalProps) {
+export function ToolWorkspaceModal({
+  tool,
+  onClose,
+  onNotify,
+  enableLlmProxy,
+}: ToolWorkspaceModalProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -115,7 +127,9 @@ export function ToolWorkspaceModal({ tool, onClose, onNotify }: ToolWorkspaceMod
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-          {renderTool(tool, onNotify)}
+          <Suspense fallback={<ViewLoadingFallback label="正在加载工具" compact />}>
+            {renderTool(tool, onNotify, enableLlmProxy)}
+          </Suspense>
         </div>
       </div>
     </div>

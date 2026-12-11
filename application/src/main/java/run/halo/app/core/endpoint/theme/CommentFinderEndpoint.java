@@ -18,6 +18,7 @@ import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
+import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springdoc.core.fn.builders.operation.Builder;
@@ -60,6 +61,10 @@ import run.halo.app.theme.finders.vo.ReplyVo;
 @Component
 @RequiredArgsConstructor
 public class CommentFinderEndpoint implements CustomEndpoint {
+
+    private static final int MAX_RAW_LENGTH = 4000;
+    private static final int MAX_EXTERNAL_LINKS = 5;
+    private static final Pattern EXTERNAL_LINK_PATTERN = Pattern.compile("https?://", Pattern.CASE_INSENSITIVE);
 
     private final CommentPublicQueryService commentPublicQueryService;
     private final CommentService commentService;
@@ -164,14 +169,14 @@ public class CommentFinderEndpoint implements CustomEndpoint {
 
     Mono<ServerResponse> createComment(ServerRequest request) {
         return request.bodyToMono(CommentRequest.class)
+                .flatMap(this::validateSpam)
                 .flatMap(commentRequest -> {
                     Comment comment = commentRequest.toComment();
                     comment.getSpec().setIpAddress(IpAddressUtils.getIpAddress(request));
                     comment.getSpec().setUserAgent(HaloUtils.userAgentFrom(request));
-                    return commentService.create(comment);
+                    return commentService.create(comment).transformDeferred(createIpBasedRateLimiter(request));
                 })
                 .flatMap(comment -> ServerResponse.ok().bodyValue(comment))
-                .transformDeferred(createIpBasedRateLimiter(request))
                 .onErrorMap(RequestNotPermitted.class, RateLimitExceededException::new);
     }
 
@@ -184,6 +189,7 @@ public class CommentFinderEndpoint implements CustomEndpoint {
     Mono<ServerResponse> createReply(ServerRequest request) {
         String commentName = request.pathVariable("name");
         return request.bodyToMono(ReplyRequest.class)
+                .flatMap(this::validateSpam)
                 .flatMap(replyRequest -> {
                     Reply reply = replyRequest.toReply();
                     reply.getSpec().setIpAddress(IpAddressUtils.getIpAddress(request));
@@ -213,10 +219,47 @@ public class CommentFinderEndpoint implements CustomEndpoint {
                             })
                             .defaultIfEmpty(reply);
                 })
-                .flatMap(reply -> replyService.create(commentName, reply))
+                .flatMap(reply ->
+                        replyService.create(commentName, reply).transformDeferred(createIpBasedRateLimiter(request)))
                 .flatMap(comment -> ServerResponse.ok().bodyValue(comment))
-                .transformDeferred(createIpBasedRateLimiter(request))
                 .onErrorMap(RequestNotPermitted.class, RateLimitExceededException::new);
+    }
+
+    private Mono<CommentRequest> validateSpam(CommentRequest request) {
+        try {
+            validateContent(request.getRaw(), request.getHoneypot());
+            return Mono.just(request);
+        } catch (ServerWebInputException error) {
+            return Mono.error(error);
+        }
+    }
+
+    private Mono<ReplyRequest> validateSpam(ReplyRequest request) {
+        try {
+            validateContent(request.getRaw(), request.getHoneypot());
+            return Mono.just(request);
+        } catch (ServerWebInputException error) {
+            return Mono.error(error);
+        }
+    }
+
+    private static void validateContent(String raw, String honeypot) {
+        if (StringUtils.isNotBlank(honeypot)) {
+            throw new ServerWebInputException("Comment submission was rejected.");
+        }
+        if (raw != null && raw.length() > MAX_RAW_LENGTH) {
+            throw new ServerWebInputException("Comment content is too long.");
+        }
+        if (raw != null) {
+            var matcher = EXTERNAL_LINK_PATTERN.matcher(raw);
+            var count = 0;
+            while (matcher.find()) {
+                count++;
+            }
+            if (count > MAX_EXTERNAL_LINKS) {
+                throw new ServerWebInputException("Comment contains too many external links.");
+            }
+        }
     }
 
     private boolean checkReplyOwner(Reply reply, Boolean onlySystemUser) {

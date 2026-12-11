@@ -36,6 +36,7 @@ export interface CommentRequest {
      * Whether the comment should be hidden from normal display.
      */
     'hidden'?: boolean;
+    'honeypot'?: string;
     'owner'?: CommentEmailOwner;
     /**
      * Original comment text submitted by the editor.

@@ -2,6 +2,7 @@ package run.halo.app.content.comment;
 
 import static io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.UUID;
 import lombok.Data;
@@ -42,6 +43,9 @@ public class CommentRequest {
 
     @Schema(description = "Whether the comment should be hidden from normal display.", defaultValue = "false")
     private Boolean hidden;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String honeypot;
 
     /**
      * Converts {@link CommentRequest} to {@link Comment}.

@@ -13,22 +13,12 @@
  */
 
 
+// May contain unused imports in some cases
+// @ts-ignore
+import type { TechStackItemDto } from './tech-stack-item-dto';
 
-/**
- * Notifier metadata used by notification preference UI.
- */
-export interface NotifierInfo {
-    /**
-     * description of the notifier
-     */
-    'description'?: string;
-    /**
-     * display name of the notifier
-     */
-    'displayName'?: string;
-    /**
-     * notifier <code>metadata.name</code>
-     */
-    'name': string;
+export interface TechStackGroupDto {
+    'items'?: Array<TechStackItemDto>;
+    'title'?: string;
 }
 

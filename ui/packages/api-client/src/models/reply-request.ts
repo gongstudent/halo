@@ -33,6 +33,7 @@ export interface ReplyRequest {
      * Whether the reply should be hidden from normal display.
      */
     'hidden'?: boolean;
+    'honeypot'?: string;
     'owner'?: CommentEmailOwner;
     /**
      * Metadata name of the reply being quoted, if this reply quotes another reply.

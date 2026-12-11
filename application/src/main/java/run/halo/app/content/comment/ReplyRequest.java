@@ -2,6 +2,7 @@ package run.halo.app.content.comment;
 
 import static io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.UUID;
 import lombok.Data;
@@ -41,6 +42,9 @@ public class ReplyRequest {
 
     /** Metadata name of the reply being quoted, if this reply quotes another reply. */
     private String quoteReply;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String honeypot;
 
     /**
      * Converts {@link ReplyRequest} to {@link Reply}.

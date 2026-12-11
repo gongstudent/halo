@@ -647,6 +647,139 @@
         ]
       }
     },
+    "/apis/api.garden.halo.run/v1alpha1/bookmarks": {
+      "get": {
+        "description": "List public garden bookmarks grouped by category.",
+        "operationId": "listGardenBookmarks",
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookmarkListDto"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Public"
+        ]
+      }
+    },
+    "/apis/api.garden.halo.run/v1alpha1/memos": {
+      "get": {
+        "description": "List public garden memos ordered by newest first.",
+        "operationId": "listGardenMemos",
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemoListDto"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Public"
+        ]
+      }
+    },
+    "/apis/api.garden.halo.run/v1alpha1/memos/{name}/reactions": {
+      "post": {
+        "description": "Increment one reaction counter of a garden memo.",
+        "operationId": "addGardenMemoReaction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/ReactionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemoDto"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Public"
+        ]
+      }
+    },
+    "/apis/api.garden.halo.run/v1alpha1/profile": {
+      "get": {
+        "description": "Get the public Digital Garden profile.",
+        "operationId": "getGardenProfile",
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Spec"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Public"
+        ]
+      }
+    },
+    "/apis/api.garden.halo.run/v1alpha1/tools/llm-probe": {
+      "post": {
+        "description": "Probe a public LLM API endpoint without exposing the browser to SSRF risks.",
+        "operationId": "probeGardenLlmEndpoint",
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/LlmProbeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/LlmProbeResponse"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "GardenV1alpha1Public"
+        ]
+      }
+    },
     "/apis/api.halo.run/v1alpha1/comments": {
       "get": {
         "description": "List comments.",
@@ -1290,6 +1423,63 @@
           "value"
         ]
       },
+      "BookmarkDto": {
+        "type": "object",
+        "properties": {
+          "comment": {
+            "type": "string"
+          },
+          "faviconUrl": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "BookmarkGroupDto": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookmarkDto"
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "BookmarkListDto": {
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookmarkGroupDto"
+            }
+          }
+        }
+      },
       "CategorySpec": {
         "type": "object",
         "description": "Desired category display, hierarchy, and rendering configuration.",
@@ -1559,6 +1749,10 @@
             "type": "boolean",
             "default": false,
             "description": "Whether the comment should be hidden from normal display."
+          },
+          "honeypot": {
+            "type": "string",
+            "writeOnly": true
           },
           "owner": {
             "$ref": "#/components/schemas/CommentEmailOwner"
@@ -1999,6 +2193,20 @@
           "autoGenerate"
         ]
       },
+      "FriendLinkDto": {
+        "type": "object",
+        "properties": {
+          "bio": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
       "HaloDocument": {
         "type": "object",
         "description": "Document for search.",
@@ -2373,6 +2581,97 @@
           "totalPages"
         ]
       },
+      "LlmProbeRequest": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "method": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "LlmProbeResponse": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "latencyMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "MemoDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          },
+          "displayId": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "location": {
+            "type": "string"
+          },
+          "reactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReactionDto"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "MemoListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemoDto"
+            }
+          }
+        }
+      },
       "MenuItemSpec": {
         "type": "object",
         "description": "Desired menu item configuration.",
@@ -2618,6 +2917,24 @@
           },
           "previous": {
             "$ref": "#/components/schemas/ListedPostVo"
+          }
+        }
+      },
+      "NowItemDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "progress": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
           }
         }
       },
@@ -2870,6 +3187,30 @@
           "metadata"
         ]
       },
+      "ReactionDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "emoji": {
+            "type": "string"
+          }
+        }
+      },
+      "ReactionRequest": {
+        "type": "object",
+        "properties": {
+          "delta": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "emoji": {
+            "type": "string"
+          }
+        }
+      },
       "Ref": {
         "type": "object",
         "description": "Extension reference object. The name is mandatory",
@@ -2989,6 +3330,10 @@
             "type": "boolean",
             "default": false,
             "description": "Whether the reply should be hidden from normal display."
+          },
+          "honeypot": {
+            "type": "string",
+            "writeOnly": true
           },
           "owner": {
             "$ref": "#/components/schemas/CommentEmailOwner"
@@ -3514,6 +3859,80 @@
           }
         }
       },
+      "Spec": {
+        "type": "object",
+        "properties": {
+          "authorName": {
+            "type": "string"
+          },
+          "avatar": {
+            "type": "string"
+          },
+          "bio": {
+            "type": "string"
+          },
+          "commentWebhookUrl": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "enableLlmProxy": {
+            "type": "boolean"
+          },
+          "friendLinks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FriendLinkDto"
+            }
+          },
+          "githubUrl": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "nowItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NowItemDto"
+            }
+          },
+          "siteStartDate": {
+            "type": "string"
+          },
+          "statusText": {
+            "type": "string"
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "techStack": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TechStackGroupDto"
+            }
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineEventDto"
+            }
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ToolItemDto"
+            }
+          },
+          "uses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsesCategoryDto"
+            }
+          }
+        }
+      },
       "StatsVo": {
         "type": "object",
         "description": "Stats value object.",
@@ -3671,6 +4090,31 @@
           "totalPages"
         ]
       },
+      "TechStackGroupDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TechStackItemDto"
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "TechStackItemDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
       "TestOperation": {
         "type": "object",
         "properties": {
@@ -3695,6 +4139,74 @@
           "path",
           "value"
         ]
+      },
+      "TimelineEventDto": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "year": {
+            "type": "string"
+          }
+        }
+      },
+      "ToolItemDto": {
+        "type": "object",
+        "properties": {
+          "badge": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "iconName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "interactiveId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "UsesCategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsesItemDto"
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "UsesItemDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "spec": {
+            "type": "string"
+          }
+        }
       },
       "VoteRequest": {
         "type": "object",

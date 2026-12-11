@@ -3,6 +3,7 @@ services:
     image: postgres:17
     container_name: personal-blog-postgres
     restart: unless-stopped
+    mem_limit: ${HALO_MEM_LIMIT:-1536m}
     environment:
       POSTGRES_DB: ${HALO_DB_NAME:-halo}
       POSTGRES_USER: ${HALO_DB_USER:-halo}
@@ -16,11 +17,17 @@ services:
       interval: 5s
       timeout: 5s
       retries: 12
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: "5"
 
   halo:
     image: ${HALO_IMAGE:-gongllh081/personal-blog:latest}
     container_name: personal-blog-preview
     restart: unless-stopped
+    mem_limit: ${HALO_MEM_LIMIT:-1536m}
     depends_on:
       postgres:
         condition: service_healthy
@@ -32,8 +39,24 @@ services:
       SPRING_R2DBC_USERNAME: ${HALO_DB_USER:-halo}
       SPRING_R2DBC_PASSWORD: ${HALO_DB_PASSWORD:-halo_local_dev}
       SPRING_SQL_INIT_PLATFORM: postgresql
+      JVM_OPTS: ${JVM_OPTS:--XX:MaxRAMPercentage=70.0 -XX:+UseG1GC}
     volumes:
       - personal_blog_halo2_pg:/root/.halo2
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl --silent --show-error --fail --max-time 4 http://127.0.0.1:8090/actuator/health/readiness >/dev/null || exit 1",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: "5"
 
 volumes:
   personal_blog_pgdata:

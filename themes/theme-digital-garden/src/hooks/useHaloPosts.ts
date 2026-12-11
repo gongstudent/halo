@@ -52,7 +52,7 @@ interface HaloPostListResponse {
   readonly total?: number;
 }
 
-const PAGE_SIZE = 100;
+const PAGE_SIZE = 30;
 const MAX_PAGES = 20;
 
 function stripHtml(value: string): string {
@@ -172,9 +172,24 @@ export function useHaloPosts(initialContext: HaloInitialContext): {
       setHaloLoaded(false);
       setHaloError(false);
 
+      let loadedAny = false;
       try {
-        const resources: HaloPostResource[] = [];
-        for (let page = 1; page <= MAX_PAGES; page += 1) {
+        const bySlug = new Map<string, ArticleItem>();
+        const publish = (items: readonly HaloPostResource[]) => {
+          items.forEach((resource) => {
+            const article = mapHaloPost(resource);
+            if (article) {
+              bySlug.set(article.slug, article);
+            }
+          });
+          if (items.length > 0) {
+            loadedAny = true;
+          }
+          if (!controller.signal.aborted) {
+            setHaloArticles([...bySlug.values()].sort(sortArticles));
+          }
+        };
+        const fetchPage = async (page: number): Promise<HaloPostListResponse> => {
           const response = await fetch(
             `/apis/api.content.halo.run/v1alpha1/posts?page=${page}&size=${PAGE_SIZE}`,
             { signal: controller.signal, headers: { Accept: "application/json" } },
@@ -182,39 +197,53 @@ export function useHaloPosts(initialContext: HaloInitialContext): {
           if (!response.ok) {
             throw new Error(`Halo posts request failed with ${response.status}`);
           }
-          const data = (await response.json()) as HaloPostListResponse;
-          const items = data.items ?? [];
-          resources.push(...items);
+          return (await response.json()) as HaloPostListResponse;
+        };
 
-          const total = typeof data.total === "number" ? data.total : undefined;
+        // Publish page 1 immediately so the home view can render after the
+        // first round trip, then hydrate the remaining pages in the background.
+        const first = await fetchPage(1);
+        const firstItems = first.items ?? [];
+        const total = typeof first.total === "number" ? first.total : undefined;
+        publish(firstItems);
+        if (!controller.signal.aborted) {
+          setHaloLoaded(true);
+          setLoading(false);
+        }
+
+        let previousLength = firstItems.length;
+        for (let page = 2; page <= MAX_PAGES; page += 1) {
+          if (controller.signal.aborted) {
+            return;
+          }
+          const hasMore =
+            total !== undefined ? bySlug.size < total : previousLength >= PAGE_SIZE;
+          if (!hasMore) {
+            break;
+          }
+          const data = await fetchPage(page);
+          const items = data.items ?? [];
+          if (items.length === 0) {
+            break;
+          }
+          publish(items);
+          previousLength = items.length;
           if (
-            items.length === 0 ||
-            (total !== undefined
-              ? resources.length >= total
-              : items.length < PAGE_SIZE)
+            items.length < PAGE_SIZE ||
+            (total !== undefined && bySlug.size >= total)
           ) {
             break;
           }
         }
-
-        const mapped = [...resources]
-          .sort((a, b) => {
-            const aTime = Date.parse(a.spec?.publishTime ?? "");
-            const bTime = Date.parse(b.spec?.publishTime ?? "");
-            return (Number.isNaN(bTime) ? 0 : bTime) - (Number.isNaN(aTime) ? 0 : aTime);
-          })
-          .map(mapHaloPost)
-          .filter((article): article is ArticleItem => article !== null);
-
-        if (!controller.signal.aborted) {
-          setHaloArticles(mapped);
-          setHaloLoaded(true);
-        }
       } catch (error) {
         if (!(error instanceof DOMException && error.name === "AbortError")) {
-          setHaloArticles([]);
-          setHaloLoaded(false);
-          setHaloError(true);
+          // Keep whatever pages already rendered; only fall back to mock data
+          // when nothing loaded at all.
+          if (!loadedAny) {
+            setHaloArticles([]);
+            setHaloLoaded(false);
+            setHaloError(true);
+          }
         }
       } finally {
         if (!controller.signal.aborted) {

@@ -13,18 +13,17 @@
  */
 
 
+// May contain unused imports in some cases
+// @ts-ignore
+import type { Metadata } from './metadata';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { Spec } from './spec';
 
-/**
- * TOTP provisioning data for configuring an authenticator app.
- */
-export interface TotpAuthLinkResponse {
-    /**
-     * otpauth URI that can be encoded as a QR code.
-     */
-    'authLink': string;
-    /**
-     * Raw TOTP secret for manual authenticator setup.
-     */
-    'rawSecret': string;
+export interface GardenProfile {
+    'apiVersion': string;
+    'kind': string;
+    'metadata': Metadata;
+    'spec'?: Spec;
 }
 

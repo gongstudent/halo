@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import {
   DEFAULT_AUTHOR,
   generateHeatmapDays,
@@ -10,26 +10,49 @@ import { useHaloPrimaryMenu } from "./hooks/useHaloPrimaryMenu";
 import { useHaloSinglePages } from "./hooks/useHaloSinglePages";
 import { useTheme } from "./hooks/useTheme";
 import { useToast } from "./hooks/useToast";
-import { CommandPaletteModal } from "./components/layout/CommandPaletteModal";
 import { FloatingHeader } from "./components/layout/FloatingHeader";
 import { MinimalFooter } from "./components/layout/MinimalFooter";
 import { MobileDock } from "./components/layout/MobileDock";
 import { ToastHost } from "./components/layout/ToastHost";
 import { LightboxModal } from "./components/common/LightboxModal";
+import { ViewErrorBoundary } from "./components/common/ViewErrorBoundary";
+import { ViewLoadingFallback } from "./components/common/ViewLoadingFallback";
 import { HomePage } from "./pages/HomePage";
-import { ArticlesPage } from "./pages/ArticlesPage";
-import { ArticleDetailPage } from "./pages/ArticleDetailPage";
-import { SinglePageDetailPage } from "./pages/SinglePageDetailPage";
-import { ToolboxPage } from "./pages/ToolboxPage";
-import { MemosPage } from "./pages/MemosPage";
-import { NavigationPage } from "./pages/NavigationPage";
-import { AboutPage } from "./pages/AboutPage";
 import type {
   HaloInitialContext,
   RouteView,
   SinglePageItem,
   ThemeMode,
 } from "./types/garden";
+
+const CommandPaletteModal = lazy(() =>
+  import("./components/layout/CommandPaletteModal").then((m) => ({
+    default: m.CommandPaletteModal,
+  })),
+);
+const ArticlesPage = lazy(() =>
+  import("./pages/ArticlesPage").then((m) => ({ default: m.ArticlesPage })),
+);
+const ArticleDetailPage = lazy(() =>
+  import("./pages/ArticleDetailPage").then((m) => ({ default: m.ArticleDetailPage })),
+);
+const SinglePageDetailPage = lazy(() =>
+  import("./pages/SinglePageDetailPage").then((m) => ({
+    default: m.SinglePageDetailPage,
+  })),
+);
+const ToolboxPage = lazy(() =>
+  import("./pages/ToolboxPage").then((m) => ({ default: m.ToolboxPage })),
+);
+const MemosPage = lazy(() =>
+  import("./pages/MemosPage").then((m) => ({ default: m.MemosPage })),
+);
+const NavigationPage = lazy(() =>
+  import("./pages/NavigationPage").then((m) => ({ default: m.NavigationPage })),
+);
+const AboutPage = lazy(() =>
+  import("./pages/AboutPage").then((m) => ({ default: m.AboutPage })),
+);
 
 export interface AppProps {
   readonly initialContext: HaloInitialContext;
@@ -433,6 +456,7 @@ function InitialContextGate({
         tools={garden.profile.tools}
         onShowToast={showToast}
         initialToolId={route.search?.get("tool") ?? route.search?.get("t") ?? undefined}
+        enableLlmProxy={garden.profile.enableLlmProxy}
       />
     );
   } else if (route.view === "memos") {
@@ -495,7 +519,9 @@ function InitialContextGate({
         onCycleTheme={theme.cycleTheme}
       />
       <main id="main-content" className="relative min-h-[65vh]">
-        {page}
+        <ViewErrorBoundary resetKey={`${route.view}:${route.slug ?? ""}`}>
+          <Suspense fallback={<ViewLoadingFallback />}>{page}</Suspense>
+        </ViewErrorBoundary>
       </main>
       <MinimalFooter
         siteStartDate={effectiveContext.siteStartDate}
@@ -504,18 +530,22 @@ function InitialContextGate({
         singlePages={singlePages.filter((singlePage) => singlePage.slug !== "about")}
       />
       <MobileDock activeRoute={route.view} menuItems={menuItems} />
-      <CommandPaletteModal
-        open={command.open}
-        query={command.query}
-        results={command.results}
-        activeIndex={command.activeIndex}
-        onQueryChange={command.setQuery}
-        onActiveIndexChange={command.setActiveIndex}
-        onClose={() => command.setOpen(false)}
-        onKeyDown={command.handleKeyDown}
-        onExecute={command.execute}
-        onSetTheme={setTheme}
-      />
+      {command.open && (
+        <Suspense fallback={null}>
+          <CommandPaletteModal
+            open={command.open}
+            query={command.query}
+            results={command.results}
+            activeIndex={command.activeIndex}
+            onQueryChange={command.setQuery}
+            onActiveIndexChange={command.setActiveIndex}
+            onClose={() => command.setOpen(false)}
+            onKeyDown={command.handleKeyDown}
+            onExecute={command.execute}
+            onSetTheme={setTheme}
+          />
+        </Suspense>
+      )}
       <ToastHost toasts={toasts} />
       {images.length > 0 && (
         <LightboxModal

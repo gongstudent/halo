@@ -676,3 +676,86 @@ export function splitApiKeys(raw: string): string[] {
     .map((value) => value.trim())
     .filter(Boolean);
 }
+
+export type LlmConnectionMode = "auto" | "proxy" | "direct";
+
+/** Halo backend endpoint that performs the upstream request with SSRF guards. */
+export const LLM_PROXY_ENDPOINT =
+  "/apis/api.garden.halo.run/v1alpha1/tools/llm-probe";
+
+export interface LlmProbePayload {
+  readonly status: number;
+  readonly latencyMs: number;
+  readonly body: string;
+  readonly contentType?: string;
+}
+
+/**
+ * Localhost-style targets only exist on the visitor's own machine, so the
+ * server-side proxy can never reach them. Auto mode must never route these
+ * through the backend (Ollama, LM Studio, etc.).
+ */
+export function isLocalEndpoint(value: string): boolean {
+  const parsed = splitUrlSafely(value);
+  if (!parsed) {
+    return false;
+  }
+  const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  return (
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "0.0.0.0" ||
+    host === "::1" ||
+    host.endsWith(".localhost")
+  );
+}
+
+function normalizeProbePayload(raw: unknown): LlmProbePayload | null {
+  const root = asRecord(raw);
+  if (!root) {
+    return null;
+  }
+  const status = Number(root.status);
+  if (!Number.isFinite(status)) {
+    return null;
+  }
+  return {
+    status,
+    latencyMs: Number.isFinite(Number(root.latencyMs)) ? Number(root.latencyMs) : 0,
+    body: typeof root.body === "string" ? root.body : "",
+    contentType:
+      typeof root.contentType === "string" ? root.contentType : undefined,
+  };
+}
+
+/**
+ * Forward a built request through the Halo backend proxy. Returns the same
+ * `{ status, body, latencyMs }` shape a direct fetch would expose so callers
+ * can feed both paths into the identical response parser.
+ */
+export async function probeThroughLlmProxy(
+  request: BuiltLlmRequest,
+  signal?: AbortSignal,
+): Promise<LlmProbePayload> {
+  const response = await fetch(LLM_PROXY_ENDPOINT, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": JSON_HEADER, Accept: JSON_HEADER },
+    body: JSON.stringify({
+      url: request.url,
+      method: request.method,
+      headers: request.headers,
+      body: request.body ?? null,
+    }),
+    signal,
+  });
+  if (!response.ok) {
+    throw new Error(`服务端代理请求失败（HTTP ${response.status}）`);
+  }
+  const payload: unknown = await response.json();
+  const normalized = normalizeProbePayload(payload);
+  if (!normalized) {
+    throw new Error("服务端代理返回了无法解析的响应");
+  }
+  return normalized;
+}

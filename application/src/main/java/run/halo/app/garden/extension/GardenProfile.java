@@ -33,6 +33,8 @@ public class GardenProfile extends AbstractExtension {
         private String githubUrl;
         private String email;
         private String siteStartDate;
+        private Boolean enableLlmProxy;
+        private String commentWebhookUrl;
         private List<ToolItemDto> tools;
         private List<NowItemDto> nowItems;
         private List<TechStackGroupDto> techStack;

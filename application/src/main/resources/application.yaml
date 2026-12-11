@@ -84,12 +84,8 @@ management:
   endpoints:
     web:
       exposure:
-        include: "*"
+        include: "health,info,globalinfo,startup,logfile,restart"
   endpoint:
-    shutdown:
-      access: unrestricted
-    heapdump:
-      access: unrestricted
     health:
       show-details: when-authorized
       show-components: when-authorized
@@ -127,6 +123,14 @@ resilience4j.ratelimiter:
     verify-email:
       limitForPeriod: 3
       limitRefreshPeriod: 1h
+      timeoutDuration: 0s
+    garden-reaction:
+      limitForPeriod: 20
+      limitRefreshPeriod: 1m
+      timeoutDuration: 0s
+    llm-probe:
+      limitForPeriod: 30
+      limitRefreshPeriod: 1m
       timeoutDuration: 0s
     send-password-reset-email:
       limitForPeriod: 10

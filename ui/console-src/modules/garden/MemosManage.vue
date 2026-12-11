@@ -4,6 +4,7 @@ import {
   Dialog,
   IconAddCircle,
   IconDeleteBin,
+  IconImageAddLine,
   IconMessage,
   IconRiPencilFill,
   IconRefreshLine,
@@ -18,6 +19,7 @@ import {
   VSpace,
   VTag,
 } from "@halo-dev/components";
+import { utils, type AttachmentLike } from "@halo-dev/ui-shared";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import { cloneDeep } from "es-toolkit";
 import { computed, ref } from "vue";
@@ -38,6 +40,27 @@ const saving = ref(false);
 const tagsText = ref("");
 const imagesText = ref("");
 const publishedAtInput = ref("");
+const attachmentSelectorVisible = ref(false);
+
+function onImagesSelect(attachments: AttachmentLike[]) {
+  appendImageUrls(
+    attachments
+      .map((attachment) => utils.attachment.getUrl(attachment))
+      .filter((url): url is string => Boolean(url))
+  );
+  attachmentSelectorVisible.value = false;
+}
+
+function appendImageUrls(urls: string[]) {
+  const existing = splitLines(imagesText.value);
+  const merged = [...existing];
+  for (const url of urls) {
+    if (!merged.includes(url)) {
+      merged.push(url);
+    }
+  }
+  imagesText.value = merged.join("\n");
+}
 
 const { data, isLoading, isFetching, refetch } = useQuery({
   queryKey: ["garden-memos"],
@@ -239,15 +262,25 @@ function splitLines(value: string) {
             :placeholder="$t('core.garden.memos.form.location.placeholder')"
           />
         </div>
-        <FormKit
-          v-model="imagesText"
-          type="textarea"
-          name="images"
-          :label="$t('core.garden.memos.form.images.label')"
-          :help="$t('core.garden.memos.form.images.help')"
-          :placeholder="$t('core.garden.memos.form.images.placeholder')"
-          rows="4"
-        />
+        <div class="flex flex-col gap-2">
+          <FormKit
+            v-model="imagesText"
+            type="textarea"
+            name="images"
+            :label="$t('core.garden.memos.form.images.label')"
+            :help="$t('core.garden.memos.form.images.help')"
+            :placeholder="$t('core.garden.memos.form.images.placeholder')"
+            rows="4"
+          />
+          <VButton
+            size="sm"
+            class="self-start"
+            @click="attachmentSelectorVisible = true"
+          >
+            <template #icon><IconImageAddLine /></template>
+            {{ $t("core.garden.memos.form.select_images") }}
+          </VButton>
+        </div>
       </div>
     </FormKit>
     <template #footer>
@@ -264,6 +297,13 @@ function splitLines(value: string) {
       </VSpace>
     </template>
   </VModal>
+
+  <AttachmentSelectorModal
+    v-if="attachmentSelectorVisible"
+    :accepts="['image/*']"
+    @select="onImagesSelect"
+    @close="attachmentSelectorVisible = false"
+  />
 
   <VPageShell>
     <template #header>

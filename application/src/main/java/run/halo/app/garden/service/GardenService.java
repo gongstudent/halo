@@ -4,6 +4,9 @@ import static java.util.Comparator.comparing;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -12,6 +15,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.Sort;
@@ -42,18 +46,46 @@ public class GardenService {
 
     private static final DateTimeFormatter MEMO_TIME_FORMATTER =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault());
+    private static final Duration CACHE_TTL = Duration.ofMinutes(5);
+    private static final long CACHE_MAX_SIZE = 100;
+    private static final long REACTION_VISITOR_MAX_SIZE = 10_000;
 
     private final ReactiveExtensionClient client;
+    private final Cache<String, List<MemoDto>> memosCache = Caffeine.newBuilder()
+            .expireAfterWrite(CACHE_TTL)
+            .maximumSize(CACHE_MAX_SIZE)
+            .build();
+    private final Cache<String, List<BookmarkGroupDto>> bookmarkGroupsCache = Caffeine.newBuilder()
+            .expireAfterWrite(CACHE_TTL)
+            .maximumSize(CACHE_MAX_SIZE)
+            .build();
+    private final Cache<String, GardenProfile.Spec> profileCache = Caffeine.newBuilder()
+            .expireAfterWrite(CACHE_TTL)
+            .maximumSize(CACHE_MAX_SIZE)
+            .build();
+    private final Cache<String, Integer> reactionVisitors = Caffeine.newBuilder()
+            .expireAfterWrite(CACHE_TTL)
+            .maximumSize(REACTION_VISITOR_MAX_SIZE)
+            .build();
+    private final Cache<String, String> reactionLocks = Caffeine.newBuilder()
+            .expireAfterAccess(Duration.ofSeconds(30))
+            .maximumSize(REACTION_VISITOR_MAX_SIZE)
+            .build();
 
     public GardenService(ReactiveExtensionClient client) {
         this.client = client;
     }
 
     public Flux<MemoDto> listMemos() {
-        return client.listAll(GardenMemo.class, new ListOptions(), Sort.unsorted())
-                .sort(Comparator.comparing(GardenService::publishedAtOf, nullsLast(naturalOrder()))
-                        .reversed())
-                .map(this::toMemoDto);
+        return cacheList(
+                        "all",
+                        memosCache,
+                        () -> client.listAll(GardenMemo.class, new ListOptions(), Sort.unsorted())
+                                .sort(Comparator.comparing(GardenService::publishedAtOf, nullsLast(naturalOrder()))
+                                        .reversed())
+                                .map(this::toMemoDto)
+                                .collectList())
+                .flatMapMany(Flux::fromIterable);
     }
 
     public Flux<GardenMemo> listMemoResources() {
@@ -64,6 +96,41 @@ public class GardenService {
 
     public Mono<MemoDto> addReaction(String name, String emoji) {
         return addReaction(name, emoji, 1);
+    }
+
+    public Mono<MemoDto> addReaction(String name, String emoji, Integer delta, String visitorKey) {
+        var resolvedDelta = delta == null ? 1 : delta;
+        if (!StringUtils.hasText(emoji)) {
+            return Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Emoji is required."));
+        }
+        if (resolvedDelta != 1 && resolvedDelta != -1) {
+            return Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Reaction delta must be 1 or -1."));
+        }
+        if (!StringUtils.hasText(visitorKey)) {
+            return addReaction(name, emoji, resolvedDelta);
+        }
+        var key = name + "|" + emoji + "|" + visitorKey;
+        synchronized (reactionLocks.get(key, ignored -> key)) {
+            var allowed = new boolean[1];
+            reactionVisitors.asMap().compute(key, (ignored, previous) -> {
+                if (resolvedDelta == 1) {
+                    allowed[0] = previous == null || previous == -1;
+                    return allowed[0] ? 1 : previous;
+                }
+                allowed[0] = previous == null || previous == 1;
+                return allowed[0] ? -1 : previous;
+            });
+            if (!allowed[0]) {
+                return client.fetch(GardenMemo.class, name)
+                        .switchIfEmpty(Mono.error(() ->
+                                new ResponseStatusException(HttpStatus.NOT_FOUND, "Garden memo not found: " + name)))
+                        .map(this::toMemoDto);
+            }
+            return addReaction(name, emoji, resolvedDelta).onErrorResume(error -> {
+                reactionVisitors.invalidate(key);
+                return Mono.error(error);
+            });
+        }
     }
 
     public Mono<MemoDto> addReaction(String name, String emoji, Integer delta) {
@@ -88,7 +155,7 @@ public class GardenService {
                                     HttpStatus.BAD_REQUEST, "Unsupported reaction emoji: " + emoji));
                         }
                     }
-                    return client.update(memo);
+                    return client.update(memo).doOnNext(updated -> memosCache.invalidateAll());
                 })
                 .retryWhen(Retry.backoff(3, java.time.Duration.ofMillis(50))
                         .filter(OptimisticLockingFailureException.class::isInstance))
@@ -96,9 +163,13 @@ public class GardenService {
     }
 
     public Flux<BookmarkGroupDto> listBookmarkGroups() {
-        return client.listAll(GardenBookmark.class, new ListOptions(), Sort.unsorted())
-                .collectList()
-                .map(this::groupBookmarks)
+        return cacheList(
+                        "all",
+                        bookmarkGroupsCache,
+                        () -> client.listAll(GardenBookmark.class, new ListOptions(), Sort.unsorted())
+                                .collectList()
+                                .map(this::groupBookmarks)
+                                .map(List::copyOf))
                 .flatMapMany(Flux::fromIterable);
     }
 
@@ -110,9 +181,12 @@ public class GardenService {
     }
 
     public Mono<GardenProfile.Spec> getProfile() {
-        return client.fetch(GardenProfile.class, GardenProfile.DEFAULT_NAME)
-                .map(profile -> Optional.ofNullable(profile.getSpec()).orElseGet(GardenProfile.Spec::new))
-                .defaultIfEmpty(new GardenProfile.Spec());
+        return cacheValue(
+                GardenProfile.DEFAULT_NAME,
+                profileCache,
+                () -> client.fetch(GardenProfile.class, GardenProfile.DEFAULT_NAME)
+                        .map(profile -> Optional.ofNullable(profile.getSpec()).orElseGet(GardenProfile.Spec::new))
+                        .defaultIfEmpty(new GardenProfile.Spec()));
     }
 
     public Mono<GardenProfile> getProfileResource() {
@@ -120,6 +194,7 @@ public class GardenService {
     }
 
     public Mono<GardenProfile> saveProfile(GardenProfile profile) {
+        profileCache.invalidateAll();
         if (profile.getMetadata() == null) {
             profile.setMetadata(new Metadata());
         }
@@ -128,10 +203,13 @@ public class GardenService {
         if (profile.getSpec() == null) {
             profile.setSpec(new GardenProfile.Spec());
         }
+        if (profile.getSpec().getEnableLlmProxy() == null) {
+            profile.getSpec().setEnableLlmProxy(true);
+        }
         return client.fetch(GardenProfile.class, GardenProfile.DEFAULT_NAME)
                 .flatMap(existing -> {
                     profile.getMetadata().setVersion(existing.getMetadata().getVersion());
-                    return client.update(profile);
+                    return client.update(profile).doOnNext(updated -> profileCache.invalidateAll());
                 })
                 .switchIfEmpty(Mono.defer(() -> client.create(profile)
                         .onErrorResume(
@@ -142,12 +220,13 @@ public class GardenService {
                                                     .setVersion(existing.getMetadata()
                                                             .getVersion());
                                             return client.update(profile);
-                                        }))));
+                                        }))))
+                .doOnNext(updated -> profileCache.invalidateAll());
     }
 
     public Mono<GardenMemo> createMemo(GardenMemo memo) {
         prepareMemoForCreate(memo);
-        return client.create(memo);
+        return client.create(memo).doOnNext(created -> memosCache.invalidateAll());
     }
 
     public Mono<GardenMemo> updateMemo(String name, GardenMemo memo) {
@@ -168,16 +247,19 @@ public class GardenService {
                                 .orElseGet(Instant::now));
                     }
                     return client.update(memo);
-                });
+                })
+                .doOnNext(updated -> memosCache.invalidateAll());
     }
 
     public Mono<GardenMemo> deleteMemo(String name) {
-        return client.get(GardenMemo.class, name).flatMap(client::delete);
+        return client.get(GardenMemo.class, name)
+                .flatMap(client::delete)
+                .doOnNext(deleted -> memosCache.invalidateAll());
     }
 
     public Mono<GardenBookmark> createBookmark(GardenBookmark bookmark) {
         prepareBookmarkForCreate(bookmark);
-        return client.create(bookmark);
+        return client.create(bookmark).doOnNext(created -> bookmarkGroupsCache.invalidateAll());
     }
 
     public Mono<GardenBookmark> updateBookmark(String name, GardenBookmark bookmark) {
@@ -193,11 +275,14 @@ public class GardenService {
                             .setGenerateName(existing.getMetadata().getGenerateName());
                     bookmark.getMetadata().setVersion(existing.getMetadata().getVersion());
                     return client.update(bookmark);
-                });
+                })
+                .doOnNext(updated -> bookmarkGroupsCache.invalidateAll());
     }
 
     public Mono<GardenBookmark> deleteBookmark(String name) {
-        return client.get(GardenBookmark.class, name).flatMap(client::delete);
+        return client.get(GardenBookmark.class, name)
+                .flatMap(client::delete)
+                .doOnNext(deleted -> bookmarkGroupsCache.invalidateAll());
     }
 
     private void prepareMemoForCreate(GardenMemo memo) {
@@ -336,6 +421,25 @@ public class GardenService {
     }
 
     private static <T> List<T> nullSafeList(List<T> items) {
-        return items == null ? List.of() : items;
+        return items == null ? List.of() : List.copyOf(items);
+    }
+
+    private <T> Mono<List<T>> cacheList(String key, Cache<String, List<T>> cache, Supplier<Mono<List<T>>> producer) {
+        var cached = cache.getIfPresent(key);
+        if (cached != null) {
+            return Mono.just(cached);
+        }
+        return Mono.defer(producer).map(List::copyOf).doOnNext(value -> cache.put(key, value));
+    }
+
+    private <T> Mono<T> cacheValue(String key, Cache<String, T> cache, Supplier<Mono<T>> producer) {
+        var cached = cache.getIfPresent(key);
+        if (cached != null) {
+            return Mono.just(run.halo.app.infra.utils.JacksonUtils.deepCopy(cached));
+        }
+        return Mono.defer(producer).map(value -> {
+            cache.put(key, run.halo.app.infra.utils.JacksonUtils.deepCopy(value));
+            return value;
+        });
     }
 }
